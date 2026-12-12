@@ -1,0 +1,58 @@
+/* ==========================================================
+   Mr.Tom Engineering — small interactions
+   ========================================================== */
+const yearLabel = document.getElementById("year");
+if (yearLabel) yearLabel.textContent = new Date().getFullYear();
+
+const menuButton = document.querySelector(".menu-toggle");
+const siteMenu = document.getElementById("site-menu");
+
+if (menuButton && siteMenu) {
+  const closeMenu = () => {
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "เปิดเมนู");
+    siteMenu.classList.remove("is-open");
+  };
+
+  menuButton.addEventListener("click", () => {
+    const isOpen = menuButton.getAttribute("aria-expanded") !== "true";
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+    menuButton.setAttribute("aria-label", isOpen ? "ปิดเมนู" : "เปิดเมนู");
+    siteMenu.classList.toggle("is-open", isOpen);
+  });
+
+  siteMenu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeMenu);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!siteMenu.contains(event.target) && !menuButton.contains(event.target)) {
+      closeMenu();
+    }
+  });
+}
+
+const revealTargets = document.querySelectorAll(
+  ".card, .project-card, .video-card, .group-card, .about-mark, .contact-row",
+);
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if ("IntersectionObserver" in window && !reducedMotion) {
+  document.documentElement.classList.add("has-motion");
+  const revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -32px 0px" },
+  );
+
+  revealTargets.forEach((target) => {
+    target.classList.add("scroll-reveal");
+    revealObserver.observe(target);
+  });
+}

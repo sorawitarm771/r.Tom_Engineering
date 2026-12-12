@@ -1,0 +1,995 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111827">
+    <meta name="description" content="Mr.Tom Engineering ให้บริการรื้อถอน ขนย้าย ติดตั้งและซ่อมแซมเครื่องจักร พร้อมออกแบบและติดตั้งโรงไฟฟ้า ติดต่อทีมงานเพื่อปรึกษาและสอบถามรายละเอียด">
+    <title>
+      Mr.Tom Engineering | งานเครื่องจักรและโรงไฟฟ้า
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+/* ==========================================================
+   Mr.Tom Engineering — site styles
+   Edit these sections to customize colors, layout and spacing.
+   ========================================================== */
+:root {
+  color-scheme: light;
+  --navy: #111b2b;
+  --navy-soft: #1a2940;
+  --red: #e51d2a;
+  --red-dark: #c91622;
+  --red-pale: #fff0f1;
+  --ink: #172235;
+  --muted: #657187;
+  --paper: #ffffff;
+  --surface: #f5f7fa;
+  --line: #e3e8ef;
+  --green: #08a84e;
+  --radius: 20px;
+  --shadow: 0 16px 45px rgba(16, 29, 48, .08);
+  --page-width: 1200px;
+  --font-thai: "Noto Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --font-latin: "Manrope", var(--font-thai);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 110px; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-thai);
+  font-size: 18px;
+  line-height: 1.75;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+img, iframe { max-width: 100%; }
+img { display: block; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; }
+.wrap { width: min(var(--page-width), calc(100% - 56px)); margin-inline: auto; }
+
+/* Top strip and main navigation */
+.topbar { color: #dbe1e9; background: #0b1220; font-size: 14px; }
+.topbar-inner { min-height: 38px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+.topbar a { color: #fff; font-family: var(--font-latin); font-weight: 700; }
+.topbar-inner span:last-child { display: inline-flex; gap: 7px; }
+header { position: sticky; z-index: 50; top: 0; border-bottom: 1px solid rgba(226,232,240,.9); background: rgba(255,255,255,.94); backdrop-filter: blur(18px); }
+.nav { min-height: 92px; display: flex; align-items: center; justify-content: space-between; gap: 26px; }
+.brand { min-width: 0; display: flex; align-items: center; gap: 15px; }
+.brand img { width: 82px; height: 76px; object-fit: contain; }
+.brand strong { display: block; color: var(--ink); font-family: var(--font-latin); font-size: 18px; font-weight: 800; letter-spacing: -.035em; line-height: 1.3; }
+.brand small { display: block; margin-top: 4px; color: #7b8493; font-family: var(--font-latin); font-size: 11px; font-weight: 700; letter-spacing: .16em; }
+.links { display: flex; align-items: center; gap: 6px; color: #344055; font-size: 15px; font-weight: 700; }
+.links a { padding: 8px 12px; border-radius: 13px; text-align: center; line-height: 1.4; transition: color .2s ease, background .2s ease; }
+.nav-en { display: block; margin-top: 2px; color: #8b95a5; font-family: var(--font-latin); font-size: 9px; font-weight: 700; letter-spacing: .08em; line-height: 1.2; text-transform: uppercase; }
+.links a:hover, .links a:focus-visible { color: var(--red); background: var(--red-pale); }
+.nav-cta, .button { min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 20px; border: 1px solid transparent; border-radius: 12px; color: #fff; background: var(--red); font-size: 16px; font-weight: 800; transition: transform .2s ease, background .2s ease, box-shadow .2s ease; }
+.nav-cta, .button, .brand strong, .kicker, .eyebrow { font-family: var(--font-latin), var(--font-thai); }
+.nav-cta:hover, .button:hover { transform: translateY(-2px); background: var(--red-dark); box-shadow: 0 10px 22px rgba(229,29,42,.2); }
+.button.secondary { border-color: rgba(255,255,255,.35); color: #fff; background: rgba(255,255,255,.07); }
+.button.secondary:hover { background: rgba(255,255,255,.15); }
+.menu-toggle { display: none; width: 46px; height: 46px; flex: 0 0 46px; place-items: center; border: 1px solid var(--line); border-radius: 13px; color: var(--ink); background: #fff; cursor: pointer; }
+.menu-toggle svg { width: 21px; height: 21px; display: block; }
+
+/* Hero */
+.hero { position: relative; isolation: isolate; overflow: hidden; color: #fff; background: radial-gradient(ellipse at 76% 48%, rgba(229,29,42,.19), transparent 34%), linear-gradient(120deg, #101827 0%, #172338 56%, #202e44 100%); }
+.hero::before { position: absolute; z-index: -1; top: -245px; right: -115px; width: 680px; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; box-shadow: 0 0 0 58px rgba(255,255,255,.025), 0 0 0 118px rgba(255,255,255,.018); content: ""; }
+.hero::after { position: absolute; z-index: -1; inset: 0 0 0 auto; width: 52%; opacity: .1; background: repeating-linear-gradient(135deg, transparent 0 40px, #fff 41px 42px, transparent 43px 82px); mask-image: linear-gradient(90deg, transparent, #000); content: ""; }
+.hero-grid { min-height: 590px; display: grid; grid-template-columns: 1.05fr .95fr; align-items: center; gap: 46px; padding-block: 72px 82px; }
+.eyebrow { display: flex; align-items: center; gap: 10px; color: #ff9ca1; font-size: 13px; font-weight: 800; letter-spacing: .14em; }
+.eyebrow::before { width: 28px; height: 2px; background: var(--red); content: ""; }
+h1, h2, h3, h4, p { margin-top: 0; }
+h1 { max-width: 690px; margin-block: 18px 18px; font-size: clamp(42px, 5vw, 68px); font-weight: 800; letter-spacing: -.045em; line-height: 1.18; }
+.hero p { max-width: 600px; margin-bottom: 28px; color: #d5dce6; font-size: 19px; line-height: 1.85; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+.hero-note { margin-top: 18px; color: #b9c2d0; font-size: 14px; }
+.hero-note a { color: #fff; font-weight: 700; }
+.visual { position: relative; min-height: 390px; display: grid; place-items: center; }
+.visual::before { position: absolute; width: min(90%, 460px); aspect-ratio: 1; border: 1px solid rgba(255,255,255,.15); border-radius: 50%; background: radial-gradient(circle, rgba(229,29,42,.22), transparent 68%); box-shadow: 0 0 0 38px rgba(255,255,255,.025), 0 0 0 78px rgba(255,255,255,.018); content: ""; }
+.team-photo { position: relative; z-index: 1; width: 100%; max-width: 580px; height: auto; object-fit: contain; filter: drop-shadow(0 24px 32px rgba(0,0,0,.23)); }
+.tag { position: absolute; z-index: 2; padding: 13px 17px; border: 1px solid rgba(255,255,255,.7); border-radius: 14px; color: var(--ink); background: rgba(255,255,255,.97); box-shadow: var(--shadow); font-size: 13px; font-weight: 700; line-height: 1.5; }
+.tag b { display: block; font-size: 15px; }
+.tag span { color: var(--muted); font-weight: 500; }
+.tag.one { top: 55px; left: -6px; }
+.tag.two { right: -8px; bottom: 46px; }
+
+/* Shared section headings and service cards */
+section { padding-block: 96px; }
+.section-head { max-width: 760px; margin: 0 auto 46px; text-align: center; }
+.kicker { color: var(--red); font-size: 12px; font-weight: 800; letter-spacing: .19em; text-transform: uppercase; }
+.section-head h2, .about-copy h2, .contact h2 { margin-block: 9px 12px; font-size: clamp(32px, 3.7vw, 48px); font-weight: 800; letter-spacing: -.04em; line-height: 1.27; }
+.section-head p { margin-bottom: 0; color: var(--muted); font-size: 17px; }
+.services, .group-companies { background: linear-gradient(180deg, #f7f8fa, #f0f3f7); }
+.cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.card { position: relative; min-height: 195px; overflow: hidden; padding: 27px; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: 0 7px 24px rgba(16,29,48,.035); transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease; }
+.card::before { position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--red); content: ""; transform: scaleY(.18); transform-origin: center; transition: transform .25s ease; }
+.card:hover { transform: translateY(-5px); border-color: #f0c5c9; box-shadow: var(--shadow); }
+.card:hover::before { transform: scaleY(1); }
+.card h3 { margin-bottom: 9px; font-size: 20px; font-weight: 800; line-height: 1.45; }
+.card p { margin-bottom: 0; color: var(--muted); font-size: 16px; line-height: 1.8; }
+
+/* Projects and videos */
+.portfolio { background: #fff; }
+.project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; }
+.project-card, .video-card { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: #fff; box-shadow: 0 8px 28px rgba(16,29,48,.045); transition: transform .25s ease, box-shadow .25s ease; }
+.project-card:hover, .video-card:hover { transform: translateY(-5px); box-shadow: var(--shadow); }
+.project-placeholder { position: relative; overflow: hidden; aspect-ratio: 16 / 10; background: #e9edf2; }
+.project-placeholder img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+.project-card:hover .project-placeholder img { transform: scale(1.04); }
+.project-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.project-pair img { position: relative; inset: auto; min-width: 0; }
+.project-copy { padding: 20px 22px 23px; }
+.project-copy small, .video-copy small { color: var(--red); font-family: var(--font-latin); font-size: 12px; font-weight: 800; letter-spacing: .08em; }
+.project-copy h3 { margin-block: 6px 7px; font-size: 20px; font-weight: 800; line-height: 1.45; }
+.project-copy p { margin-bottom: 0; color: var(--muted); font-size: 15px; line-height: 1.75; }
+.video-section { margin-top: 58px; padding-top: 48px; border-top: 1px solid var(--line); }
+.video-heading { max-width: 720px; margin: 0 auto 28px; text-align: center; }
+.video-heading h3 { margin-bottom: 7px; font-size: 30px; font-weight: 800; }
+.video-heading p { color: var(--muted); }
+.video-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px; }
+.video-frame { aspect-ratio: 16 / 9; background: var(--navy); }
+.video-frame iframe { display: block; width: 100%; height: 100%; border: 0; }
+.video-copy { padding: 18px 21px 22px; }
+.video-copy h4 { margin-block: 6px; font-size: 19px; font-weight: 800; }
+.video-copy p { margin-bottom: 0; color: var(--muted); font-size: 15px; }
+.video-channel, .portfolio-foot { margin-top: 30px; text-align: center; }
+.video-channel a { color: var(--red); font-weight: 800; }
+.portfolio-foot p { margin: 12px 0 0; color: var(--muted); font-size: 14px; }
+
+/* Group company cards */
+.group-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.group-card { min-width: 0; min-height: 145px; display: flex; align-items: center; gap: 17px; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: 0 6px 22px rgba(16,29,48,.035); transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease; }
+.group-card:hover { transform: translateY(-4px); border-color: #f0c5c9; box-shadow: var(--shadow); }
+.group-card > div { min-width: 0; display: flex; flex: 1; flex-direction: column; align-items: flex-start; }
+.group-logo { width: 68px; height: 68px; flex: 0 0 68px; align-self: center; padding: 5px; border-radius: 14px; background: #f7f8fa; object-fit: contain; }
+.group-card h3 { margin-bottom: 4px; overflow-wrap: anywhere; font-family: var(--font-latin), var(--font-thai); font-size: 14px; font-weight: 800; letter-spacing: -.02em; line-height: 1.5; }
+.group-card p { margin-bottom: 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+
+/* About and contact */
+.about-grid { display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 72px; }
+.about-mark { position: relative; min-height: 390px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: 28px; background: radial-gradient(circle at 50% 42%, #fff, #f0f3f7 74%); }
+.about-mark::before { position: absolute; width: 265px; aspect-ratio: 1; border: 1px solid #dfe4eb; border-radius: 50%; box-shadow: 0 0 0 32px rgba(255,255,255,.55), 0 0 0 64px rgba(255,255,255,.35); content: ""; }
+.about-mark img { position: relative; width: min(80%, 300px); height: auto; object-fit: contain; }
+.about-copy h2 { margin-block: 10px 14px; }
+.about-copy > p { color: var(--muted); font-size: 17px; line-height: 1.9; }
+.checklist { display: grid; gap: 10px; margin: 24px 0 0; padding: 0; list-style: none; }
+.checklist li { display: flex; align-items: flex-start; gap: 10px; font-size: 16px; font-weight: 600; }
+.check { width: 24px; height: 24px; flex: 0 0 24px; display: grid; place-items: center; border-radius: 50%; color: var(--red); background: var(--red-pale); font-size: 13px; font-weight: 800; }
+.contact { position: relative; overflow: hidden; color: #fff; background: radial-gradient(ellipse at 90% 0%, rgba(229,29,42,.17), transparent 32%), linear-gradient(125deg, #101827, #18253a); }
+.contact::before { position: absolute; top: -250px; right: -140px; width: 550px; aspect-ratio: 1; border: 1px solid rgba(255,255,255,.1); border-radius: 50%; box-shadow: 0 0 0 55px rgba(255,255,255,.025), 0 0 0 110px rgba(255,255,255,.018); content: ""; }
+.contact-grid { position: relative; display: grid; grid-template-columns: 1fr .88fr; align-items: center; gap: 62px; }
+.contact .kicker { color: #ff9da2; }
+.contact h2 { margin-block: 10px 12px; font-size: clamp(34px, 4vw, 50px); }
+.contact-intro { max-width: 540px; color: #c4cddb; }
+.contact-details { max-width: 560px; display: grid; gap: 12px; margin-top: 26px; }
+.contact-detail { padding-top: 12px; border-top: 1px solid rgba(255,255,255,.14); }
+.contact-detail small { display: block; margin-bottom: 4px; color: #aeb9ca; font-size: 13px; font-weight: 700; letter-spacing: .04em; }
+.contact-detail p, .contact-detail a { margin: 0; color: #fff; font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+.contact-detail a { display: inline-block; color: #ffc0c4; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.contact-map { margin-top: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,.15); border-radius: 18px; background: rgba(255,255,255,.06); }
+.contact-map-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 16px; }
+.contact-map-head strong { font-size: 14px; }
+.contact-map-head a { color: #ffc0c4; font-size: 13px; font-weight: 700; text-underline-offset: 3px; }
+.contact-map iframe { display: block; width: 100%; height: 220px; border: 0; filter: saturate(.8); }
+.contact-list { display: grid; gap: 12px; }
+.contact-row { display: flex; align-items: center; gap: 14px; padding: 16px; border: 1px solid rgba(255,255,255,.12); border-radius: 16px; background: rgba(255,255,255,.07); transition: transform .2s ease, background .2s ease; }
+.contact-row:hover { transform: translateX(4px); background: rgba(255,255,255,.12); }
+.contact-symbol { width: 48px; height: 48px; flex: 0 0 48px; display: grid; place-items: center; border-radius: 14px; color: #fff; background: rgba(255,255,255,.14); font-family: var(--font-latin); font-size: 13px; font-weight: 800; }
+.contact-symbol.line-brand { background: var(--green); }
+.contact-symbol.hotline-brand { background: var(--red); }
+.contact-symbol.sales-brand { background: #3475d0; }
+.contact-symbol svg { width: 22px; height: 22px; }
+.contact-row small { display: block; color: #b9c4d2; font-size: 13px; }
+.contact-row strong { font-family: var(--font-latin), var(--font-thai); font-size: 18px; font-weight: 800; }
+.contact-tail { margin-top: 18px; color: #aab5c5; font-size: 13px; }
+
+/* Footer, small screen contact bar and motion */
+footer { padding-block: 23px; color: #aab3c1; background: #0a111c; font-size: 13px; }
+.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.footer-brand { color: #fff; font-family: var(--font-latin); font-weight: 800; }
+.site-credit { font-size: 12px; }
+.mobile-contact-bar { display: none; }
+.has-motion .scroll-reveal { opacity: 0; transform: translateY(18px); transition: opacity .55s ease, transform .55s cubic-bezier(.2,.7,.2,1); }
+.has-motion .scroll-reveal.is-visible { opacity: 1; transform: translateY(0); }
+:focus-visible { outline: 3px solid rgba(229,29,42,.5); outline-offset: 3px; }
+
+/* Tablet */
+@media (max-width: 1050px) {
+  .wrap { width: min(var(--page-width), calc(100% - 44px)); }
+  .nav { gap: 14px; }
+  .brand img { width: 72px; height: 68px; }
+  .brand strong { font-size: 15px; }
+  .links { gap: 0; font-size: 14px; }
+  .links a { padding-inline: 9px; }
+  .nav-cta { padding-inline: 14px; font-size: 14px; }
+  .hero-grid { gap: 25px; }
+  .group-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .about-grid { gap: 44px; }
+  .contact-grid { gap: 36px; }
+}
+
+/* Mobile navigation and single-column layouts */
+@media (max-width: 760px) {
+  html { scroll-padding-top: 85px; }
+  body { padding-bottom: calc(70px + env(safe-area-inset-bottom)); font-size: 17px; }
+  .wrap { width: min(var(--page-width), calc(100% - 36px)); }
+  .topbar { font-size: 12px; }
+  .topbar-inner { min-height: 34px; justify-content: center; }
+  .topbar-inner span:first-child { display: none; }
+  .nav { min-height: 78px; gap: 10px; }
+  .brand { flex: 1; gap: 9px; }
+  .brand img { width: 58px; height: 56px; }
+  .brand strong { max-width: 210px; font-size: 13px; line-height: 1.35; }
+  .brand small { display: none; }
+  .links { position: absolute; top: calc(100% + 7px); right: 18px; left: 18px; display: none; align-items: stretch; gap: 4px; padding: 10px; border: 1px solid var(--line); border-radius: 18px; background: #fff; box-shadow: var(--shadow); }
+  .links.is-open { display: flex; flex-direction: column; }
+  .links a { padding: 11px 14px; border-radius: 11px; font-size: 16px; }
+  .nav-cta { display: none; }
+  .menu-toggle { display: grid; }
+  .hero-grid { min-height: auto; grid-template-columns: 1fr; gap: 20px; padding-block: 52px 38px; }
+  .eyebrow { font-size: 11px; }
+  h1 { max-width: 600px; margin-block: 15px; font-size: clamp(39px, 9vw, 54px); }
+  .hero p { margin-bottom: 21px; font-size: 17px; }
+  .hero-actions { gap: 9px; }
+  .button { min-height: 46px; padding-inline: 15px; font-size: 14px; }
+  .hero-note { font-size: 13px; }
+  .visual { min-height: clamp(240px, 68vw, 340px); }
+  .tag { padding: 10px 12px; font-size: 11px; }
+  .tag b { font-size: 13px; }
+  .tag.one { top: 18px; left: 0; }
+  .tag.two { right: 0; bottom: 12px; }
+  section { padding-block: 70px; }
+  .section-head { margin-bottom: 30px; }
+  .section-head h2, .about-copy h2 { font-size: clamp(30px, 8vw, 38px); }
+  .section-head p { font-size: 16px; }
+  .cards, .project-grid, .video-grid, .group-grid { grid-template-columns: 1fr; gap: 14px; }
+  .card { min-height: 0; padding: 23px; }
+  .card h3 { font-size: 19px; }
+  .card p { font-size: 15px; }
+  .project-card { width: 100%; max-width: 560px; margin-inline: auto; }
+  .project-copy { padding: 18px; }
+  .project-copy h3 { font-size: 19px; }
+  .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 28px; }
+  .about-mark { order: 2; min-height: 270px; border-radius: 22px; }
+  .about-copy { order: 1; }
+  .about-copy > p { font-size: 16px; }
+  .checklist li { font-size: 15px; }
+  .contact h2 { font-size: clamp(32px, 8vw, 42px); }
+  .contact-intro { font-size: 16px; }
+  .contact-detail p, .contact-detail a { font-size: 14px; }
+  .contact-map-head { align-items: flex-start; flex-direction: column; gap: 3px; }
+  .contact-map iframe { height: 210px; }
+  .contact-row { padding: 14px; }
+  .contact-row strong { font-size: 17px; }
+  .mobile-contact-bar { position: fixed; z-index: 100; right: 0; bottom: 0; left: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 9px max(14px, env(safe-area-inset-right)) calc(9px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); border-top: 1px solid var(--line); background: rgba(255,255,255,.95); box-shadow: 0 -8px 26px rgba(16,29,48,.12); backdrop-filter: blur(16px); }
+  .mobile-contact-bar a { min-height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 12px; color: #fff; background: var(--red); font-size: 14px; font-weight: 800; }
+  .mobile-contact-bar a + a { background: var(--green); }
+  .footer-inner { flex-direction: column; align-items: flex-start; gap: 5px; }
+}
+
+@media (max-width: 390px) {
+  .wrap { width: calc(100% - 28px); }
+  .brand img { width: 50px; height: 48px; }
+  .brand strong { max-width: 172px; font-size: 11px; }
+  .hero-actions { flex-direction: column; align-items: stretch; }
+  .hero-actions .button { width: 100%; }
+  .tag { max-width: 170px; }
+  .group-card { gap: 12px; padding: 15px; }
+  .group-logo { width: 58px; height: 58px; flex-basis: 58px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+  </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="wrap topbar-inner">
+        <span>งานวิศวกรรมเครื่องจักรและพลังงาน</span><span>ปรึกษาทีมงาน <a href="tel:0632295000">063-229-5000</a></span>
+      </div>
+    </div>
+    <header>
+      <div class="wrap nav">
+        <a class="brand" href="#home" aria-label="Mr.Tom Engineering หน้าแรก"><img src="mr-tom-logo.png" alt="โลโก้ Mr.Tom Engineering"><span><strong>MR.TOM ENGINEERING COMPANY LIMITED.</strong><small>ENGINEERING · MACHINERY · ENERGY</small></span></a>
+        <nav class="links" id="site-menu" aria-label="เมนูหลัก">
+          <a href="#services">บริการ<span class="nav-en">Services</span></a><a href="#portfolio">ผลงาน<span class="nav-en">Projects</span></a><a href="#affiliates">บริษัทในเครือ<span class="nav-en">Group Companies</span></a><a href="#about">เกี่ยวกับเรา<span class="nav-en">About Us</span></a><a href="#contact">ติดต่อเรา<span class="nav-en">Contact</span></a>
+        </nav>
+        <a class="nav-cta" href="#contact">ติดต่อทีมงาน</a>
+        <button class="menu-toggle" type="button" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="site-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+      </div>
+    </header>
+    <main>
+      <section class="hero" id="home">
+        <div class="wrap hero-grid">
+          <div>
+            <div class="eyebrow">
+              ENGINEERING · MACHINERY · ENERGY
+            </div>
+            <h1>
+              ดูแลงานเครื่องจักร<br>ให้เดินหน้าได้มั่นใจ
+            </h1>
+            <p>
+              บริการรื้อถอน ขนย้าย ติดตั้ง และซ่อมแซมเครื่องจักร พร้อมออกแบบและติดตั้งโรงไฟฟ้า ดูแลงานอย่างเป็นระบบโดยทีมงานวิศวกรรม
+            </p>
+            <div class="hero-actions">
+              <a class="button" href="tel:0632295000">โทรปรึกษา 063-229-5000</a><a class="button secondary" href="https://line.me/R/ti/p/%40tom2000" target="_blank" rel="noopener">แชตผ่าน LINE</a>
+            </div>
+            <div class="hero-note">
+              ฝ่ายขาย:<a href="tel:0629382465">062-938-2465</a>&nbsp;·&nbsp; LINE ID: @tom2000
+            </div>
+          </div>
+          <div class="visual" aria-label="ทีมงาน Mr.Tom Engineering">
+            <img class="team-photo" src="mr-tom-engineering-team.png" alt="ทีมวิศวกรและช่างเทคนิค Mr.Tom Engineering สวมหมวกนิรภัยและเสื้อสะท้อนแสง">
+          </div>
+        </div>
+      </section>
+      <section class="services" id="services">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="kicker">Our Services</span>
+            <h2>
+              บริการที่พร้อมดูแล
+            </h2>
+            <p>
+              ประสานงานได้ตั้งแต่เริ่มวางแผน จนถึงการติดตั้งและซ่อมบำรุง
+            </p>
+          </div>
+          <div class="cards">
+            <article class="card">
+              <div>
+                <h3>
+                  รื้อถอน · ขนย้าย · ติดตั้ง · ซ่อมแซม
+                </h3>
+                <p>
+                  บริการเครื่องจักรครบวงจร ตั้งแต่วางแผนหน้างาน รื้อถอนและเคลื่อนย้าย ไปจนถึงติดตั้งและซ่อมบำรุง
+                </p>
+              </div>
+            </article>
+            <article class="card">
+              <div>
+                <h3>
+                  ซื้อ–ขายเครื่องจักร
+                </h3>
+                <p>
+                  รับซื้อและจำหน่ายเครื่องจักรเก่าและเครื่องจักรมือสอง พร้อมช่วยประสานข้อมูลรุ่นและสภาพเครื่องจักร
+                </p>
+              </div>
+            </article>
+            <article class="card">
+              <div>
+                <h3>
+                  ออกแบบและติดตั้งโรงไฟฟ้า
+                </h3>
+                <p>
+                  ให้คำปรึกษา ออกแบบ และประสานงานติดตั้งระบบโรงไฟฟ้าและพลังงานทดแทนตามขอบเขตโครงการ
+                </p>
+              </div>
+            </article>
+            <article class="card">
+              <div>
+                <h3>
+                  นำเข้าเครื่องจักร
+                </h3>
+                <p>
+                  ประสานการนำเข้าเครื่องจักรจากต่างประเทศ พร้อมดูแลรายละเอียดการขนส่งและการส่งมอบหน้างาน
+                </p>
+              </div>
+            </article>
+            <article class="card">
+              <div>
+                <h3>
+                  Packing และตีลังเครื่องจักร
+                </h3>
+                <p>
+                  จัดเตรียมบรรจุภัณฑ์และตีลังเครื่องจักรให้เหมาะกับการเคลื่อนย้ายหรือขนส่งระยะใกล้และไกล
+                </p>
+              </div>
+            </article>
+            <article class="card">
+              <div>
+                <h3>
+                  Unload เครื่องจักรจากตู้คอนเทนเนอร์
+                </h3>
+                <p>
+                  วางแผนและดำเนินงานยกขนถ่ายเครื่องจักรออกจากตู้คอนเทนเนอร์ พร้อมจัดการพื้นที่และอุปกรณ์หน้างาน
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <!-- ผลงาน: เพิ่มไฟล์ภาพไว้ในโฟลเดอร์เดียวกับ index.html แล้วเพิ่มการ์ดใน .project-grid -->
+      <section class="portfolio" id="portfolio">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="kicker">Our Projects</span>
+            <h2>
+              ผลงานของเรา
+            </h2>
+            <p>
+              รวมงานขนย้ายเครื่องจักร โรงไฟฟ้าขยะและชีวมวล และระบบไพโรไลซิส พร้อมรายละเอียดโครงการและวิดีโอ
+            </p>
+          </div>
+          <div class="project-grid">
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="work-bmw-machinery-relocation.webp" alt="รื้อถอนและขนย้ายเครื่องจักรผลิตแบตเตอรี่ BMW จากเยอรมนี" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>ผลงานต่างประเทศ · เยอรมนี–ไทย</small>
+                <h3>
+                  ย้ายเครื่องจักรผลิตแบตเตอรี่ BMW
+                </h3>
+                <p>
+                  รื้อถอนและขนย้ายเครื่องจักร 12 คอนเทนเนอร์ เพื่อนำไปติดตั้งที่จังหวัดระยอง
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="work-wind-tower-factory.webp" alt="งานรื้อโรงงานหล่อเสากังหันลมผลิตไฟฟ้า" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>โรงงานพลังงาน · เยอรมนี–ไทย</small>
+                <h3>
+                  ย้ายโรงงานผลิตเสากังหันลม
+                </h3>
+                <p>
+                  รื้อถอนและขนย้าย 178 คอนเทนเนอร์ ไปติดตั้งที่ห้วยบง จังหวัดนครราชสีมา
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="work-danso-machinery.webp" alt="ขนย้ายเครื่องจักรจากโรงงาน Danso ประเทศกัมพูชา" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>ขนย้ายเครื่องจักร · กัมพูชา–ไทย</small>
+                <h3>
+                  ขนย้ายเครื่องจักรโรงงาน Danso
+                </h3>
+                <p>
+                  ขนย้ายเครื่องจักรจากโรงงานในกัมพูชา เพื่อนำไปติดตั้งที่โรงงาน Danso ประเทศไทย
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="work-craft-brewing-machine.webp" alt="เครื่องจักรผลิตคราฟต์เบียร์และถังสเตนเลส" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>เครื่องจักรอุตสาหกรรม</small>
+                <h3>
+                  เครื่องผลิตคราฟต์เบียร์
+                </h3>
+                <p>
+                  เครื่องจักรผลิตและถังสเตนเลสสำหรับกระบวนการผลิต
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="work-kohlan-waste-plant.webp" alt="ภายในโรงงานเตาเผาขยะบนเกาะล้าน" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>โรงงานพลังงานและสิ่งแวดล้อม</small>
+                <h3>
+                  โรงงานเตาเผาขยะบนเกาะล้าน
+                </h3>
+                <p>
+                  ภาพโครงการโรงงานจัดการขยะและระบบสายพานลำเลียง
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="work-machine-transport-blurred.png" alt="ทีมงานใช้รถโฟล์คลิฟต์เคลื่อนย้ายเครื่องจักรภายในโรงงาน" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>รื้อถอนและขนย้าย</small>
+                <h3>
+                  ขนย้ายเครื่องจักรในโรงงาน
+                </h3>
+                <p>
+                  จัดการงานเคลื่อนย้ายเครื่องจักรด้วยรถยกและทีมงานหน้างาน
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="work-machine-moving.jpg" alt="ขนส่งเครื่องจักรและตู้คอนเทนเนอร์ทางเรือ" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>ขนย้ายเครื่องจักร</small>
+                <h3>
+                  ขนย้ายเครื่องจักรครบวงจร
+                </h3>
+                <p>
+                  ตัวอย่างงานเคลื่อนย้ายเครื่องจักรและอุปกรณ์ขนาดใหญ่
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="work-professional-moving.jpg" alt="เครื่องจักรขนาดใหญ่คลุมผ้าใบและยึดบนรถบรรทุก" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>ขนส่งเครื่องจักรขนาดใหญ่</small>
+                <h3>
+                  ขนย้ายเครื่องจักรขนาดใหญ่
+                </h3>
+                <p>
+                  เตรียมคลุมและยึดอุปกรณ์เพื่อการขนส่ง
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="work-waste-incinerator.webp" alt="ภายในโรงงานระบบเตาเผาขยะและอุปกรณ์อุตสาหกรรม" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>ระบบโรงงาน</small>
+                <h3>
+                  งานระบบเตาเผาขยะ
+                </h3>
+                <p>
+                  ภาพตัวอย่างระบบเครื่องจักรภายในโรงงานจัดการขยะ
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder project-pair">
+                <img src="project-ava-waste-plant.png" alt="ทางเข้าและโรงงานของโครงการ AVA Grand Energy" loading="lazy"><img src="project-ava-visit.png" alt="ทีมงานและผู้เยี่ยมชมภายในโรงไฟฟ้าขยะ AVA Grand Energy" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>โรงไฟฟ้าขยะ · พิจิตร</small>
+                <h3>
+                  AVA Grand Energy · 4 MW
+                </h3>
+                <p>
+                  โครงการโรงไฟฟ้าขยะกำลังผลิต 4 เมกะวัตต์ ภาพแสดงพื้นที่โรงงานและบรรยากาศหน้างาน
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder project-pair">
+                <img src="project-betong-aerial.png" alt="ภาพมุมสูงโรงไฟฟ้าชีวมวล PC Betong" loading="lazy"><img src="project-betong-site.png" alt="ภาพพื้นที่และระบบโรงงานของโครงการ PC Betong" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>โรงไฟฟ้าชีวมวล · เบตง ยะลา</small>
+                <h3>
+                  PC Betong Green Energy · 7.5 MW
+                </h3>
+                <p>
+                  โครงการโรงไฟฟ้าชีวมวลกำลังผลิต 7.5 เมกะวัตต์ แสดงพื้นที่โรงงานและระบบผลิตพลังงาน
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="project-kamalasai-gate.png" alt="ทางเข้าโรงไฟฟ้ากมลาไสยไบโอเพาเวอร์ 2010" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>โรงไฟฟ้าขยะ · กาฬสินธุ์</small>
+                <h3>
+                  Kamalasai Biopower · 6 MW
+                </h3>
+                <p>
+                  โรงไฟฟ้าขยะระบบแก๊สซิฟิเคชั่น กำลังผลิต 6 เมกะวัตต์ ในอำเภอกมลาไสย จังหวัดกาฬสินธุ์
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder">
+                <img src="project-kaona-biomass.png" alt="โรงไฟฟ้าและปล่องระบายอากาศโครงการ Kaona Power Supply" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>โรงไฟฟ้าไบโอแมสและชีวมวล · อุบลราชธานี</small>
+                <h3>
+                  Kaona Power Supply · 9.9 MW
+                </h3>
+                <p>
+                  ตัวอย่างโครงการโรงไฟฟ้าไบโอแมสและชีวมวล กำลังผลิต 9.9 เมกะวัตต์
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder project-pair">
+                <img src="project-cas-paper-plant.png" alt="อาคารและปล่องโรงงาน C'A'S Paper Mill" loading="lazy"><img src="project-cas-paper-machinery.png" alt="เครื่องจักรและระบบท่อภายในโรงงานกระดาษ" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>ระบบพลังงานโรงงานกระดาษ · สิงห์บุรี</small>
+                <h3>
+                  C'A'S Paper Mill · 9.9 MW
+                </h3>
+                <p>
+                  ระบบผลิตไฟฟ้าจากถ่านหินเพื่อใช้ภายในองค์กร กำลังผลิต 9.9 เมกะวัตต์
+                </p>
+              </div>
+            </article>
+            <article class="project-card">
+              <div class="project-placeholder project-pair">
+                <img src="project-corsair-lifting.png" alt="ยกเครื่องไพโรไลซิสด้วยเครนที่หน้างาน" loading="lazy"><img src="project-corsair-installed.png" alt="เครื่องไพโรไลซิสสองเครื่องหลังติดตั้งในโรงงาน" loading="lazy">
+              </div>
+              <div class="project-copy">
+                <small>รื้อถอนและติดตั้งเครื่องจักร · ไทรน้อย นนทบุรี</small>
+                <h3>
+                  Corsair Energy · ระบบไพโรไลซิส
+                </h3>
+                <p>
+                  รื้อถอนและติดตั้งเครื่องไพโรไลซิส 2 เครื่อง สำหรับกลั่นน้ำมันจากพลาสติก กำลังผลิตรวม 24 ตันต่อวัน
+                </p>
+              </div>
+            </article>
+          </div>
+          <section class="video-section" aria-labelledby="video-heading">
+            <div class="video-heading">
+              <span class="kicker">Project Videos</span>
+              <h3 id="video-heading">
+                วิดีโอผลงานและกิจกรรม
+              </h3>
+              <p>
+                รับชมวิดีโอจากช่องทาง YouTube ของ Mr.Tom 2000
+              </p>
+            </div>
+            <div class="video-grid">
+              <article class="video-card">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube-nocookie.com/embed/fzK5IQ7BAsM?rel=0" title="EP1 การแปรรูปขยะเป็นน้ำมันจาก Mr.Tom" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+                  </iframe>
+                </div>
+                <div class="video-copy">
+                  <small>สาธิตเทคโนโลยีจัดการขยะ</small>
+                  <h4>
+                    EP1 การแปรรูปขยะเป็นน้ำมันจาก Mr.Tom
+                  </h4>
+                  <p>
+                    วิดีโอแนะนำแนวทางแปรรูปขยะเพื่อผลิตน้ำมันและต่อยอดพลังงาน
+                  </p>
+                </div>
+              </article>
+              <article class="video-card">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube-nocookie.com/embed/4FHhKpUacFY?rel=0" title="Mr. Tom Engineering CEO Interviewed at ASEAN Paper Event" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+                  </iframe>
+                </div>
+                <div class="video-copy">
+                  <small>กิจกรรมและงานอุตสาหกรรม</small>
+                  <h4>
+                    สัมภาษณ์ผู้บริหารในงาน ASEAN Paper
+                  </h4>
+                  <p>
+                    บทสัมภาษณ์ผู้บริหาร Mr. Tom Engineering ในงานอุตสาหกรรมกระดาษอาเซียน
+                  </p>
+                </div>
+              </article>
+              <article class="video-card">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube-nocookie.com/embed/7xbGKq53Ojs?rel=0" title="ลงนามเปิดการค้าอาเซียน เมืองจี่หน่าน ประเทศจีน" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+                  </iframe>
+                </div>
+                <div class="video-copy">
+                  <small>กิจกรรมต่างประเทศ · ประเทศจีน</small>
+                  <h4>
+                    ลงนามเปิดการค้าอาเซียน เมืองจี่หน่าน
+                  </h4>
+                  <p>
+                    บันทึกกิจกรรมด้านการค้าและความร่วมมือในเมืองจี่หน่าน ประเทศจีน
+                  </p>
+                </div>
+              </article>
+              <article class="video-card">
+                <div class="video-frame">
+                  <iframe src="https://www.youtube-nocookie.com/embed/ta_RVjZpYgk?rel=0" title="สัมมนา ประเทศจีน โดย Mr.Tom" loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen>
+                  </iframe>
+                </div>
+                <div class="video-copy">
+                  <small>กิจกรรมต่างประเทศ · ประเทศจีน</small>
+                  <h4>
+                    สัมมนา ประเทศจีน
+                  </h4>
+                  <p>
+                    วิดีโอบันทึกการเข้าร่วมงานสัมมนาและแลกเปลี่ยนความรู้ในประเทศจีน
+                  </p>
+                </div>
+              </article>
+            </div>
+          </section>
+          <div class="portfolio-foot">
+            <a class="button" href="mr-tom-project-portfolio.pdf" target="_blank" rel="noopener">เปิดดู Company Profile และผลงานเพิ่มเติม</a>
+          </div>
+        </div>
+      </section>
+      <section class="group-companies" id="affiliates">
+        <div class="wrap">
+          <div class="section-head">
+            <span class="kicker">Mr.Tom Group</span>
+            <h2>
+              บริษัทในเครือ
+            </h2>
+            <p>
+              รู้จักบริษัทต่าง ๆ ภายใต้ Mr.Tom Group
+            </p>
+          </div>
+          <div class="group-grid">
+            <article class="group-card">
+              <img class="group-logo" src="group-mr-tom.png" alt="โลโก้ Mr.Tom Engineering" loading="lazy">
+              <div>
+                <h3>
+                  MR.TOM ENGINEERING CO., LTD.
+                </h3>
+                <p>
+                  บริษัท มิสเตอร์ทอม เอ็นจิเนียริ่ง จำกัด
+                </p>
+              </div>
+            </article>
+            <article class="group-card">
+              <img class="group-logo" src="group-prw-energy.png" alt="โลโก้ PRW Energy" loading="lazy">
+              <div>
+                <h3>
+                  PRW ENERGY CO., LTD.
+                </h3>
+                <p>
+                  บริษัท พีอาร์ดับบลิว เอ็นเนอร์จี จำกัด
+                </p>
+              </div>
+            </article>
+            <article class="group-card">
+              <img class="group-logo" src="group-500-fair.png" alt="โลโก้ 500 Fair" loading="lazy">
+              <div>
+                <h3>
+                  500 FAIR CO., LTD.
+                </h3>
+                <p>
+                  บริษัท 500 แฟร์ จำกัด
+                </p>
+              </div>
+            </article>
+            <article class="group-card">
+              <img class="group-logo" src="group-greenland.png" alt="โลโก้ Greenland Thai" loading="lazy">
+              <div>
+                <h3>
+                  GREENLAND THAI CO., LTD.
+                </h3>
+                <p>
+                  บริษัท กรีนแลนด์ ไทย จำกัด
+                </p>
+              </div>
+            </article>
+            <article class="group-card">
+              <img class="group-logo" src="group-newland.png" alt="โลโก้ Newland Enviro Technology" loading="lazy">
+              <div>
+                <h3>
+                  NEWLAND ENVEROENERGY CO., LTD
+                </h3>
+                <p>
+                  บริษัท นิวแลนด์ เอ็นเวโรเอนเนอร์จี เทคโนโลยี จำกัด
+                </p>
+              </div>
+            </article>
+            <article class="group-card">
+              <img class="group-logo" src="group-lvkun.png" alt="โลโก้ LVKUN Energy" loading="lazy">
+              <div>
+                <h3>
+                  LVKUN ENERGY CO., LTD.
+                </h3>
+                <p>
+                  บริษัท แอล วี คุน เอ็นเนอร์ยี่ จำกัด
+                </p>
+              </div>
+            </article>
+            <article class="group-card">
+              <img class="group-logo" src="group-fengyu.png" alt="โลโก้ Chongqing Fengyu Electric Equipment" loading="lazy">
+              <div>
+                <h3>
+                  CHONGQING FENGYU ELECTRIC EQUIPMENT CO., LTD.
+                </h3>
+                <p>
+                  บริษัท ฉงชิ่ง เฟิงหยู อิเล็คทริค อีควิปเมนท์ จำกัด
+                </p>
+              </div>
+            </article>
+            <article class="group-card">
+              <img class="group-logo" src="group-shandong-ruijia.png" alt="โลโก้ SHANDONG RUIJIA BREWING TECHNOLOGY CO., LTD" loading="lazy">
+              <div>
+                <h3>
+                  SHANDONG RUIJIA BREWING TECHNOLOGY CO., LTD
+                </h3>
+                <p>
+                  บริษัท ซานตง รุ่ยเจีย บริวอิง เทคโนโลยี จำกัด
+                </p>
+              </div>
+            </article>
+            <article class="group-card">
+              <img class="group-logo" src="group-fushun-hengyue.png" alt="โลโก้ FUSHUN HENGYUE INDUSTRIAL FABRIC CO.LTD" loading="lazy">
+              <div>
+                <h3>
+                  FUSHUN HENGYUE INDUSTRIAL FABRIC CO.LTD
+                </h3>
+                <p>
+                  บริษัท ฟู่ชุน เหิงเยว่ อินดัสเทรียล แฟบริค จำกัด
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+      <!-- ผลงาน: เพิ่มไฟล์ภาพไว้ในโฟลเดอร์เดียวกับ index.html แล้วเพิ่มการ์ดใน .project-grid -->
+      <section id="about">
+        <div class="wrap about-grid">
+          <div class="about-mark">
+            <img src="mr-tom-logo.png" alt="Mr.Tom Engineering Co., Ltd.">
+          </div>
+          <div class="about-copy">
+            <span class="kicker">About Mr.Tom Engineering</span>
+            <h2>
+              ทีมงานด้านเครื่องจักร<br>และวิศวกรรมพลังงาน
+            </h2>
+            <p>
+              Mr.Tom Engineering Co.,Ltd ให้บริการงานรื้อถอน ขนย้าย ติดตั้งและซ่อมแซมเครื่องจักร รวมถึงออกแบบและติดตั้งโรงไฟฟ้า เราพร้อมรับฟังรายละเอียดและช่วยประสานแนวทางที่เหมาะกับแต่ละโครงการ
+            </p>
+            <ul class="checklist">
+              <li>
+                <span class="check">✓</span>ประสานงานและให้คำปรึกษาก่อนเริ่มงาน
+              </li>
+              <li>
+                <span class="check">✓</span>ครอบคลุมทั้งงานเครื่องจักรและโรงไฟฟ้า
+              </li>
+              <li>
+                <span class="check">✓</span>ติดต่อทีมงานได้โดยตรงทางโทรศัพท์และ LINE
+              </li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="contact" id="contact">
+        <div class="wrap contact-grid">
+          <div>
+            <span class="kicker">Contact Us</span>
+            <h2>
+              มีโครงการที่อยากปรึกษา?
+            </h2>
+            <p class="contact-intro">
+              ส่งรายละเอียดงานหรือสอบถามทีมงานได้ เรายินดีพูดคุยและช่วยแนะนำขั้นตอนเบื้องต้น
+            </p>
+            <div class="contact-details">
+              <div class="contact-detail">
+                <small>ที่อยู่บริษัท</small>
+                <p>
+                  241/50 ถ.กาญจนาภิเษก แขวงดอกไม้ เขตประเวศ กรุงเทพมหานคร 10250
+                </p>
+                <a href="https://maps.app.goo.gl/4wVk4FmsBkwK27cY7" target="_blank" rel="noopener">เปิดแผนที่ Google Maps</a>
+              </div>
+              <div class="contact-detail">
+                <small>อีเมล</small><a href="mailto:info@tom2000.com">info@tom2000.com</a>
+              </div>
+              <div class="contact-detail">
+                <small>เวลาทำการ</small>
+                <p>
+                  เปิดให้บริการทุกวัน เวลา 08:00 - 17:00
+                </p>
+              </div>
+            </div>
+            <div class="contact-map">
+              <div class="contact-map-head">
+                <strong>ที่ตั้งบริษัท</strong><a href="https://maps.app.goo.gl/4wVk4FmsBkwK27cY7" target="_blank" rel="noopener">เปิดเส้นทางใน Google Maps</a>
+              </div>
+              <iframe title="แผนที่บริษัท Mr.Tom Engineering" src="https://maps.google.com/maps?q=241%2F50%20Kanchanaphisek%20Road%2C%20Dokmai%2C%20Prawet%2C%20Bangkok%2010250&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen>
+              </iframe>
+            </div>
+          </div>
+          <div class="contact-list">
+            <a class="contact-row" href="https://line.me/R/ti/p/%40tom2000" target="_blank" rel="noopener">
+              <span class="contact-symbol line-brand" aria-label="LINE">LINE</span>
+              <span>
+              <small>LINE ID · ติดตาม / ปรึกษา / สอบถาม</small>
+              <strong>@tom2000</strong>
+              </span>
+              </a>
+            <a class="contact-row" href="tel:0632295000">
+              <span class="contact-symbol hotline-brand" aria-label="โทรศัพท์">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M5 4h3l2 5-2 1.5a14 14 0 0 0 5.5 5.5L15 14l5 2v3c0 1.1-.9 2-2 2C10 21 3 14 3 6c0-1.1.9-2 2-2Z"/>
+              </svg>
+              </span>
+              <span>
+              <small>Hot Line</small>
+              <strong>063-229-5000</strong>
+              </span>
+              </a>
+            <a class="contact-row" href="tel:0629382465">
+              <span class="contact-symbol sales-brand" aria-label="ฝ่ายขาย">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="9" cy="8" r="3.2"/>
+              <path d="M3.5 19v-1.2A4.8 4.8 0 0 1 8.3 13h1.4a4.8 4.8 0 0 1 4.8 4.8V19M16 7a3 3 0 0 1 0 5.8M17 14h.8a3.7 3.7 0 0 1 3.7 3.7V19"/>
+              </svg>
+              </span>
+              <span>
+              <small>ฝ่ายขาย</small>
+              <strong>062-938-2465</strong>
+              </span>
+              </a>
+          </div>
+        </div>
+      </section>
+    </main>
+    <div class="mobile-contact-bar" aria-label="ช่องทางติดต่อด่วน">
+      <a href="tel:0632295000">โทร 063-229-5000</a><a href="https://line.me/R/ti/p/%40tom2000" target="_blank" rel="noopener">LINE @tom2000</a>
+    </div>
+    <footer>
+      <div class="wrap footer-inner">
+        <span class="footer-brand">MR.TOM ENGINEERING CO., LTD.</span>
+        <span>© <span id="year">2026</span> Mr.Tom Engineering. All rights reserved.</span><small class="site-credit">Designed By Sorawit Boontham</small>
+      </div>
+    </footer>
+    <script>
+/* ==========================================================
+   Mr.Tom Engineering — small interactions
+   ========================================================== */
+const yearLabel = document.getElementById("year");
+if (yearLabel) yearLabel.textContent = new Date().getFullYear();
+
+const menuButton = document.querySelector(".menu-toggle");
+const siteMenu = document.getElementById("site-menu");
+
+if (menuButton && siteMenu) {
+  const closeMenu = () => {
+    menuButton.setAttribute("aria-expanded", "false");
+    menuButton.setAttribute("aria-label", "เปิดเมนู");
+    siteMenu.classList.remove("is-open");
+  };
+
+  menuButton.addEventListener("click", () => {
+    const isOpen = menuButton.getAttribute("aria-expanded") !== "true";
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+    menuButton.setAttribute("aria-label", isOpen ? "ปิดเมนู" : "เปิดเมนู");
+    siteMenu.classList.toggle("is-open", isOpen);
+  });
+
+  siteMenu.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", closeMenu);
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!siteMenu.contains(event.target) && !menuButton.contains(event.target)) {
+      closeMenu();
+    }
+  });
+}
+
+const revealTargets = document.querySelectorAll(
+  ".card, .project-card, .video-card, .group-card, .about-mark, .contact-row",
+);
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+if ("IntersectionObserver" in window && !reducedMotion) {
+  document.documentElement.classList.add("has-motion");
+  const revealObserver = new IntersectionObserver(
+    (entries, observer) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.12, rootMargin: "0px 0px -32px 0px" },
+  );
+
+  revealTargets.forEach((target) => {
+    target.classList.add("scroll-reveal");
+    revealObserver.observe(target);
+  });
+}
+    </script>
+  </body>
+</html>
