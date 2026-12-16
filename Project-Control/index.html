@@ -4327,6 +4327,33 @@
       button.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน");
       button.setAttribute("title", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน");
     }
+    function setAuthScreenVisibility(isAuthenticated) {
+      const loginScreen = document.getElementById("loginScreen");
+      const appShell = document.getElementById("appShell");
+      if (!loginScreen || !appShell) return;
+
+      document.body.classList.toggle("authenticated", Boolean(isAuthenticated));
+      loginScreen.inert = Boolean(isAuthenticated);
+      appShell.inert = !isAuthenticated;
+      loginScreen.setAttribute("aria-hidden", String(Boolean(isAuthenticated)));
+      appShell.setAttribute("aria-hidden", String(!isAuthenticated));
+
+      if (isAuthenticated) {
+        loginScreen.classList.add("hidden");
+        loginScreen.style.setProperty("display", "none", "important");
+        appShell.classList.remove("hidden");
+        appShell.style.removeProperty("display");
+        appShell.style.removeProperty("visibility");
+      } else {
+        appShell.classList.add("hidden");
+        appShell.style.setProperty("display", "none", "important");
+        appShell.style.setProperty("visibility", "hidden", "important");
+        loginScreen.classList.remove("hidden");
+        loginScreen.style.setProperty("display", "grid", "important");
+        loginScreen.style.setProperty("visibility", "visible", "important");
+      }
+    }
+
     async function openLocalWorkspace(username, remoteUser) {
       currentProfile = { role: remoteUser.role, displayName: remoteUser.display_name || username };
       currentAuthUserId = remoteUser.id || null;
@@ -4339,9 +4366,7 @@
       globalQuery = "";
       const search = document.getElementById("globalSearch");
       if (search) search.value = "";
-      document.body.classList.add("authenticated");
-      document.getElementById("loginScreen").classList.add("hidden");
-      document.getElementById("appShell").classList.remove("hidden");
+      setAuthScreenVisibility(true);
       syncCurrentUserUI();
       try {
         await loadSharedProfiles();
@@ -4413,11 +4438,9 @@
     window.__projectControlLoginBound = true;
     async function performLogout() {
       clearAuthSession();
-      document.body.classList.remove("authenticated");
       currentProfile = null;
       currentUser = "";
-      document.getElementById("appShell").classList.add("hidden");
-      document.getElementById("loginScreen").classList.remove("hidden");
+      setAuthScreenVisibility(false);
       document.getElementById("loginPassword").value = "";
       document.getElementById("loginUser").value = "";
       document.getElementById("loginError").textContent = "";
@@ -4494,9 +4517,7 @@
         }
         const lastUser = localStorage.getItem("project-hub-last-user");
         if (lastUser) loginSelect.value = lastUser;
-        document.body.classList.remove("authenticated");
-        document.getElementById("appShell").classList.add("hidden");
-        document.getElementById("loginScreen").classList.remove("hidden");
+        setAuthScreenVisibility(false);
         showLoginMessage("เข้าสู่ระบบด้วยบัญชี Supabase ขององค์กร", false);
         render();
       } catch (error) {
