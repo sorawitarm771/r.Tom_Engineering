@@ -2785,6 +2785,149 @@
       .main-area { padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
     }
 
+  
+
+    /* LOGIN PAGE REDESIGN — Mr.Tom Project Control */
+    .login-screen {
+      min-height: 100vh;
+      min-height: 100svh;
+      padding: clamp(20px, 4.5vw, 64px);
+      background:
+        radial-gradient(ellipse at 12% 8%, rgba(64, 112, 177, .42), transparent 38%),
+        radial-gradient(ellipse at 92% 90%, rgba(206, 24, 54, .22), transparent 34%),
+        linear-gradient(135deg, #203b63 0%, #172b4b 48%, #101d35 100%);
+    }
+    .login-panel {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      min-height: 0;
+      padding: 0;
+      background: transparent;
+    }
+    .login-card {
+      position: relative;
+      width: min(100%, 520px);
+      margin: 0 auto;
+      padding: clamp(30px, 5vw, 52px);
+      overflow: hidden;
+      border: 1px solid rgba(224, 231, 242, .95);
+      border-top: 0;
+      border-radius: 24px;
+      background: linear-gradient(160deg, #fff 0%, #fbfcff 100%);
+      box-shadow: 0 28px 80px rgba(4, 13, 29, .30), 0 4px 14px rgba(4, 13, 29, .08);
+    }
+    .login-card:before { display: none !important; }
+    .login-card h2 {
+      margin: 0 0 30px;
+      color: #172b49;
+      font-size: clamp(26px, 3vw, 32px);
+      font-weight: 750;
+      line-height: 1.4;
+      letter-spacing: -.45px;
+    }
+    .login-screen .field { margin: 0 0 23px; }
+    .login-screen .field-label {
+      margin-bottom: 9px;
+      color: #273954;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .login-screen .field input {
+      min-height: 56px;
+      padding: 14px 16px;
+      border: 1px solid #d6deea;
+      border-radius: 13px;
+      background: #fff;
+      color: #172b49;
+      font-size: 17px;
+      line-height: 1.5;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+    .login-screen .field input::placeholder { color: #9aa6b8; opacity: 1; }
+    .login-screen .field input:focus {
+      border-color: #416b9f;
+      box-shadow: 0 0 0 4px rgba(65, 107, 159, .13);
+      outline: none;
+    }
+    .login-screen .password-wrap input { padding-right: 54px; }
+    .login-screen .password-toggle {
+      right: 14px;
+      color: #697991;
+    }
+    .login-screen .password-toggle svg { width: 21px; height: 21px; }
+    .login-options {
+      justify-content: flex-start;
+      margin: 3px 0 25px;
+      color: #465773;
+      font-size: 16px;
+    }
+    .login-screen .check-label {
+      gap: 10px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 500;
+      line-height: 1.5;
+    }
+    .login-screen .check-label input {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      accent-color: #c8102e;
+      cursor: pointer;
+    }
+    .login-screen .primary-button {
+      min-height: 56px;
+      padding: 15px 20px;
+      border: 0;
+      border-radius: 13px;
+      background: linear-gradient(105deg, #ed3348 0%, #c8102e 100%);
+      box-shadow: 0 10px 22px rgba(200, 16, 46, .20);
+      color: #fff;
+      font-size: 18px;
+      font-weight: 750;
+      line-height: 1.45;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+    }
+    .login-screen .primary-button:hover {
+      background: linear-gradient(105deg, #f04457 0%, #b90d29 100%);
+      box-shadow: 0 13px 26px rgba(200, 16, 46, .26);
+      transform: translateY(-1px);
+    }
+    .login-screen .primary-button:active { transform: translateY(0); }
+    .login-card-footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px solid #e8edf4;
+      color: #6a778b;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: .65px;
+      line-height: 1.6;
+      text-align: center;
+    }
+    .login-error { margin-top: 12px; font-size: 15px; line-height: 1.6; }
+    @media (max-width: 560px) {
+      .login-screen { padding: 18px; }
+      .login-card {
+        width: 100%;
+        padding: 28px 22px;
+        border-radius: 20px;
+      }
+      .login-card h2 { margin-bottom: 25px; font-size: 25px; }
+      .login-screen .field input { min-height: 54px; font-size: 16px; }
+      .login-screen .primary-button { min-height: 54px; font-size: 17px; }
+      .login-card-footer { margin-top: 24px; font-size: 11px; letter-spacing: .45px; }
+    }
+    @media (max-height: 650px) and (min-width: 561px) {
+      .login-screen { padding-top: 18px; padding-bottom: 18px; }
+      .login-card { padding-top: 25px; padding-bottom: 25px; }
+      .login-card h2 { margin-bottom: 20px; }
+      .login-screen .field { margin-bottom: 15px; }
+      .login-card-footer { margin-top: 18px; padding-top: 14px; }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2806,7 +2949,7 @@
         <form id="loginForm" novalidate>
           <label class="field"><span class="field-label">ชื่อผู้ใช้</span><input id="loginUser" type="text" placeholder="กรอกชื่อผู้ใช้" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
           <label class="field"><span class="field-label">รหัสผ่าน</span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน" onclick="event.preventDefault();var p=document.getElementById('loginPassword');var show=p.type==='password';p.type=show?'text':'password';this.setAttribute('aria-label',show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');this.setAttribute('title',show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
-          <div class="login-options"><label class="check-label"><input type="checkbox" id="rememberLogin" checked> จดจำฉันไว้ในเบราว์เซอร์นี้</label></div>
+          <div class="login-options"><label class="check-label"><input type="checkbox" id="rememberLogin" checked> จดจำฉัน</label></div>
           <button class="primary-button" id="loginSubmit" type="submit">เข้าสู่ระบบ</button>
           <p id="loginError" class="login-error" aria-live="polite"></p>
         </form>
