@@ -1084,7 +1084,6 @@
 
     const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
     let currentProfile = null;
-    let supabaseClient = null;
     function isAdminAccount(userId) { if (currentProfile && String(userId || "") === String(currentUser || "")) return currentProfile.role === "admin"; return String(userId || "").trim().toLowerCase() === "admin"; }
     function canAccessView(userId, view) {
       return isAdminAccount(userId) || memberViews.includes(view);
@@ -1866,16 +1865,6 @@
       box.style.visibility = "visible";
       box.style.opacity = "1";
       box.style.color = isError === false ? "#18794e" : "#b42318";
-    }
-    function loadSupabaseSdk() {
-      if (window.supabase?.createClient) return Promise.resolve();
-      return new Promise((resolve, reject) => {
-        const script = document.createElement("script");
-        script.src = "https://unpkg.com/@supabase/supabase-js@2";
-        script.onload = () => window.supabase?.createClient ? resolve() : reject(new Error("โหลด Supabase SDK ไม่สำเร็จ"));
-        script.onerror = () => reject(new Error("โหลดไลบรารี Supabase ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือส่วนขยายบล็อก"));
-        document.head.appendChild(script);
-      });
     }
     async function initializeLocalAuth() {
       const button = document.getElementById("loginSubmit");
