@@ -1086,6 +1086,7 @@
     const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
     let currentProfile = null;
     let supabaseSession = null;
+    let currentAuthUserId = null;
     const SUPABASE_PROJECT_URL = "https://lvrtrepndcfukioywrmk.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1a1Cjz3a8c9DEzT9Uz7xSw_0qMT21jB";
     const LOGIN_FUNCTION_URL = SUPABASE_PROJECT_URL + "/functions/v1/login_username";
@@ -1096,6 +1097,7 @@
     }
     function clearAuthSession() {
       supabaseSession = null;
+      currentAuthUserId = null;
       try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (error) { /* ignore storage errors */ }
     }
     async function refreshAuthSession(refreshToken) {
@@ -1188,7 +1190,7 @@
       const remoteIds = new Set(remoteProjects.map(p => String(p.id)));
       const localOnly = projects.filter(p => !remoteIds.has(String(p.id)));
       if (localOnly.length) {
-        const rows = localOnly.map(p => ({ id: Number(p.id), title: String(p.title || 'ไม่ระบุชื่อโครงการ'), description: String(p.description || ''), status: String(p.status || 'วางแผน'), project_data: p, created_by: supabaseSession.user?.id || null, updated_at: new Date().toISOString() }));
+        const rows = localOnly.map(p => ({ id: Number(p.id), title: String(p.title || 'ไม่ระบุชื่อโครงการ'), description: String(p.description || ''), status: String(p.status || 'วางแผน'), project_data: p, created_by: currentAuthUserId, updated_at: new Date().toISOString() }));
         await supabaseRequest('projects?on_conflict=id', { method: 'POST', headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(rows) });
       }
       const merged = new Map();
@@ -1881,6 +1883,7 @@
     }
     async function openLocalWorkspace(username, remoteUser) {
       currentProfile = { role: remoteUser.role, displayName: remoteUser.display_name || username };
+      currentAuthUserId = remoteUser.id || null;
       currentUser = username;
       profiles[username] = { ...(profiles[username] || {}), displayName: remoteUser.display_name || username };
       if (!users.includes(username)) users.push(username);
