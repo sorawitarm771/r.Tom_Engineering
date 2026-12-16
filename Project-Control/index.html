@@ -1184,6 +1184,44 @@
       if (!response.ok) throw new Error(data?.message || data?.details || data?.hint || 'Supabase ตอบกลับข้อผิดพลาด ' + response.status);
       return data;
     }
+    async function loadSharedProfiles() {
+      if (!currentAuthUserId) return;
+      const admin = isAdminAccount(currentUser);
+      const query = admin
+        ? 'profiles?select=id,username,display_name,role,profile_data&order=username.asc'
+        : 'profiles?select=id,username,display_name,role,profile_data&id=eq.' + encodeURIComponent(currentAuthUserId);
+      const rows = await supabaseRequest(query, { method: 'GET' });
+      (rows || []).forEach(row => {
+        const username = String(row.username || '').trim();
+        if (!username) return;
+        const extra = row.profile_data && typeof row.profile_data === 'object' ? row.profile_data : {};
+        profiles[username] = { ...(profiles[username] || {}), ...extra, displayName: row.display_name || extra.displayName || username, role: row.role || 'employee', authId: row.id };
+        if (!users.includes(username)) users.push(username);
+      });
+      try { localStorage.setItem('project-hub-profiles', JSON.stringify(profiles)); localStorage.setItem('project-hub-users', JSON.stringify(users)); } catch (e) { /* cloud data remains available in memory */ }
+    }
+    async function saveSharedProfile(username, profile) {
+      if (!supabaseSession?.access_token || !currentAuthUserId) throw new Error('ไม่พบ Session สำหรับบันทึกโปรไฟล์');
+      const isOwn = username === currentUser;
+      if (!isOwn && !isAdminAccount(currentUser)) throw new Error('ไม่มีสิทธิ์แก้ไขโปรไฟล์สมาชิกคนอื่น');
+      const targetId = isOwn ? currentAuthUserId : profiles[username]?.authId;
+      if (!targetId) throw new Error('ไม่พบรหัส Auth ของสมาชิกนี้ จึงยังบันทึกโปรไฟล์กลางไม่ได้');
+      const existing = await supabaseRequest('profiles?select=id&id=eq.' + encodeURIComponent(targetId), { method: 'GET' });
+      const row = {
+        id: targetId,
+        username,
+        display_name: String(profile.displayName || username),
+        profile_data: { displayName: profile.displayName || username, jobTitle: profile.jobTitle || '', phone: profile.phone || '', photo: profile.photo || '' }
+      };
+      if (existing?.length) {
+        await supabaseRequest('profiles?id=eq.' + encodeURIComponent(targetId), { method: 'PATCH', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify({ display_name: row.display_name, profile_data: row.profile_data }) });
+      } else {
+        row.role = isAdminAccount(currentUser) ? (profile.role || 'admin') : 'employee';
+        await supabaseRequest('profiles', { method: 'POST', headers: { 'Prefer': 'return=minimal' }, body: JSON.stringify(row) });
+      }
+      profiles[username] = { ...(profiles[username] || {}), ...row.profile_data, authId: targetId };
+      try { localStorage.setItem('project-hub-profiles', JSON.stringify(profiles)); } catch (e) { /* cloud save already succeeded */ }
+    }
     const projectSyncSnapshot = new Map();
     function cleanProjectForStorage(project) {
       const copy = { ...project };
@@ -1295,6 +1333,13 @@
                 showToast("มีข้อมูลโครงการอัปเดตจากอุปกรณ์อื่น");
               } catch (error) { console.error("Realtime refresh failed", error); }
             }, 250);
+          })
+          .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, function() {
+            clearTimeout(realtimeRefreshTimer);
+            realtimeRefreshTimer = setTimeout(async function() {
+              try { await loadSharedProfiles(); syncCurrentUserUI(); render(); showToast("ข้อมูลสมาชิกอัปเดตจากอุปกรณ์อื่น"); }
+              catch (error) { console.error("Profile realtime refresh failed", error); }
+            }, 300);
           })
           .on("postgres_changes", { event: "*", schema: "public", table: "activity_logs" }, function() {
             clearTimeout(realtimeRefreshTimer);
@@ -1846,10 +1891,12 @@
         }
         const previousProfile = profiles[userId];
         profiles[userId] = { ...(previousProfile || {}), displayName: data.get("displayName").trim(), jobTitle: data.get("jobTitle").trim(), phone: data.get("phone").trim(), photo: pendingPhoto };
-        try { localStorage.setItem("project-hub-profiles", JSON.stringify(profiles)); }
-        catch (error) {
+        try {
+          localStorage.setItem("project-hub-profiles", JSON.stringify(profiles));
+          await saveSharedProfile(userId, profiles[userId]);
+        } catch (error) {
           if (previousProfile) profiles[userId] = previousProfile; else delete profiles[userId];
-          document.getElementById("profileSaveError").textContent = "บันทึกข้อมูลไม่ได้ พื้นที่จัดเก็บในเบราว์เซอร์อาจเต็ม";
+          document.getElementById("profileSaveError").textContent = error.message || "บันทึกข้อมูลโปรไฟล์ลงฐานข้อมูลกลางไม่สำเร็จ";
           return;
         }
         if (currentUser === userId) syncCurrentUserUI();
@@ -2043,6 +2090,7 @@
       document.getElementById("appShell").classList.remove("hidden");
       syncCurrentUserUI();
       try {
+        await loadSharedProfiles();
         const syncResult = await loadSharedProjects();
         try { await loadSharedActivity(); } catch (activityError) { console.error('Could not load shared activity', activityError); }
         render();
