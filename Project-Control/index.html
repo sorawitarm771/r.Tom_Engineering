@@ -1950,7 +1950,7 @@
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
         if (data?.session) await handleSupabaseSession(data.session);
-        else showLoginMessage("พร้อมเข้าสู่ระบบ กรุณากรอกอีเมลและรหัสผ่าน", false);
+        else showLoginMessage("พร้อมเข้าสู่ระบบ กรุณากรอกชื่อผู้ใช้และรหัสผ่าน", false);
         render();
       } catch (error) {
         console.error("Project Control initialization failed:", error);
