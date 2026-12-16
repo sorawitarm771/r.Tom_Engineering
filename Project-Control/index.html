@@ -1764,18 +1764,22 @@
       document.getElementById("loginError").textContent = error ? error.message : "ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลแล้ว กรุณาตรวจสอบกล่องจดหมาย";
     });
     async function loadSupabaseWorkspace(user, profile) {
+      const loginStatus = document.getElementById("loginError");
+      const stage = message => { if (loginStatus) { loginStatus.textContent = message; loginStatus.style.display = "block"; loginStatus.style.color = "#18794e"; } };
+      stage("เข้าสู่ระบบแล้ว · กำลังโหลดโปรไฟล์...");
       currentProfile = profile;
       currentUser = profile.username;
       users = [];
       profiles = {};
       const { data: profileRows, error: profileError } = await supabaseClient.from("profiles").select("id,username,display_name,job_title,role,active,email").eq("active", true);
-      if (profileError) throw profileError;
+      if (profileError) throw new Error("โหลดรายชื่อผู้ใช้ไม่สำเร็จ: " + profileError.message);
       (profileRows || []).forEach(row => {
         users.push(row.username);
         profiles[row.username] = { displayName: row.display_name || row.username, jobTitle: row.job_title || "", email: row.email || "" };
       });
+      stage("โหลดโปรไฟล์สำเร็จ · กำลังโหลดโครงการ...");
       const { data: projectRows, error: projectError } = await supabaseClient.from("projects").select("*").order("updated_at", { ascending: false });
-      if (projectError) throw projectError;
+      if (projectError) throw new Error("โหลดข้อมูลโครงการไม่สำเร็จ: " + projectError.message);
       projects = (projectRows || []).map(row => ({
         id: row.id, title: row.title, category: row.category || "", status: row.status,
         progress: row.progress || 0, startDate: row.start_date || "", endDate: row.end_date || "",
@@ -1784,6 +1788,7 @@
         owner: (row.owners || []).map(id => (profileRows || []).find(p => p.id === id)?.username).find(Boolean) || "",
         icon: "folder", tone: "green", priority: "ปกติ"
       }));
+      stage("โหลดโครงการสำเร็จ · กำลังเปิด Dashboard...");
       const { data: activityRows, error: activityError } = await supabaseClient.from("project_activity").select("id,actor_id,action,created_at").order("created_at", { ascending: false }).limit(100);
       if (!activityError && isAdminAccount(currentUser)) {
         activity = (activityRows || []).map(row => ({
@@ -1792,11 +1797,13 @@
         }));
       } else {
         activity = [];
+        if (activityError) console.warn("Activity log unavailable:", activityError.message);
       }
       currentView = firstAllowedView(currentUser);
       currentFilter = "ทั้งหมด";
       globalQuery = "";
-      document.getElementById("globalSearch").value = "";
+      const search = document.getElementById("globalSearch");
+      if (search) search.value = "";
       syncCurrentUserUI();
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
@@ -1821,7 +1828,18 @@
         }
         supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
       }
-      await handleSupabaseSession(session);
+      try {
+        await handleSupabaseSession(session);
+      } catch (error) {
+        const box = document.getElementById("loginError");
+        if (box) {
+          box.textContent = "ยืนยันตัวตนสำเร็จ แต่เปิด Dashboard ไม่สำเร็จ: " + (error.message || "ไม่ทราบสาเหตุ");
+          box.style.display = "block";
+          box.style.visibility = "visible";
+          box.style.color = "#b42318";
+        }
+        throw error;
+      }
     };
     async function performLogin() {
       const email = loginSelect.value.trim().toLowerCase();
