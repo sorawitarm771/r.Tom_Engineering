@@ -1305,6 +1305,36 @@
       if (!window.supabase?.createClient) throw new Error("ไม่พบ Supabase client library");
       return window.supabase;
     }
+    let teamProfilesPollTimer = null;
+    let teamProfilesRefreshBusy = false;
+    async function refreshTeamProfilesFromCloud(showNotice = false) {
+      if (!supabaseSession?.access_token || !currentAuthUserId || teamProfilesRefreshBusy) return;
+      teamProfilesRefreshBusy = true;
+      try {
+        const before = JSON.stringify(users.slice().sort());
+        await loadSharedProfiles();
+        const after = JSON.stringify(users.slice().sort());
+        if (before !== after) {
+          render();
+          if (showNotice) showToast("รายชื่อสมาชิกอัปเดตจากระบบกลางแล้ว");
+        }
+      } catch (error) {
+        console.warn("Team member refresh failed:", error);
+      } finally {
+        teamProfilesRefreshBusy = false;
+      }
+    }
+    function startTeamProfilesAutoRefresh() {
+      if (teamProfilesPollTimer) clearInterval(teamProfilesPollTimer);
+      teamProfilesPollTimer = setInterval(() => refreshTeamProfilesFromCloud(true), 15000);
+      if (!window.__teamProfilesFocusBound) {
+        window.__teamProfilesFocusBound = true;
+        window.addEventListener("focus", () => refreshTeamProfilesFromCloud(true));
+        document.addEventListener("visibilitychange", () => {
+          if (!document.hidden) refreshTeamProfilesFromCloud(true);
+        });
+      }
+    }
     async function startProjectRealtime() {
       if (!supabaseSession?.access_token || !currentAuthUserId) return;
       try {
@@ -2109,6 +2139,7 @@
       syncCurrentUserUI();
       try {
         await loadSharedProfiles();
+        startTeamProfilesAutoRefresh();
         const syncResult = await loadSharedProjects();
         try { await loadSharedActivity(); } catch (activityError) { console.error('Could not load shared activity', activityError); }
         render();
