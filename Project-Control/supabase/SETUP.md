@@ -2,6 +2,10 @@
 
 This folder prepares the database layer. The existing Project Control page is still using browser localStorage until the integration is completed. Do not treat it as shared or secure yet.
 
+## Project connection values already added
+
+The supplied REST endpoint `https://qzsvhmmgkwxubztuhsjc.supabase.co/rest/v1/` identifies this project. The base Project URL is `https://qzsvhmmgkwxubztuhsjc.supabase.co` (remove `/rest/v1/`). The supplied publishable key is stored in `../supabase-config.js`, which is intended for browser use and is not a secret.
+
 ## 1) Create the Supabase project
 1. Sign in at https://supabase.com and create a project.
 2. Choose a strong database password and keep it in your password manager.
@@ -31,4 +35,4 @@ This folder prepares the database layer. The existing Project Control page is st
 - The current website is not connected to this schema yet. Do not delete browser data or assume existing projects have been migrated.
 
 ## 5) What is still required
-The next implementation step is to connect the login form and all project/member/activity reads and writes to Supabase, then migrate existing localStorage records after validating them. This requires the Project URL and publishable/anon key, which you can enter directly into a local configuration screen or a non-public deployment setting. Do not send secret keys.
+The next implementation step is to connect the login form and all project/member/activity reads and writes to Supabase, then migrate existing localStorage records after validating them. The Project URL and publishable key have now been added to `../supabase-config.js`. The next step is to implement and test the application integration. Do not send secret keys.
