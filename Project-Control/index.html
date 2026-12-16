@@ -1881,7 +1881,7 @@
         }
         const lastUser = localStorage.getItem("project-hub-last-user");
         if (lastUser && users.includes(lastUser)) loginSelect.value = lastUser;
-        showLoginMessage("ระบบพร้อมใช้งานแบบ Local Storage · เริ่มต้น Admin / Admin", false);
+        showLoginMessage("", false);
         render();
       } catch (error) {
         showLoginMessage("เริ่มต้นระบบไม่สำเร็จ: " + (error.message || "กรุณารีเฟรชหน้าเว็บ"), true);
