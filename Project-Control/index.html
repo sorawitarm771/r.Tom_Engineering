@@ -998,3 +998,879 @@
   <main id="loginScreen" class="login-screen">
     <section class="login-art" aria-label="Mr.Tom Engineering">
       <div class="login-art-copy">
+        <div class="eyebrow">ENGINEERING · PROJECT CONTROL</div>
+        <h1><span class="company-name">Mr.Tom Engineering Co., Ltd.</span><span class="dashboard-name">Project Dashboard</span></h1>
+        <p>พร้อมดูความคืบหน้าของทีมวิศวกรรม</p>
+      </div>
+      <div class="login-art-foot"><span>ENGINEERING · MACHINERY · ENERGY</span><span>© Mr.Tom Engineering Co., Ltd.</span></div>
+    </section>
+    <section class="login-panel">
+      <div class="login-card">
+        <h2>เข้าสู่ระบบเพื่อดู Project</h2>
+        <form id="loginForm">
+          <label class="field"><span class="field-label">บัญชีผู้ใช้</span><select id="loginUser" aria-label="บัญชีผู้ใช้"></select></label>
+          <label class="field"><span class="field-label">รหัสผ่าน <button class="text-button" type="button" id="forgotPassword">ลืมรหัสผ่าน?</button></span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password"><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
+          <div class="login-options"><label class="check-label"><input type="checkbox" checked> จดจำฉันไว้</label><span>ปลอดภัยสำหรับทีม</span></div>
+          <button class="primary-button" type="submit">เข้าสู่ระบบ</button>
+          <p id="loginError" class="login-error" aria-live="polite"></p>
+        </form>
+        <div class="login-card-footer">MR.TOM ENGINEERING COMPANY LIMITED</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      
+      <nav class="nav-list" aria-label="เมนูหลัก">
+        <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</button>
+        <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5h6l2 2h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><path d="M3 11h18"/></svg>Project <span class="nav-count" id="projectNavCount">6</span></button>
+        <button class="nav-item" data-view="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/></svg>Koh Larn Monitor</button>
+        <button class="nav-item" data-view="quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h5"/></svg>Quotation</button>
+        <button class="nav-item" data-view="purchaseOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h4"/><path d="m14 16 2 2 4-4"/></svg>Purchase Order (PO)</button>
+        <button class="nav-item" data-view="documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h6M8 16.5h8"/></svg>Document</button>
+        <button class="nav-item" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/><circle cx="18" cy="6" r="1.2"/></svg>Activity Log</button>
+        <button class="nav-item" data-view="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 19.5c.5-3.1 2.6-4.8 6.2-4.8s5.7 1.7 6.2 4.8M16 5.2a3.5 3.5 0 0 1 0 6.7m2.1 2.8c1.9.8 3 2.4 3.2 4.8"/></svg>Team <span class="nav-count" id="teamNavCount">11</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="side-user"><span class="avatar" id="sidebarAvatar">A</span><div class="side-user-info"><strong id="sidebarUserName">Admin</strong><span id="sidebarUserRole">ผู้ดูแลระบบ</span></div><button class="logout-button" id="logoutButton" type="button" title="ออกจากระบบ" aria-label="Logout">Logout</button></div>
+    </aside>
+    <section class="main-area">
+      <header class="topbar"><div class="breadcrumbs">Engineering <span> / </span> <strong id="breadcrumbCurrent">ภาพรวม</strong></div><div class="top-actions"><label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="globalSearch" type="search" placeholder="ค้นหาโปรเจ็กต์..."></label><button class="icon-button notification" id="noticeButton" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></button><button class="avatar profile-avatar" id="editOwnProfile" type="button" title="แก้ไขข้อมูลส่วนตัวและรหัสผ่าน" aria-label="แก้ไขข้อมูลส่วนตัวและรหัสผ่าน">A</button></div></header>
+      <div id="pageContent" class="content-wrap"></div>
+    </section>
+        <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</button>
+      <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5h6l2 2h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><path d="M3 11h18"/></svg>Project</button>
+      <button class="nav-item" data-view="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/></svg>Koh Larn Monitor</button>
+      <button class="nav-item" data-view="quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h5"/></svg>Quotation</button>
+      <button class="nav-item" data-view="purchaseOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h4"/><path d="m14 16 2 2 4-4"/></svg>Purchase Order (PO)</button>
+      <button class="nav-item" data-view="documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h6M8 16.5h8"/></svg>Document</button>
+      <button class="nav-item" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/></svg>Activity Log</button>
+      <button class="nav-item" data-view="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 19.5c.5-3.1 2.6-4.8 6.2-4.8s5.7 1.7 6.2 4.8M16 5.2a3.5 3.5 0 0 1 0 6.7m2.1 2.8c1.9.8 3 2.4 3.2 4.8"/></svg>Team</button>
+    </nav>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" aria-live="polite"></div>
+
+  <script>
+    const defaultUsers = ["Admin", ...Array.from({ length: 10 }, (_, i) => "MrTom" + (i + 1))];
+    let users = loadData("project-hub-users", defaultUsers);
+    if (!Array.isArray(users)) users = defaultUsers.slice();
+    users = [...new Set(users.filter(user => typeof user === "string" && user.trim()))];
+    if (!users.includes("Admin")) users.unshift("Admin");
+    const initialProjects = [
+      { id: 1, title: "เว็บไซต์แนะนำบริษัท", description: "ปรับโฉมเว็บไซต์หลักให้เล่าเรื่องแบรนด์และบริการได้ชัดเจน พร้อมรองรับมือถือ", category: "เว็บไซต์", owner: "MrTom1", due: "18 ธ.ค. 2026", status: "กำลังปฏิบัติงานหน้างาน", progress: 68, icon: "globe", tone: "green", priority: "สูง" },
+      { id: 2, title: "ระบบจัดการคลังสินค้า", description: "วางโครงสร้างข้อมูลสินค้าและออกแบบขั้นตอนรับเข้า เบิกจ่าย และตรวจนับ", category: "ระบบภายใน", owner: "MrTom3", due: "22 ธ.ค. 2026", status: "อยู่ในช่วงเสนอราคา", progress: 42, icon: "layers", tone: "coral", priority: "สูง" },
+      { id: 3, title: "แอปสมาชิก Loyalty", description: "ออกแบบประสบการณ์สมาชิกและระบบสะสมแต้มสำหรับลูกค้าประจำ", category: "แอปพลิเคชัน", owner: "MrTom5", due: "05 ม.ค. 2027", status: "ได้รับ PO แล้ว", progress: 82, icon: "spark", tone: "blue", priority: "ปกติ" },
+      { id: 4, title: "Brand refresh Q1", description: "จัดทำแนวทางอัตลักษณ์แบรนด์และชุดแม่แบบสำหรับทีมสื่อสาร", category: "แบรนด์", owner: "MrTom2", due: "12 ม.ค. 2027", status: "วางแผน", progress: 18, icon: "palette", tone: "gold", priority: "ปกติ" },
+      { id: 5, title: "แดชบอร์ดวิเคราะห์ยอดขาย", description: "รวมข้อมูลยอดขายรายช่องทางและจัดทำมุมมองสำหรับผู้บริหาร", category: "ข้อมูล", owner: "MrTom8", due: "26 ธ.ค. 2026", status: "กำลังปฏิบัติงานหน้างาน", progress: 55, icon: "chart", tone: "violet", priority: "ปกติ" },
+      { id: 6, title: "คู่มือเริ่มงานพนักงานใหม่", description: "รวบรวมขั้นตอน เอกสาร และข้อมูลสำคัญสำหรับพนักงานที่เริ่มงานใหม่", category: "ปฏิบัติการ", owner: "MrTom4", due: "10 ธ.ค. 2026", status: "Completed", progress: 100, icon: "book", tone: "green", priority: "ต่ำ" }
+    ];
+    const initialActivity = [];
+    let projects = loadData("project-hub-projects", initialProjects);
+    projects = projects.map(function(project) {
+      const migration = { "กำลังดำเนินการ":"กำลังปฏิบัติงานหน้างาน", "มีความเสี่ยง":"อยู่ในช่วงเสนอราคา", "รอตรวจสอบ":"ได้รับ PO แล้ว", "เสร็จแล้ว":"Completed" };
+      return { ...project, status: migration[project.status] || project.status };
+    });
+    let activity = loadData("project-hub-activity", initialActivity);
+    let profiles = loadData("project-hub-profiles", {});
+    let passwordHashes = loadData("project-hub-passwords", {});
+    let currentUser = "Admin";
+    let currentView = "overview";
+    let currentFilter = "ทั้งหมด";
+    let globalQuery = "";
+
+    const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
+    function isAdminAccount(userId) { return String(userId || "").trim().toLowerCase() === "admin"; }
+    function canAccessView(userId, view) {
+      return isAdminAccount(userId) || memberViews.includes(view);
+    }
+    function firstAllowedView(userId) {
+      return isAdminAccount(userId) ? "overview" : memberViews[0];
+    }
+
+    function loadData(key, fallback) {
+      try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; }
+      catch (error) { return fallback; }
+    }
+    function saveUsers() {
+      try { localStorage.setItem("project-hub-users", JSON.stringify(users)); return true; }
+      catch (error) { return false; }
+    }
+    function saveData() {
+      try {
+        localStorage.setItem("project-hub-projects", JSON.stringify(projects));
+        localStorage.setItem("project-hub-activity", JSON.stringify(activity));
+        return true;
+      } catch (error) { return false; }
+    }
+    function displayName(userId) { return profiles[userId]?.displayName?.trim() || userId; }
+    function accountLabel(userId) { return displayName(userId) === userId ? userId : userId + " · " + displayName(userId); }
+    async function hashPassword(password) {
+      if (!window.crypto || !window.crypto.subtle) throw new Error("secure crypto unavailable");
+      const bytes = new TextEncoder().encode(password);
+      const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map(value => value.toString(16).padStart(2, "0")).join("");
+    }
+    function initials(userId) {
+      if (!profiles[userId]?.displayName?.trim()) return isAdminAccount(userId) ? "A" : userId.replace("MrTom", "T");
+      return displayName(userId).split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    }
+    function setAvatarContent(element, userId) {
+      if (!element) return;
+      const photo = profiles[userId]?.photo || "";
+      element.classList.toggle("has-photo", Boolean(photo));
+      element.replaceChildren();
+      if (photo) {
+        const image = document.createElement("img");
+        image.className = "avatar-photo";
+        image.alt = "";
+        image.src = photo;
+        element.appendChild(image);
+      } else {
+        element.textContent = initials(userId);
+      }
+    }
+    function avatarMarkup(userId, extraClass) {
+      const photo = profiles[userId]?.photo || "";
+      return '<span class="avatar ' + (extraClass || "") + (photo ? " has-photo" : "") + '">' + (photo ? '<img class="avatar-photo" src="' + esc(photo) + '" alt="">' : esc(initials(userId))) + '</span>';
+    }
+    function readProfilePhoto(file) {
+      return new Promise(function(resolve, reject) {
+        if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) { reject(new Error("เลือกรูป JPG, PNG หรือ WebP")); return; }
+        if (file.size > 8 * 1024 * 1024) { reject(new Error("รูปมีขนาดใหญ่เกิน 8 MB")); return; }
+        const reader = new FileReader();
+        reader.onerror = function() { reject(new Error("อ่านไฟล์รูปไม่สำเร็จ")); };
+        reader.onload = function() {
+          const image = new Image();
+          image.onerror = function() { reject(new Error("ไฟล์รูปนี้เปิดไม่ได้")); };
+          image.onload = function() {
+            const scale = Math.min(1, 512 / Math.max(image.width, image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            const context = canvas.getContext("2d");
+            if (!context) { reject(new Error("เตรียมรูปไม่สำเร็จ")); return; }
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", .82));
+          };
+          image.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    function syncCurrentUserUI() {
+      document.getElementById("sidebarUserName").textContent = displayName(currentUser);
+      document.getElementById("sidebarUserRole").textContent = isAdminAccount(currentUser) ? "ผู้ดูแลระบบ" : "สมาชิกทีม";
+      setAvatarContent(document.getElementById("sidebarAvatar"), currentUser);
+      setAvatarContent(document.getElementById("editOwnProfile"), currentUser);
+      syncNotificationIndicator();
+    }
+    function esc(value) { return String(value ?? "").replace(/[&<>"']/g, function(c) { return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]; }); }
+    function icon(name) {
+      const paths = {
+        globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+        layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+        spark: '<path d="m12 3 1.8 5.5L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.5L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/>',
+        palette: '<circle cx="12" cy="12" r="9"/><path d="M8 13a1.4 1.4 0 1 0 0 .1M11 8a1.4 1.4 0 1 0 0 .1M16 9a1.4 1.4 0 1 0 0 .1M16 14a1.4 1.4 0 0 0 0 2.8h1a2 2 0 0 0 0-4h-1Z"/>',
+        chart: '<path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/><circle cx="18" cy="6" r="1"/>',
+        book: '<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H20M9 6h7"/>',
+        dots: '<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>',
+        arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
+        folder: '<path d="M4 7.5h6l2 2h8A1.5 1.5 0 0 1 21.5 11v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/>'
+      };
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || paths.folder) + '</svg>';
+    }
+    function statusClass(status) {
+      return ({ "วางแผน":"planning", "อยู่ในช่วงเสนอราคา":"proposal", "ได้รับ PO แล้ว":"po", "กำลังปฏิบัติงานหน้างาน":"onsite", "Completed":"done", "Cancelled":"cancelled" })[status] || "planning";
+    }
+    function progressTone(project) {
+      if (project.status === "อยู่ในช่วงเสนอราคา") return "orange";
+      if (project.status === "วางแผน") return "orange";
+      if (project.status === "ได้รับ PO แล้ว") return "blue";
+      if (project.status === "Cancelled") return "red";
+      return "";
+    }
+    function addActivity(user, text) {
+      activity.unshift({ user: user, text: text, time: new Date().toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }), timestamp: new Date().toISOString(), tone: isAdminAccount(user) ? "green" : "blue" });
+      activity = activity.slice(0, 500);
+      saveData();
+    }
+    function projectOwners(project) {
+      const owners = Array.isArray(project.owners) ? project.owners : (project.owner ? [project.owner] : []);
+      return [...new Set(owners.filter(user => users.includes(user)))];
+    }
+    function projectOwnerNames(project) {
+      const names = projectOwners(project).map(displayName);
+      return names.length ? names.join(", ") : "ยังไม่ระบุผู้รับผิดชอบ";
+    }
+    function formatDateValue(value) {
+      if (!value) return "ไม่ระบุ";
+      const date = new Date(value + "T00:00:00");
+      return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
+    }
+    function formatDmy(value) {
+      const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return match ? match[3] + "/" + match[2] + "/" + match[1] : "";
+    }
+    function parseDmy(value) {
+      const text = String(value || "").trim();
+      if (!text) return "";
+      const match = text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!match) return null;
+      const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
+      const date = new Date(year, month - 1, day);
+      if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+      return year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    }
+    function readFileAsDataUrl(file) {
+      return new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function() { typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("อ่านไฟล์ไม่สำเร็จ")); };
+        reader.onerror = function() { reject(new Error("อ่านไฟล์ไม่สำเร็จ")); };
+        reader.readAsDataURL(file);
+      });
+    }
+    function projectDateSummary(project) {
+      if (project.startDate || project.endDate) return "เริ่ม " + formatDateValue(project.startDate) + " · จบ " + formatDateValue(project.endDate || project.due);
+      return "กำหนด " + (project.due || "ไม่ระบุ");
+    }
+    function ownerSelectRows(selectedOwners, idPrefix, fieldName) {
+      const selections = selectedOwners.length ? selectedOwners : [""];
+      const rows = selections.map(function(selected, index) {
+        const options = '<option value="">เลือกผู้รับผิดชอบ</option>' + users.map(user => '<option value="' + esc(user) + '"' + (selected === user ? " selected" : "") + '>' + esc(accountLabel(user)) + '</option>').join("");
+        return '<div class="owner-select-row"><select name="' + fieldName + '">' + options + '</select><button class="owner-remove-button' + (index === 0 ? ' hidden' : '') + '" type="button" aria-label="ลบผู้รับผิดชอบ"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>';
+      }).join("");
+      return '<div class="owner-select-list" id="' + idPrefix + '">' + rows + '</div><button class="owner-add-button" type="button" id="' + idPrefix + 'Add">＋ เพิ่มผู้รับผิดชอบ</button>';
+    }
+    function refreshOwnerSelectRows(container) {
+      const selects = Array.from(container.querySelectorAll("select"));
+      const selected = selects.map(select => select.value).filter(Boolean);
+      selects.forEach(function(select) {
+        const others = new Set(selected.filter(value => value !== select.value));
+        Array.from(select.options).forEach(option => { option.disabled = Boolean(option.value && others.has(option.value)); });
+      });
+      container.querySelectorAll(".owner-select-row").forEach(function(row, index) {
+        const removeButton = row.querySelector(".owner-remove-button");
+        if (removeButton) removeButton.hidden = index === 0;
+      });
+    }
+    function connectOwnerSelectRows(idPrefix, fieldName) {
+      const container = document.getElementById(idPrefix);
+      const addButton = document.getElementById(idPrefix + "Add");
+      refreshOwnerSelectRows(container);
+      container.addEventListener("change", () => refreshOwnerSelectRows(container));
+      container.addEventListener("click", function(event) {
+        const removeButton = event.target.closest(".owner-remove-button");
+        if (removeButton && container.querySelectorAll(".owner-select-row").length > 1) {
+          removeButton.closest(".owner-select-row").remove();
+          refreshOwnerSelectRows(container);
+        }
+      });
+      addButton.addEventListener("click", function() {
+        const options = '<option value="">เลือกผู้รับผิดชอบ</option>' + users.map(user => '<option value="' + esc(user) + '">' + esc(accountLabel(user)) + '</option>').join("");
+        const row = document.createElement("div");
+        row.className = "owner-select-row";
+        row.innerHTML = '<select name="' + fieldName + '">' + options + '</select><button class="owner-remove-button" type="button" aria-label="ลบผู้รับผิดชอบ"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
+        container.appendChild(row);
+        refreshOwnerSelectRows(container);
+        row.querySelector("select").focus();
+      });
+    }
+    function projectRows(list) {
+      if (!list.length) return '<div class="empty-state">ไม่พบโปรเจ็กต์ที่ตรงกับการค้นหา</div>';
+      return list.map(function(p) {
+        return '<article class="project-card" data-project-id="' + p.id + '" tabindex="0" role="button" aria-label="ดูรายละเอียด ' + esc(p.title) + '"><div class="project-title-row"><span class="project-mark ' + esc(p.tone || "green") + '">' + icon(p.icon || "folder") + '</span><div class="project-info"><strong>' + esc(p.title) + '</strong><span>' + esc(p.category || "โปรเจ็กต์") + ' · ' + esc(projectOwnerNames(p)) + ' · ' + esc(projectDateSummary(p)) + '</span></div></div><span class="status ' + statusClass(p.status) + '">' + esc(p.status) + '</span><button class="more-button" data-project-menu="' + p.id + '" aria-label="เปิดรายละเอียด">' + icon("dots") + '</button></article>';
+      }).join("");
+    }
+    function filteredProjects() {
+      return projects.filter(function(p) {
+        const matchesFilter = currentFilter === "ทั้งหมด" || p.status === currentFilter;
+        const q = globalQuery.trim().toLowerCase();
+        const matchesQuery = !q || (p.title + " " + p.category + " " + projectOwnerNames(p) + " " + p.status).toLowerCase().includes(q);
+        return matchesFilter && matchesQuery;
+      });
+    }
+    function activityMarkup(items, page) {
+      if (!items.length) return '<div class="empty-state">ยังไม่มีอัปเดต</div>';
+      return items.map(function(a) {
+        const tone = a.tone === "orange" ? "orange" : a.tone === "blue" ? "blue" : "";
+        const actor = displayName(a.user) === a.user ? esc(a.user) : esc(displayName(a.user)) + ' <small class="log-user-id">(' + esc(a.user) + ')</small>';
+        return '<div class="activity-item"><span class="activity-avatar ' + tone + '">' + esc(initials(a.user)) + '</span><div class="activity-copy"><strong>' + actor + '</strong> ' + a.text + '<span>' + esc(a.time) + '</span></div></div>';
+      }).join("");
+    }
+    function metricMarkup() {
+      const active = projects.filter(p => p.status === "กำลังปฏิบัติงานหน้างาน").length;
+      const quote = projects.filter(p => p.status === "อยู่ในช่วงเสนอราคา").length;
+      const po = projects.filter(p => p.status === "ได้รับ PO แล้ว").length;
+      const done = projects.filter(p => p.status === "Completed").length;
+      return '<div class="metric-grid">' +
+        '<article class="metric-card"><div class="metric-top"><span>ภาพรวม</span><span class="metric-icon">' + icon("folder") + '</span></div><div class="metric-value"><strong>' + projects.length + '</strong><span class="metric-change">โครงการ</span></div></article>' +
+        '<article class="metric-card"><div class="metric-top"><span>เสนอราคา</span><span class="metric-icon warn">' + icon("spark") + '</span></div><div class="metric-value"><strong>' + quote + '</strong><span class="metric-change" style="color:#bc8050">โครงการ</span></div></article>' +
+        '<article class="metric-card"><div class="metric-top"><span>ได้รับ PO แล้ว</span><span class="metric-icon blue">' + icon("check") + '</span></div><div class="metric-value"><strong>' + po + '</strong><span class="metric-change">โครงการ</span></div></article>' +
+        '<article class="metric-card"><div class="metric-top"><span>กำลังปฏิบัติงานหน้างาน</span><span class="metric-icon blue">' + icon("chart") + '</span></div><div class="metric-value"><strong>' + active + '</strong><span class="metric-change">โครงการ</span></div></article>' +
+        '<article class="metric-card"><div class="metric-top"><span>เสร็จสมบูรณ์</span><span class="metric-icon pink">' + icon("check") + '</span></div><div class="metric-value"><strong>' + done + '</strong><span class="metric-change">โครงการ</span></div></article>' +
+        '</div>';
+    }
+    function statusChartMarkup() {
+      const statuses = [
+        { label: "วางแผน", tone: "planning" },
+        { label: "อยู่ในช่วงเสนอราคา", tone: "quotation" },
+        { label: "ได้รับ PO แล้ว", tone: "purchase-order" },
+        { label: "กำลังปฏิบัติงานหน้างาน", tone: "onsite" },
+        { label: "Completed", tone: "completed" },
+        { label: "Cancelled", tone: "cancelled" }
+      ].map(function(item) {
+        return { label: item.label, tone: item.tone, count: projects.filter(project => project.status === item.label).length };
+      });
+      const scale = Math.max(1, ...statuses.map(item => item.count));
+      const rows = statuses.map(function(item) {
+        const width = item.count ? Math.max(8, Math.round(item.count / scale * 100)) : 0;
+        return '<div class="status-chart-row"><div class="status-chart-heading"><span>' + item.label + '</span><strong>' + item.count + '</strong></div><div class="status-chart-track" role="img" aria-label="' + item.label + ': ' + item.count + ' โครงการ"><span class="status-chart-bar ' + item.tone + '" style="width:' + width + '%"></span></div></div>';
+      }).join("");
+      return '<section class="panel status-chart-panel"><div class="panel-header"><div><h2>จำนวนโครงการตามสถานะ</h2><p>ภาพรวมโครงการในแต่ละขั้นตอนการทำงาน</p></div><span class="chart-total">' + projects.length + ' โครงการ</span></div>' + (projects.length ? '<div class="status-chart-grid">' + rows + '</div>' : '<p class="chart-empty">ยังไม่มีข้อมูลโครงการสำหรับแสดง</p>') + '</section>';
+    }
+    function renderOverview() {
+      const isQuotation = currentView === "quotation";
+      const isProjects = currentView === "projects";
+      const rows = isQuotation ? projects.filter(project => project.status === "อยู่ในช่วงเสนอราคา" && (!globalQuery || (String(project.title || "") + " " + String(project.category || "") + " " + String(project.description || "")).toLowerCase().includes(globalQuery.toLowerCase()))) : filteredProjects();
+      const filterLabels = ["ทั้งหมด", "วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"];
+      const filterRow = '<div class="filter-row">' + filterLabels.map(function(label) { const count = label === "ทั้งหมด" ? projects.length : projects.filter(project => project.status === label).length; return '<button class="filter-chip ' + (currentFilter === label ? 'active' : '') + '" data-filter="' + label + '">' + label + ' <span class="filter-count">' + count + '</span></button>'; }).join("") + '</div>';
+      const projectPanel = '<section class="panel"><div class="panel-header"><div><h2>' + (isQuotation ? 'Quotation' : 'รายการโปรเจ็กต์') + '</h2><p>' + (isQuotation ? 'รายการโปรเจ็กต์ที่อยู่ในช่วงเสนอราคา' : 'อัปเดตล่าสุดจากสมาชิกในทีม') + '</p></div></div>' + (isQuotation ? '' : filterRow) + '<div id="projectList" class="project-list">' + projectRows(rows) + '</div></section>';
+      if (isQuotation) return '<div class="page-heading"><h1>Quotation</h1></div>';
+      if (isProjects) {
+        return '<div class="page-heading"><h1>Project</h1><p>จัดการและติดตามงานของทีมจากหน้าเดียว</p></div><div class="welcome-actions project-page-actions"><button class="solid-button" id="newProjectButton">New Project</button></div>' + projectPanel;
+      }
+      return '<div class="welcome-row"><div><div class="welcome-kicker">MR.TOM ENGINEERING · PROJECT CONTROL</div><h1>ภาพรวมโครงการ</h1><p>ติดตามสถานะ ความคืบหน้า และอัปเดตล่าสุดของทีมวิศวกรรม</p></div></div>' + metricMarkup() + statusChartMarkup();
+    }
+    function renderPurchaseOrder() {
+      return '<div class="page-heading"><h1>Purchase Order (PO)</h1></div>';
+    }
+    function renderDocuments() {
+      return '<div class="page-heading"><h1>Document</h1></div>';
+    }
+    function renderMonitor() {
+      return '<div class="page-heading"><h1>Koh Larn Monitor</h1></div>';
+    }
+    function renderActivity() {
+      const clearButton = isAdminAccount(currentUser) ? '<button class="outline-button" type="button" data-clear-log>ล้างข้อมูล</button>' : "";
+      return '<div class="page-heading"><h1>Activity Log</h1><p>ประวัติการเข้าใช้และการแก้ไขโครงการ</p></div><section class="panel page-panel"><div class="panel-header"><div><h2>Activity History</h2><p>บันทึกเหตุการณ์ล่าสุดในระบบ</p></div><div class="team-head-actions"><span class="status">' + activity.length + ' รายการ</span>' + clearButton + '</div></div><div class="activity-page-list">' + activityMarkup(activity, true) + '</div></section>';
+    }
+    function clearActivityLog() {
+      if (!isAdminAccount(currentUser)) return;
+      if (!activity.length) { showToast("ไม่มี Log ให้ล้าง"); return; }
+      if (!window.confirm("ยืนยันลบ Log ทั้งหมดหรือไม่? การลบนี้ย้อนกลับไม่ได้")) return;
+      activity = [];
+      saveData();
+      render();
+      showToast("ล้าง Log ทั้งหมดแล้ว");
+    }
+    function renderTeam() {
+      const isAdmin = isAdminAccount(currentUser);
+      const addMemberAction = isAdmin ? '<button class="solid-button" type="button" data-add-member>＋ เพิ่มสมาชิก</button>' : "";
+      const cards = users.map(function(user, i) {
+        const role = isAdminAccount(user) ? "ผู้ดูแลระบบ" : "สมาชิกทีม";
+        const tint = ["", "a2", "a3", "a4", "a5"][i % 5];
+        const profile = profiles[user] || {};
+        const detail = [(displayName(user) !== user ? user : ""), profile.jobTitle || role].filter(Boolean).join(" · ");
+        const deleteAction = !isAdmin || isAdminAccount(user) ? "" : '<button class="member-delete" type="button" data-delete-member="' + esc(user) + '">ลบสมาชิก</button>';
+        const editProfileAction = isAdmin || user === currentUser ? '<button class="member-edit" data-edit-profile="' + esc(user) + '">แก้ไขข้อมูลส่วนตัว</button>' : "";
+        return '<article class="member-card"><div class="member-top">' + avatarMarkup(user, tint) + '<div><strong>' + esc(displayName(user)) + '</strong><span>' + esc(detail) + '</span></div></div><div class="member-actions">' + editProfileAction + deleteAction + '</div></article>';
+      }).join("");
+      return '<div class="page-heading"><h1>Team Members</h1></div><section class="panel page-panel"><div class="panel-header"><div><h2>All Members</h2><p>แก้ไขชื่อที่แสดงและข้อมูลส่วนตัว โดยคงรหัสบัญชีเดิมไว้</p></div><div class="team-head-actions"><span class="status">' + users.length + ' สมาชิก</span>' + addMemberAction + '</div></div><div class="team-grid">' + cards + '</div></section>';
+    }
+    function nextMemberId() {
+      let highest = Math.max(10, ...users.map(user => { const match = user.match(/^MrTom(\d+)$/); return match ? Number(match[1]) : 0; }));
+      try { highest = Math.max(highest, Number(localStorage.getItem("project-hub-next-member-number")) - 1 || 0); } catch (error) { /* use the current account list */ }
+      return "MrTom" + (highest + 1);
+    }
+    function refreshLoginOptions(selectedUser) {
+      loginSelect.innerHTML = users.map(user => '<option value="' + esc(user) + '">' + esc(displayName(user)) + '</option>').join("");
+      loginSelect.value = users.includes(selectedUser) ? selectedUser : "Admin";
+    }
+    function showAddMemberModal() {
+      if (!isAdminAccount(currentUser)) return;
+      const newId = nextMemberId();
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มสมาชิกทีม</h2><p>สร้างบัญชีใหม่สำหรับใช้งานระบบ</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="addMemberForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชีใหม่</span><div class="profile-id">' + esc(newId) + '</div></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(newId) + '"></label><label class="field full"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" placeholder="เช่น วิศวกรโครงการ"></label><p class="profile-error full" id="addMemberError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">เพิ่มสมาชิก</button></div></form></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("cancelModal").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", function(event) { if (event.target.id === "modalBackdrop") closeModal(); });
+      document.getElementById("addMemberForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        if (users.includes(newId)) { document.getElementById("addMemberError").textContent = "รหัสบัญชีนี้มีอยู่แล้ว"; return; }
+        const data = new FormData(event.currentTarget);
+        users.push(newId);
+        profiles[newId] = { displayName: String(data.get("displayName") || newId).trim() || newId, jobTitle: String(data.get("jobTitle") || "").trim(), phone: "", photo: "" };
+        if (!saveUsers()) {
+          users = users.filter(user => user !== newId);
+          delete profiles[newId];
+          document.getElementById("addMemberError").textContent = "บันทึกบัญชีไม่ได้ในเบราว์เซอร์นี้";
+          return;
+        }
+        try {
+          localStorage.setItem("project-hub-profiles", JSON.stringify(profiles));
+          localStorage.setItem("project-hub-next-member-number", String(Number(newId.replace("MrTom", "")) + 1));
+        } catch (error) { /* account remains available in this browser session */ }
+        refreshLoginOptions(loginSelect.value);
+        addActivity(currentUser, 'เพิ่มสมาชิก <strong>' + esc(displayName(newId)) + '</strong> (' + esc(newId) + ')');
+        closeModal(); render(); showToast("เพิ่มสมาชิก " + newId + " แล้ว");
+      });
+    }
+    function deleteMember(userId) {
+      if (!isAdminAccount(currentUser) || isAdminAccount(userId) || !users.includes(userId)) return;
+      if (!window.confirm("ยืนยันลบสมาชิก " + displayName(userId) + " (" + userId + ") หรือไม่?")) return;
+      const previousUsers = users;
+      users = users.filter(user => user !== userId);
+      if (!saveUsers()) { users = previousUsers; showToast("บันทึกการลบสมาชิกไม่ได้ในเบราว์เซอร์นี้"); return; }
+      delete profiles[userId];
+      delete passwordHashes[userId];
+      projects.forEach(function(project) {
+        const remaining = projectOwners(project).filter(owner => owner !== userId);
+        if (Array.isArray(project.owners)) project.owners = remaining;
+        else if (project.owner === userId) project.owners = remaining;
+        if (project.owner === userId || Array.isArray(project.owners)) project.owner = remaining[0] || "";
+      });
+      try {
+        localStorage.setItem("project-hub-profiles", JSON.stringify(profiles));
+        localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
+      } catch (error) { /* session data still reflects the removal */ }
+      saveData();
+      addActivity(currentUser, 'ลบสมาชิก <strong>' + esc(displayName(userId)) + '</strong> (' + esc(userId) + ')');
+      refreshLoginOptions(loginSelect.value);
+      render(); showToast("ลบสมาชิกแล้ว");
+    }
+    function render() {
+      syncNotificationIndicator();
+      if (!canAccessView(currentUser, currentView)) currentView = firstAllowedView(currentUser);
+      document.querySelectorAll("[data-admin-only]").forEach(function(button) { button.classList.toggle("hidden", !isAdminAccount(currentUser)); });
+      const titles = { overview: "Overview", projects: "Project", quotation: "Quotation", purchaseOrder: "Purchase Order (PO)", documents: "Document", activity: "Activity Log", team: "Team", monitor: "Koh Larn Monitor", "no-access": "No Access" };
+      document.getElementById("breadcrumbCurrent").textContent = titles[currentView] || "ภาพรวม";
+      document.getElementById("projectNavCount").textContent = projects.length;
+      document.getElementById("teamNavCount").textContent = users.length;
+      document.querySelectorAll(".nav-item[data-view]").forEach(function(button) {
+        button.classList.toggle("hidden", !canAccessView(currentUser, button.dataset.view));
+        button.classList.toggle("active", button.dataset.view === currentView);
+      });
+      document.getElementById("pageContent").innerHTML = currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
+    }
+    function setView(view) {
+      if (!canAccessView(currentUser, view)) { showToast("เมนูนี้สำหรับ Admin"); return; }
+      currentView = view;
+      try { localStorage.setItem("project-hub-view-" + currentUser, currentView); } catch (error) { /* keep the current view for this session */ }
+      render(); window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function showToast(message) {
+      const root = document.getElementById("toastRoot");
+      root.innerHTML = '<div class="toast">' + esc(message) + '</div>';
+      window.setTimeout(() => { root.innerHTML = ""; }, 3000);
+    }
+    function projectDeadlineDate(project) {
+      const iso = String(project.endDate || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      let year, month, day;
+      if (iso) {
+        year = Number(iso[1]); month = Number(iso[2]); day = Number(iso[3]);
+      } else {
+        const raw = String(project.due || "").trim();
+        const dmy = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (dmy) {
+          day = Number(dmy[1]); month = Number(dmy[2]); year = Number(dmy[3]);
+        } else {
+          const thai = raw.match(/^(\d{1,2})\s+(.+?)\s+(\d{4})$/);
+          if (!thai) return null;
+          const months = { "ม.ค.":1, "มกราคม":1, "ก.พ.":2, "กุมภาพันธ์":2, "มี.ค.":3, "มีนาคม":3, "เม.ย.":4, "เมษายน":4, "พ.ค.":5, "พฤษภาคม":5, "มิ.ย.":6, "มิถุนายน":6, "ก.ค.":7, "กรกฎาคม":7, "ส.ค.":8, "สิงหาคม":8, "ก.ย.":9, "กันยายน":9, "ต.ค.":10, "ตุลาคม":10, "พ.ย.":11, "พฤศจิกายน":11, "ธ.ค.":12, "ธันวาคม":12 };
+          day = Number(thai[1]); month = months[thai[2]]; year = Number(thai[3]);
+        }
+      }
+      if (!month || year < 1900 || year > 3000) return null;
+      if (year > 2400) year -= 543;
+      const date = new Date(year, month - 1, day);
+      return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+    }
+    function getUpcomingDeadlineProjects() {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const deadlineLimit = new Date(today); deadlineLimit.setDate(deadlineLimit.getDate() + 7);
+      return projects.map(project => ({ project: project, date: projectDeadlineDate(project) }))
+        .filter(item => item.date && item.date <= deadlineLimit && item.project.status !== "Completed" && item.project.status !== "Cancelled")
+        .sort((a, b) => a.date - b.date);
+    }
+    function notificationDeadlineSignature(items) {
+      return items.map(item => String(item.project.id) + ":" + String(item.project.endDate || item.project.due || "") + ":" + item.project.status).join("|");
+    }
+    function syncNotificationIndicator() {
+      const button = document.getElementById("noticeButton");
+      if (!button || !currentUser) return;
+      const signature = notificationDeadlineSignature(getUpcomingDeadlineProjects());
+      let readSignature = "";
+      try { readSignature = localStorage.getItem("project-hub-read-deadlines-" + currentUser) || ""; } catch (error) { /* keep notification state in memory */ }
+      button.classList.toggle("has-unread", Boolean(signature) && signature !== readSignature);
+    }
+    function showNotificationModal() {
+      const upcoming = getUpcomingDeadlineProjects();
+      try { localStorage.setItem("project-hub-read-deadlines-" + currentUser, notificationDeadlineSignature(upcoming)); } catch (error) { /* the indicator will clear for this open session */ }
+      document.getElementById("noticeButton").classList.remove("has-unread");
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const content = upcoming.length
+        ? '<div class="deadline-list">' + upcoming.map(function(item) {
+            const days = Math.ceil((item.date.getTime() - today.getTime()) / 86400000);
+            const urgency = days < 0 ? 'เกินกำหนด ' + Math.abs(days) + ' วัน' : (days === 0 ? 'ครบกำหนดวันนี้' : 'เหลือ ' + days + ' วัน');
+            const badge = days <= 0 ? 'deadline-badge overdue' : 'deadline-badge';
+            return '<article class="deadline-item"><div class="deadline-copy"><strong>' + esc(item.project.title) + '</strong><span>ผู้รับผิดชอบ: ' + esc(projectOwnerNames(item.project)) + '</span><span>กำหนดจบ ' + esc(item.date.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })) + '</span></div><span class="' + badge + '">' + urgency + '</span></article>';
+          }).join('') + '</div>'
+        : '<div class="notification-empty"><span class="notification-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></span><p>ไม่มีโปรเจ็กต์ใกล้ถึงกำหนด</p></div>';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal notification-modal" role="dialog" aria-modal="true" aria-label="กำหนดงานใกล้ถึง"><div class="modal-head"><div><h2>งานใกล้ถึงกำหนด</h2></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="modal-body notification-body">' + content + '</div></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
+    }
+    function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
+    function showProfileModal(userId) {
+      if (!isAdminAccount(currentUser) && userId !== currentUser) return;
+      const profile = profiles[userId] || {};
+      let pendingPhoto = profile.photo || "";
+      const photoPreview = pendingPhoto ? '<img src="' + esc(pendingPhoto) + '" alt="">' : esc(initials(userId));
+      const canManagePassword = userId === currentUser || isAdminAccount(currentUser);
+      const adminManagingOther = isAdminAccount(currentUser) && userId !== currentUser;
+      const passwordHint = adminManagingOther ? (passwordHashes[userId] ? "Admin สามารถกำหนดรหัสผ่านใหม่ให้บัญชีนี้ได้" : "บัญชีนี้ยังไม่มีรหัสผ่าน") : (passwordHashes[userId] ? "กรอกรหัสผ่านปัจจุบันก่อนเปลี่ยนรหัส" : "ยังไม่ได้ตั้งรหัสผ่าน สามารถตั้งรหัสใหม่ได้เลย");
+      const passwordFields = canManagePassword ? '<div class="field full"><span class="field-label">จัดการรหัสผ่าน</span>' + (!adminManagingOther && passwordHashes[userId] ? '<input name="currentPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านปัจจุบัน">' : '<div class="profile-hint">' + passwordHint + '</div>') + (adminManagingOther ? '<button type="button" class="outline-button" id="resetMemberPassword">รีเซ็ตรหัสผ่าน</button>' : '') + '</div><label class="field"><span class="field-label">รหัสผ่านใหม่</span><input name="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัวอักษร"></label><label class="field"><span class="field-label">ยืนยันรหัสผ่านใหม่</span><input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง"></label><p class="profile-error full" id="profileError" aria-live="polite"></p>' : '';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">แก้ไขข้อมูลสมาชิก</h2><p>เปลี่ยนชื่อ รูปโปรไฟล์ และข้อมูลส่วนตัวได้</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="profileForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชี</span><div class="profile-id">' + esc(userId) + '</div></div><div class="field full"><span class="field-label">รูปโปรไฟล์</span><div class="profile-photo-row"><div class="profile-photo-preview" id="profilePhotoPreview">' + photoPreview + '</div><div class="profile-photo-actions"><label class="outline-button file-picker-button" for="profilePhotoInput">อัปโหลดรูป</label><input class="hidden" id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"><button class="outline-button" type="button" id="removeProfilePhoto">ลบรูป</button><p class="profile-photo-help">รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 8 MB</p></div></div><p class="profile-photo-error" id="profilePhotoError" aria-live="polite"></p></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(profile.displayName || userId) + '" placeholder="ชื่อ-นามสกุล"></label><label class="field"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" value="' + esc(profile.jobTitle || "") + '" placeholder="เช่น วิศวกรโครงการ"></label><label class="field"><span class="field-label">เบอร์โทรศัพท์</span><input name="phone" type="tel" maxlength="30" value="' + esc(profile.phone || "") + '" placeholder="เบอร์ติดต่อ"></label>' + passwordFields + '<p class="profile-error full" id="profileSaveError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">บันทึกข้อมูล</button></div></form></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("cancelModal").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
+      document.getElementById("profilePhotoInput").addEventListener("change", async function(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const error = document.getElementById("profilePhotoError");
+        error.textContent = "";
+        try {
+          pendingPhoto = await readProfilePhoto(file);
+          document.getElementById("profilePhotoPreview").innerHTML = '<img src="' + esc(pendingPhoto) + '" alt="">';
+        } catch (readError) {
+          error.textContent = readError.message || "เลือกรูปไม่สำเร็จ";
+        }
+        e.target.value = "";
+      });
+      document.getElementById("removeProfilePhoto").addEventListener("click", function() {
+        pendingPhoto = "";
+        document.getElementById("profilePhotoPreview").textContent = initials(userId);
+        document.getElementById("profilePhotoError").textContent = "";
+      });
+      const resetPasswordButton = document.getElementById("resetMemberPassword");
+      if (resetPasswordButton) resetPasswordButton.addEventListener("click", function() {
+        if (!window.confirm("รีเซ็ตรหัสผ่านของ " + displayName(userId) + " หรือไม่?")) return;
+        delete passwordHashes[userId];
+        try {
+          localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
+          document.getElementById("profileError").textContent = "รีเซ็ตรหัสผ่านแล้ว ผู้ใช้นี้สามารถเข้าสู่ระบบและตั้งรหัสใหม่ได้";
+        } catch (error) {
+          document.getElementById("profileError").textContent = "รีเซ็ตรหัสผ่านไม่ได้ในเบราว์เซอร์นี้";
+        }
+      });
+      document.getElementById("profileForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        const newPassword = String(data.get("newPassword") || "");
+        const confirmPassword = String(data.get("confirmPassword") || "");
+        const currentPassword = String(data.get("currentPassword") || "");
+        const errorBox = document.getElementById("profileError");
+        if (newPassword || confirmPassword || currentPassword) {
+          if (newPassword.length < 8) { errorBox.textContent = "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร"; return; }
+          if (newPassword !== confirmPassword) { errorBox.textContent = "รหัสผ่านใหม่กับการยืนยันไม่ตรงกัน"; return; }
+          try {
+            if (userId === currentUser && passwordHashes[userId] && await hashPassword(currentPassword) !== passwordHashes[userId]) { errorBox.textContent = "รหัสผ่านปัจจุบันไม่ถูกต้อง"; return; }
+            passwordHashes[userId] = await hashPassword(newPassword);
+            localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
+          } catch (error) { errorBox.textContent = "เบราว์เซอร์นี้ไม่สามารถบันทึกรหัสผ่านได้ กรุณาเปิดผ่าน HTTPS"; return; }
+        }
+        const previousProfile = profiles[userId];
+        profiles[userId] = { ...(previousProfile || {}), displayName: data.get("displayName").trim(), jobTitle: data.get("jobTitle").trim(), phone: data.get("phone").trim(), photo: pendingPhoto };
+        try { localStorage.setItem("project-hub-profiles", JSON.stringify(profiles)); }
+        catch (error) {
+          if (previousProfile) profiles[userId] = previousProfile; else delete profiles[userId];
+          document.getElementById("profileSaveError").textContent = "บันทึกข้อมูลไม่ได้ พื้นที่จัดเก็บในเบราว์เซอร์อาจเต็ม";
+          return;
+        }
+        if (currentUser === userId) syncCurrentUserUI();
+        const selected = loginSelect.value;
+        loginSelect.innerHTML = users.map(u => '<option value="' + u + '">' + esc(displayName(u)) + '</option>').join("");
+        loginSelect.value = selected;
+        closeModal(); render(); showToast(newPassword ? "บันทึกข้อมูลและรหัสผ่านแล้ว" : "บันทึกข้อมูลสมาชิกแล้ว");
+      });
+    }
+    function showNewProjectModal() {
+      const selectedOwners = [currentUser];
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มโปรเจ็กต์ใหม่</h2><p>กรอกรายละเอียดเพื่อเริ่มติดตามงาน</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="newProjectForm" class="modal-body"><div class="form-grid"><label class="field full"><span class="field-label">Project</span><input name="title" required placeholder="ชื่อ บริษัทลูกค้า"></label><label class="field"><span class="field-label">หมวดหมู่</span><input name="category"></label><label class="field"><span class="field-label">สถานะ</span><select name="status"><option>วางแผน</option><option>อยู่ในช่วงเสนอราคา</option><option>ได้รับ PO แล้ว</option><option>กำลังปฏิบัติงานหน้างาน</option><option>Completed</option><option>Cancelled</option></select></label><div class="field full"><span class="field-label">ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "newProjectOwners", "newProjectOwner") + '<p class="owner-hint">เลือกผู้รับผิดชอบได้มากกว่าหนึ่งคน</p></div><label class="field"><span class="field-label">กำหนดวันเริ่มงาน</span><input name="startDate" type="date" lang="en-GB" required></label><label class="field"><span class="field-label">กำหนดวันจบงาน</span><input name="endDate" type="date" lang="en-GB" required></label><div class="field full quotation-upload-field"><span class="field-label">แนบใบเสนอราคา</span><label class="quotation-file-picker" id="quotationFilePicker" for="quotationFileInput"><span class="quotation-file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></span><span class="quotation-file-text"><strong>แนบใบเสนอราคา</strong><small id="quotationFileName">ยังไม่ได้เลือกไฟล์</small></span><span class="quotation-file-browse">เลือกไฟล์</span></label><input class="visually-hidden" id="quotationFileInput" name="quotationFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"><p class="owner-hint">รองรับ PDF, Word, Excel และรูปภาพ</p></div><label class="field full"><span class="field-label">รายละเอียด</span><textarea name="description" placeholder="รายละเอียดเพิ่มเติม"></textarea></label><p class="profile-error full" id="projectFormError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">สร้างโปรเจ็กต์</button></div></form></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("cancelModal").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
+      connectOwnerSelectRows("newProjectOwners", "newProjectOwner");
+      const quoteInput = document.getElementById("quotationFileInput");
+      quoteInput.addEventListener("change", function() {
+        const file = quoteInput.files && quoteInput.files[0];
+        const size = file ? (file.size < 1024 * 1024 ? Math.round(file.size / 1024) + " KB" : (file.size / (1024 * 1024)).toFixed(1) + " MB") : "";
+        document.getElementById("quotationFileName").textContent = file ? file.name + " · " + size : "ยังไม่ได้เลือกไฟล์";
+        document.getElementById("quotationFilePicker").classList.toggle("has-file", Boolean(file));
+      });
+      document.getElementById("newProjectForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        const owners = [...new Set(data.getAll("newProjectOwner").map(String).filter(Boolean))];
+        const startDate = String(data.get("startDate") || "");
+        const endDate = String(data.get("endDate") || "");
+        const error = document.getElementById("projectFormError");
+        if (!owners.length) { error.textContent = "เลือกผู้รับผิดชอบอย่างน้อยหนึ่งคน"; return; }
+        if (!startDate || !endDate) { error.textContent = "กรุณาเลือกวันเริ่มงานและวันจบงานจากปฏิทิน"; return; }
+        if (startDate && endDate && endDate < startDate) { error.textContent = "วันจบงานต้องไม่อยู่ก่อนวันเริ่มงาน"; return; }
+        const quoteFile = data.get("quotationFile");
+        let quotationAttachment = null;
+        if (quoteFile && quoteFile.size) {
+          try { quotationAttachment = { name: quoteFile.name, type: quoteFile.type, data: await readFileAsDataUrl(quoteFile) }; }
+          catch (readError) { error.textContent = readError.message || "อ่านไฟล์ไม่สำเร็จ"; return; }
+        }
+        const project = { id: Date.now(), title: String(data.get("title") || "").trim(), category: String(data.get("category") || "").trim(), owners: owners, owner: owners[0] || "", startDate: startDate, endDate: endDate, due: endDate ? formatDateValue(endDate) : "", status: data.get("status"), progress: 0, description: String(data.get("description") || "").trim(), quotationAttachment: quotationAttachment, icon: "folder", tone: "green", priority: "ปกติ" };
+        projects.unshift(project);
+        if (!saveData()) { projects.shift(); error.textContent = "บันทึกไม่ได้ พื้นที่จัดเก็บในเบราว์เซอร์อาจไม่เพียงพอสำหรับไฟล์นี้"; return; }
+        addActivity(currentUser, 'สร้างโปรเจ็กต์ <strong>' + esc(project.title) + '</strong>');
+        closeModal(); render(); showToast(quoteFile && quoteFile.size ? "แนบไฟล์สำเร็จ: " + quoteFile.name : "เพิ่มโปรเจ็กต์ใหม่แล้ว");
+      });
+    }
+    function deleteProject(id) {
+      if (!isAdminAccount(currentUser)) return;
+      const project = projects.find(item => String(item.id) === String(id));
+      if (!project) return;
+      if (!window.confirm('ยืนยันลบโครงการ "' + project.title + '" หรือไม่?')) return;
+      projects = projects.filter(item => String(item.id) !== String(id));
+      addActivity(currentUser, 'ลบโครงการ <strong>' + esc(project.title) + '</strong>');
+      closeModal(); render(); showToast("ลบโครงการแล้ว");
+    }
+    function projectAttachmentCard(project, key, label, inputId) {
+      const file = project[key];
+      const fileNameId = inputId + "Name";
+      const fileName = file && file.name ? file.name : "ยังไม่มีเอกสารแนบ";
+      const downloadLink = file && file.data
+        ? '<a class="project-attachment-download" href="' + esc(file.data) + '" download="' + esc(file.name || label) + '">ดาวน์โหลดไฟล์</a>'
+        : '';
+      return '<article class="project-attachment-card"><span class="project-attachment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h8M8 16.5h6"/></svg></span><span class="project-attachment-info"><strong>' + label + '</strong><small id="' + fileNameId + '">' + esc(fileName) + '</small>' + downloadLink + '</span><label class="attachment-browse" for="' + inputId + '">เลือกไฟล์</label><input class="visually-hidden" id="' + inputId + '" type="file"></article>';
+    }
+    function showProjectDetail(id) {
+      const p = projects.find(project => String(project.id) === String(id));
+      if (!p) return;
+      const statusOptions = ["วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"].map(s => '<option ' + (p.status === s ? "selected" : "") + '>' + s + '</option>').join("");
+      const selectedOwners = projectOwners(p);
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal project-detail-modal" role="dialog" aria-modal="true" aria-label="รายละเอียดโปรเจ็กต์"><div class="modal-head"><div><h2 id="modalTitle">' + esc(p.title) + '</h2><p>' + esc(p.category || "โปรเจ็กต์") + ' · อัปเดตในทีม</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="modal-body project-detail-body"><div class="detail-grid"><div class="detail-cell detail-owners"><span>ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "detailOwners", "detailProjectOwner") + '<p class="owner-hint">เพิ่มช่องเพื่อเลือกผู้รับผิดชอบหลายคน</p></div><label class="detail-cell"><span>กำหนดวันเริ่มงาน</span><input class="detail-date-input" id="detailStartDate" type="date" lang="en-GB" required value="' + esc(p.startDate || "") + '"></label><label class="detail-cell"><span>กำหนดวันจบงาน</span><input class="detail-date-input" id="detailEndDate" type="date" lang="en-GB" required value="' + esc(p.endDate || "") + '"></label><label class="detail-cell detail-status-cell"><span>สถานะ</span><select class="detail-status-select" id="detailStatus">' + statusOptions + '</select></label></div><section class="project-documents"><div class="documents-heading"><h3>เอกสารประกอบโครงการ</h3><p>จัดเก็บเอกสารสำคัญสำหรับการดำเนินงาน</p></div><div class="project-attachment-grid">' + projectAttachmentCard(p, "quotationAttachment", "ใบเสนอราคา", "detailQuotationFile") + projectAttachmentCard(p, "poAttachment", "ใบสั่งซื้อ (PO)", "detailPoFile") + '</div></section><section class="project-description-block"><h3>รายละเอียดเพิ่มเติม</h3><textarea class="detail-description-input" id="detailDescription" rows="4" placeholder="กรอกรายละเอียดเพิ่มเติมของโครงการ">' + esc(p.description || "") + '</textarea></section><p class="profile-error" id="detailError" aria-live="polite"></p><div class="modal-actions project-detail-actions"><button class="delete-button hidden" id="deleteProject">ลบโครงการ</button><button class="outline-button" id="closeDetail">ปิด</button><button class="solid-button" id="saveDetail">บันทึกการอัปเดต</button></div></div></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("closeDetail").addEventListener("click", closeModal);
+      connectOwnerSelectRows("detailOwners", "detailProjectOwner");
+      const deleteButton = document.getElementById("deleteProject");
+      if (isAdminAccount(currentUser)) deleteButton.classList.remove("hidden");
+      deleteButton.addEventListener("click", function() { deleteProject(p.id); });
+      document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
+      const pendingAttachmentFiles = {};
+      [["detailQuotationFile", "quotationAttachment"], ["detailPoFile", "poAttachment"]].forEach(function(pair) {
+        const input = document.getElementById(pair[0]);
+        input.addEventListener("change", function() {
+          const file = input.files && input.files[0];
+          if (!file) return;
+          pendingAttachmentFiles[pair[1]] = file;
+          document.getElementById(pair[0] + "Name").textContent = file.name;
+        });
+      });
+      document.getElementById("saveDetail").addEventListener("click", async function() {
+        const saveButton = this;
+        const oldState = { status: p.status, owners: p.owners, owner: p.owner, startDate: p.startDate, endDate: p.endDate, due: p.due, progress: p.progress, description: p.description, quotationAttachment: p.quotationAttachment, poAttachment: p.poAttachment };
+        const oldStatus = p.status;
+        const oldOwners = JSON.stringify(projectOwners(p));
+        const oldStartDate = p.startDate || "";
+        const oldEndDate = p.endDate || "";
+        const oldDescription = p.description || "";
+        const owners = [...new Set(Array.from(document.querySelectorAll('#detailOwners select[name="detailProjectOwner"]')).map(select => select.value).filter(Boolean))];
+        const startDate = document.getElementById("detailStartDate").value;
+        const endDate = document.getElementById("detailEndDate").value;
+        const description = document.getElementById("detailDescription").value.trim();
+        const error = document.getElementById("detailError");
+        if (!owners.length) { error.textContent = "เลือกผู้รับผิดชอบอย่างน้อยหนึ่งคน"; return; }
+        if (!startDate || !endDate) { error.textContent = "กรุณาเลือกวันเริ่มงานและวันจบงานจากปฏิทิน"; return; }
+        if (startDate && endDate && endDate < startDate) { error.textContent = "วันจบงานต้องไม่อยู่ก่อนวันเริ่มงาน"; return; }
+        saveButton.disabled = true;
+        error.textContent = "";
+        let nextQuotation = p.quotationAttachment || null;
+        let nextPo = p.poAttachment || null;
+        try {
+          if (pendingAttachmentFiles.quotationAttachment) {
+            const file = pendingAttachmentFiles.quotationAttachment;
+            nextQuotation = { name: file.name, type: file.type, data: await readFileAsDataUrl(file) };
+          }
+          if (pendingAttachmentFiles.poAttachment) {
+            const file = pendingAttachmentFiles.poAttachment;
+            nextPo = { name: file.name, type: file.type, data: await readFileAsDataUrl(file) };
+          }
+        } catch (readError) {
+          error.textContent = readError.message || "อ่านไฟล์ไม่สำเร็จ";
+          saveButton.disabled = false;
+          return;
+        }
+        p.status = document.getElementById("detailStatus").value;
+        p.owners = owners;
+        p.owner = owners[0] || "";
+        p.startDate = startDate;
+        p.endDate = endDate;
+        p.description = description;
+        p.due = endDate ? formatDateValue(endDate) : (startDate ? "" : (p.due || ""));
+        p.quotationAttachment = nextQuotation;
+        p.poAttachment = nextPo;
+        if (p.status === "Completed") p.progress = 100;
+        if (p.status !== "Completed" && p.progress === 100) p.progress = 85;
+        if (!saveData()) {
+          Object.assign(p, oldState);
+          error.textContent = "บันทึกไม่สำเร็จ พื้นที่จัดเก็บไม่เพียงพอสำหรับไฟล์นี้";
+          saveButton.disabled = false;
+          return;
+        }
+        const changes = [];
+        if (oldStatus !== p.status) changes.push('เปลี่ยนสถานะ <strong>' + esc(p.title) + '</strong> เป็น ' + esc(p.status));
+        if (oldOwners !== JSON.stringify(projectOwners(p))) changes.push('มอบหมาย <strong>' + esc(p.title) + '</strong> ให้ ' + esc(projectOwnerNames(p)));
+        if (oldStartDate !== startDate || oldEndDate !== endDate) changes.push('อัปเดตกำหนดการของ <strong>' + esc(p.title) + '</strong>');
+        if (oldDescription !== description) changes.push('แก้ไขรายละเอียดเพิ่มเติมของ <strong>' + esc(p.title) + '</strong>');
+        if (pendingAttachmentFiles.quotationAttachment) changes.push('แนบใบเสนอราคาให้ <strong>' + esc(p.title) + '</strong>');
+        if (pendingAttachmentFiles.poAttachment) changes.push('แนบใบสั่งซื้อ (PO) ให้ <strong>' + esc(p.title) + '</strong>');
+        if (!changes.length) changes.push('บันทึกข้อมูล <strong>' + esc(p.title) + '</strong>');
+        changes.forEach(text => addActivity(currentUser, text));
+        const attachedFileNames = Object.values(pendingAttachmentFiles).map(file => file.name);
+        closeModal(); render(); showToast(attachedFileNames.length ? "แนบไฟล์สำเร็จ: " + attachedFileNames.join(", ") : "บันทึกการอัปเดตแล้ว");
+      });
+    }
+
+    const loginSelect = document.getElementById("loginUser");
+    loginSelect.innerHTML = users.map(u => '<option value="' + u + '">' + esc(displayName(u)) + '</option>').join("");
+    document.getElementById("togglePassword").addEventListener("click", function() {
+      const field = document.getElementById("loginPassword");
+      const show = field.type === "password";
+      field.type = show ? "text" : "password";
+      this.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน");
+    });
+    document.getElementById("forgotPassword").addEventListener("click", function() {
+      const userId = loginSelect.value;
+      if (!window.confirm("รีเซ็ตรหัสผ่านของ " + userId + " ในเบราว์เซอร์นี้หรือไม่? หลังจากเข้าใช้แล้วสามารถตั้งรหัสใหม่จากปุ่มโปรไฟล์ได้")) return;
+      delete passwordHashes[userId];
+      try {
+        localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("loginError").textContent = "รีเซ็ตรหัสผ่านแล้ว เข้าสู่ระบบได้และตั้งรหัสใหม่จากโปรไฟล์";
+      } catch (error) {
+        document.getElementById("loginError").textContent = "รีเซ็ตไม่ได้ในเบราว์เซอร์นี้ กรุณาเปิดเว็บผ่าน HTTPS";
+      }
+    });
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const requestedUser = loginSelect.value;
+      const savedPasswordHash = passwordHashes[requestedUser];
+      if (savedPasswordHash) {
+        try {
+          if (await hashPassword(document.getElementById("loginPassword").value) !== savedPasswordHash) {
+            document.getElementById("loginError").textContent = "รหัสผ่านไม่ถูกต้อง";
+            return;
+          }
+        } catch (error) {
+          document.getElementById("loginError").textContent = "กรุณาเปิดเว็บผ่าน HTTPS เพื่อยืนยันรหัสผ่าน";
+          return;
+        }
+      }
+      currentUser = requestedUser;
+      try { localStorage.setItem("project-hub-session", currentUser); } catch (error) { /* session persistence may be unavailable */ }
+      syncCurrentUserUI();
+      addActivity(currentUser, "เข้าสู่ระบบ");
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("loginError").textContent = "";
+      currentView = firstAllowedView(currentUser); currentFilter = "ทั้งหมด"; globalQuery = "";
+      try {
+        localStorage.setItem("project-hub-view", currentView);
+        localStorage.setItem("project-hub-view-" + currentUser, currentView);
+        localStorage.setItem("project-hub-filter", currentFilter);
+        localStorage.removeItem("project-hub-search");
+      } catch (error) { /* continue with the default dashboard state */ }
+      document.getElementById("globalSearch").value = "";
+      render();
+    });
+    document.getElementById("logoutButton").addEventListener("click", function() {
+      addActivity(currentUser, "ออกจากระบบ");
+      try { localStorage.removeItem("project-hub-session"); } catch (error) { /* continue with logout */ }
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("loginPassword").value = "";
+    });
+    document.querySelectorAll(".nav-item[data-view]").forEach(function(button) {
+      button.addEventListener("click", function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        setView(button.dataset.view);
+      });
+    });
+    document.addEventListener("click", function(e) {
+      if (e.target.closest("#editOwnProfile")) { showProfileModal(currentUser); return; }
+      if (e.target.closest("[data-clear-log]")) { clearActivityLog(); return; }
+      if (e.target.closest("[data-add-member]")) { showAddMemberModal(); return; }
+      const deleteMemberButton = e.target.closest("[data-delete-member]");
+      if (deleteMemberButton) { deleteMember(deleteMemberButton.dataset.deleteMember); return; }
+      const editProfile = e.target.closest("[data-edit-profile]");
+      if (editProfile) { showProfileModal(editProfile.dataset.editProfile); return; }
+      const filter = e.target.closest("[data-filter]");
+      if (filter) {
+        currentFilter = filter.dataset.filter;
+        try { localStorage.setItem("project-hub-filter", currentFilter); } catch (error) { /* keep filter for this session */ }
+        render(); return;
+      }
+      if (e.target.closest("#newProjectButton")) { showNewProjectModal(); return; }
+      if (e.target.closest("#activityJump")) { setView("activity"); return; }
+      const menu = e.target.closest("[data-project-menu]");
+      if (menu) { e.stopPropagation(); showProjectDetail(menu.dataset.projectMenu); return; }
+      const card = e.target.closest("[data-project-id]");
+      if (card) { showProjectDetail(card.dataset.projectId); }
+    });
+    document.addEventListener("keydown", function(e) {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-project-id]")) { e.preventDefault(); showProjectDetail(e.target.dataset.projectId); }
+      if (e.key === "Escape") closeModal();
+    });
+    document.getElementById("globalSearch").addEventListener("input", function(e) {
+      globalQuery = e.target.value;
+      try { localStorage.setItem("project-hub-search", globalQuery); } catch (error) { /* keep search for this session */ }
+      render();
+    });
+    document.getElementById("noticeButton").addEventListener("click", showNotificationModal);
+    try {
+      const savedUser = localStorage.getItem("project-hub-session");
+      if (users.includes(savedUser)) {
+        currentUser = savedUser;
+        const savedView = localStorage.getItem("project-hub-view-" + currentUser) || localStorage.getItem("project-hub-view");
+        currentView = canAccessView(currentUser, savedView) ? savedView : firstAllowedView(currentUser);
+        currentFilter = localStorage.getItem("project-hub-filter") || "ทั้งหมด";
+        globalQuery = localStorage.getItem("project-hub-search") || "";
+        document.getElementById("globalSearch").value = globalQuery;
+        syncCurrentUserUI();
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.remove("hidden");
+        addActivity(currentUser, "เข้าใช้งานระบบต่อจากเซสชันเดิม");
+      }
+    } catch (error) { /* show the login screen if storage is unavailable */ }
+    render();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
