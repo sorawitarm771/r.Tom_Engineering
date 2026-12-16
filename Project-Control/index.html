@@ -1200,6 +1200,60 @@
       try { localStorage.setItem('project-hub-projects', JSON.stringify(projects)); } catch (e) { console.warn('Could not cache shared projects', e); }
       return { remoteCount: remoteProjects.length, migratedCount: localOnly.length };
     }
+    let projectRealtimeChannel = null;
+    let supabaseClientForRealtime = null;
+    let realtimeRefreshTimer = null;
+    async function ensureSupabaseJs() {
+      if (window.supabase?.createClient) return window.supabase;
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("โหลด Supabase Realtime library ไม่สำเร็จ"));
+        document.head.appendChild(script);
+      });
+      if (!window.supabase?.createClient) throw new Error("ไม่พบ Supabase client library");
+      return window.supabase;
+    }
+    async function startProjectRealtime() {
+      if (!supabaseSession?.access_token || !currentAuthUserId) return;
+      try {
+        const sdk = await ensureSupabaseJs();
+        if (!supabaseClientForRealtime) {
+          supabaseClientForRealtime = sdk.createClient(SUPABASE_PROJECT_URL, SUPABASE_PUBLISHABLE_KEY, {
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+          });
+        }
+        const sessionResult = await supabaseClientForRealtime.auth.setSession({
+          access_token: supabaseSession.access_token,
+          refresh_token: supabaseSession.refresh_token
+        });
+        if (sessionResult.error) throw sessionResult.error;
+        if (projectRealtimeChannel) await supabaseClientForRealtime.removeChannel(projectRealtimeChannel);
+        projectRealtimeChannel = supabaseClientForRealtime
+          .channel("project-control-projects-live")
+          .on("postgres_changes", { event: "*", schema: "public", table: "projects" }, function(payload) {
+            clearTimeout(realtimeRefreshTimer);
+            realtimeRefreshTimer = setTimeout(async function() {
+              try {
+                const rows = await supabaseRequest("projects?select=id,title,description,status,project_data,created_by,updated_at&order=updated_at.desc", { method: "GET" });
+                projects = (rows || []).map(row => row.project_data && typeof row.project_data === "object"
+                  ? { ...row.project_data, id: row.project_data.id ?? row.id }
+                  : { id: row.id, title: row.title, description: row.description || "", status: row.status || "วางแผน" });
+                try { localStorage.setItem("project-hub-projects", JSON.stringify(projects)); } catch (e) { console.warn("Realtime cache update failed", e); }
+                render();
+                showToast("มีข้อมูลโครงการอัปเดตจากอุปกรณ์อื่น");
+              } catch (error) { console.error("Realtime refresh failed", error); }
+            }, 250);
+          })
+          .subscribe(function(status) {
+            console.info("Project realtime status:", status);
+          });
+      } catch (error) {
+        console.error("Could not start project realtime:", error);
+        showToast("เปิด Real-time ไม่สำเร็จ: " + (error.message || "ตรวจสอบ Supabase"));
+      }
+    }
     let projectSyncTimer = null;
     let projectSyncBusy = false;
     function scheduleProjectSync() {
@@ -1900,6 +1954,7 @@
         const syncResult = await loadSharedProjects();
         render();
         console.info('Shared projects loaded', syncResult);
+        await startProjectRealtime();
       } catch (syncError) {
         console.error('Could not load shared projects', syncError);
         render();
