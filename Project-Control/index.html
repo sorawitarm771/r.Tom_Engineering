@@ -1813,6 +1813,16 @@
       await loadSupabaseWorkspace(session.user, profile);
       return true;
     }
+    // Allow the standalone mobile login handler to hand its authenticated session to the main app.
+    window.__projectControlOpenSession = async function(session) {
+      if (!supabaseClient) {
+        if (!window.supabase?.createClient || !window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey) {
+          throw new Error("ระบบหลักยังเชื่อมต่อ Supabase ไม่สำเร็จ");
+        }
+        supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
+      }
+      await handleSupabaseSession(session);
+    };
     async function performLogin() {
       const email = loginSelect.value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
@@ -1998,8 +2008,11 @@
           if (result.error) throw new Error("เข้าสู่ระบบแล้ว แต่ตรวจสอบโปรไฟล์ไม่ได้: " + result.error.message);
           if (!result.data) throw new Error("ไม่พบโปรไฟล์ใน public.profiles ที่ตรงกับ Auth User ID");
           if (!result.data.active) throw new Error("บัญชีนี้ถูกปิดใช้งาน");
-          msg("เข้าสู่ระบบสำเร็จ กำลังเปิดระบบ...", true);
-          window.location.href = window.location.pathname + "?v=cf137564";
+          if (typeof window.__projectControlOpenSession !== "function") {
+            throw new Error("ยืนยันตัวตนสำเร็จ แต่หน้า Project Control ยังโหลดไม่ครบ กรุณารีเฟรชแล้วลองอีกครั้ง");
+          }
+          await window.__projectControlOpenSession(data.session);
+          msg("เข้าสู่ระบบสำเร็จ", true);
         } catch (error) {
           console.error("Project Control login:", error);
           msg(error.message || "เข้าสู่ระบบไม่สำเร็จ", false);
