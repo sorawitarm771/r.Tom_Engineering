@@ -1087,7 +1087,7 @@
     const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
     let currentProfile = null;
     let supabaseClient = null;
-    function isAdminAccount(userId) { return currentProfile?.role === "admin" || String(userId || "").trim().toLowerCase() === "admin"; }
+    function isAdminAccount(userId) { if (currentProfile && String(userId || "") === String(currentUser || "")) return currentProfile.role === "admin"; return String(userId || "").trim().toLowerCase() === "admin"; }
     function canAccessView(userId, view) {
       return isAdminAccount(userId) || memberViews.includes(view);
     }
