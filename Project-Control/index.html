@@ -3624,6 +3624,187 @@
       }
     }
 
+
+    /* Project detail modal: independent header, scrollable form and safe action bar */
+    @media screen and (max-width: 820px) {
+      #modalRoot .modal-backdrop {
+        position: fixed !important;
+        inset: 0 !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        padding: max(10px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom)) !important;
+        overflow: hidden !important;
+        background: rgba(8, 17, 32, .52) !important;
+        -webkit-backdrop-filter: blur(5px);
+        backdrop-filter: blur(5px);
+      }
+      #modalRoot .project-detail-modal {
+        display: flex !important;
+        flex-direction: column !important;
+        width: 100% !important;
+        max-width: 720px !important;
+        height: min(92dvh, 900px) !important;
+        max-height: min(92dvh, 900px) !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        overflow: hidden !important;
+        border: 1px solid #dfe6f0 !important;
+        border-radius: 23px !important;
+        background: #fff !important;
+        box-shadow: 0 24px 75px rgba(7, 20, 43, .28) !important;
+        overscroll-behavior: contain;
+      }
+      #modalRoot .project-detail-modal > .modal-head {
+        position: relative !important;
+        z-index: 3 !important;
+        display: flex !important;
+        flex: 0 0 auto !important;
+        align-items: center !important;
+        min-height: 76px !important;
+        padding: 16px 18px !important;
+        background: #fff !important;
+        border-bottom: 1px solid #e8edf4 !important;
+      }
+      #modalRoot .project-detail-modal > .modal-head > div {
+        min-width: 0 !important;
+        padding-right: 8px !important;
+      }
+      #modalRoot .project-detail-modal > .modal-head h2 {
+        margin: 0 0 3px !important;
+        color: #1b2d49 !important;
+        font-size: 19px !important;
+        line-height: 1.4 !important;
+        overflow-wrap: anywhere;
+      }
+      #modalRoot .project-detail-modal > .modal-head p {
+        color: #75839a !important;
+        font-size: 14px !important;
+        line-height: 1.45 !important;
+      }
+      #modalRoot .project-detail-modal > .project-detail-body {
+        display: flex !important;
+        flex: 1 1 auto !important;
+        flex-direction: column !important;
+        gap: 15px !important;
+        min-height: 0 !important;
+        padding: 16px 16px 0 !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+        -webkit-overflow-scrolling: touch !important;
+        overscroll-behavior: contain !important;
+        scrollbar-gutter: stable;
+      }
+      #modalRoot .project-detail-body .detail-grid {
+        display: grid !important;
+        grid-template-columns: minmax(0,1fr) !important;
+        gap: 12px !important;
+      }
+      #modalRoot .project-detail-body .detail-cell,
+      #modalRoot .project-detail-body .detail-owners {
+        min-width: 0 !important;
+        grid-column: 1 / -1 !important;
+      }
+      #modalRoot .project-detail-body .detail-date-input,
+      #modalRoot .project-detail-body .detail-status-select,
+      #modalRoot .project-detail-body .owner-select-row select {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-height: 52px !important;
+        font-size: 17px !important;
+      }
+      #modalRoot .project-detail-body .project-attachment-grid {
+        grid-template-columns: minmax(0,1fr) !important;
+        gap: 10px !important;
+      }
+      #modalRoot .project-detail-body .project-attachment-card {
+        min-width: 0 !important;
+        flex-wrap: nowrap !important;
+        gap: 10px !important;
+        padding: 13px !important;
+      }
+      #modalRoot .project-detail-body .project-attachment-info {
+        min-width: 0 !important;
+        flex: 1 1 auto !important;
+      }
+      #modalRoot .project-detail-body .attachment-browse {
+        flex: 0 0 auto !important;
+        margin-left: 0 !important;
+        white-space: nowrap !important;
+      }
+      #modalRoot .project-detail-body .detail-description-input {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-height: 150px !important;
+        font-size: 17px !important;
+      }
+      #modalRoot .project-detail-body .project-detail-actions {
+        position: sticky !important;
+        z-index: 4 !important;
+        bottom: 0 !important;
+        display: grid !important;
+        grid-template-columns: minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr) !important;
+        align-items: stretch !important;
+        gap: 9px !important;
+        flex: 0 0 auto !important;
+        margin: 0 -16px 0 !important;
+        padding: 13px 16px calc(13px + env(safe-area-inset-bottom)) !important;
+        border-top: 1px solid #e7ecf3 !important;
+        background: rgba(255,255,255,.97) !important;
+        box-shadow: 0 -8px 22px rgba(24,42,70,.07) !important;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+      }
+      #modalRoot .project-detail-actions .delete-button {
+        min-width: 0 !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 12px 7px !important;
+        white-space: normal !important;
+        line-height: 1.35 !important;
+      }
+      #modalRoot .project-detail-actions .outline-button,
+      #modalRoot .project-detail-actions .solid-button {
+        min-width: 0 !important;
+        width: 100% !important;
+        min-height: 54px !important;
+        padding: 10px 7px !important;
+        white-space: normal !important;
+        line-height: 1.35 !important;
+        font-size: 16px !important;
+      }
+      #modalRoot .project-detail-body > #detailError {
+        flex: 0 0 auto !important;
+        margin: 0 0 12px !important;
+      }
+    }
+    @media screen and (max-width: 420px) {
+      #modalRoot .project-detail-modal {
+        height: 93dvh !important;
+        max-height: 93dvh !important;
+        border-radius: 20px !important;
+      }
+      #modalRoot .project-detail-body { padding-right: 12px !important; padding-left: 12px !important; }
+      #modalRoot .project-detail-body .project-detail-actions {
+        grid-template-columns: minmax(0,.95fr) minmax(0,.8fr) minmax(0,1.15fr) !important;
+        gap: 7px !important;
+        margin-right: -12px !important;
+        margin-left: -12px !important;
+        padding-right: 12px !important;
+        padding-left: 12px !important;
+      }
+      #modalRoot .project-detail-actions .delete-button,
+      #modalRoot .project-detail-actions .outline-button,
+      #modalRoot .project-detail-actions .solid-button {
+        font-size: 14px !important;
+        min-height: 50px !important;
+        padding: 9px 5px !important;
+      }
+      #modalRoot .project-detail-body .project-attachment-card { gap: 8px !important; }
+      #modalRoot .project-detail-body .attachment-browse { padding: 9px 10px !important; font-size: 14px !important; }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
