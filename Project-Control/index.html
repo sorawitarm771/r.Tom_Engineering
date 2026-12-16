@@ -1724,12 +1724,13 @@
         if (newPassword.length < 8) { document.getElementById("addMemberError").textContent = "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"; return; }
         if (submitButton) { submitButton.disabled = true; submitButton.textContent = "กำลังสร้างบัญชี..."; }
         try {
-          await callTeamAdminFunction({ action: "create", username: newId, password: newPassword, display_name: display, job_title: jobTitle });
+          const createdMember = await callTeamAdminFunction({ action: "create", username: newId, password: newPassword, display_name: display, job_title: jobTitle });
+          const savedUsername = String(createdMember.username || newId).toLowerCase();
           await loadSharedProfiles();
-          if (!users.includes(newId)) users.push(newId);
+          if (!users.includes(savedUsername)) users.push(savedUsername);
           try { localStorage.setItem("project-hub-next-member-number", String(Number(newId.replace("MrTom", "")) + 1)); } catch (error) {}
-          addActivity(currentUser, 'เพิ่มสมาชิก <strong>' + esc(display) + '</strong> (' + esc(newId) + ')');
-          closeModal(); render(); showToast("สร้างบัญชีสมาชิก " + newId + " บนระบบกลางแล้ว");
+          addActivity(currentUser, 'เพิ่มสมาชิก <strong>' + esc(display) + '</strong> (' + esc(savedUsername) + ')');
+          closeModal(); render(); showToast("สร้างบัญชีสมาชิก " + savedUsername + " บนระบบกลางแล้ว");
         } catch (error) {
           document.getElementById("addMemberError").textContent = error.message || "สร้างบัญชีไม่สำเร็จ";
           if (submitButton) { submitButton.disabled = false; submitButton.textContent = "เพิ่มสมาชิก"; }
