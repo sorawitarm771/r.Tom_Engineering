@@ -1546,6 +1546,51 @@
       }
     }
 
+
+    /* iOS Safari: clip team profile photos to an exact circle */
+    @media screen and (max-width: 560px) {
+      #pageContent .team-grid .member-card .member-top > .avatar,
+      #pageContent .team-grid .member-top > .avatar {
+        display: block !important;
+        box-sizing: border-box !important;
+        position: relative !important;
+        width: 88px !important;
+        height: 88px !important;
+        min-width: 88px !important;
+        min-height: 88px !important;
+        max-width: 88px !important;
+        max-height: 88px !important;
+        flex: 0 0 88px !important;
+        aspect-ratio: 1 / 1 !important;
+        border-radius: 50% !important;
+        -webkit-border-radius: 50% !important;
+        overflow: hidden !important;
+        clip-path: circle(50% at 50% 50%) !important;
+        -webkit-clip-path: circle(50% at 50% 50%) !important;
+        line-height: 0 !important;
+      }
+      #pageContent .team-grid .member-card .member-top > .avatar > img.avatar-photo,
+      #pageContent .team-grid .member-top > .avatar > img.avatar-photo {
+        display: block !important;
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 88px !important;
+        height: 88px !important;
+        min-width: 88px !important;
+        min-height: 88px !important;
+        max-width: 88px !important;
+        max-height: 88px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 50% !important;
+        -webkit-border-radius: 50% !important;
+        object-fit: cover !important;
+        object-position: 50% 50% !important;
+      }
+    }
+
   </style>
 </head>
 <body class="auth-loading">
