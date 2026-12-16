@@ -1171,10 +1171,54 @@
       try { localStorage.setItem("project-hub-users", JSON.stringify(users)); return true; }
       catch (error) { return false; }
     }
+    async function supabaseRequest(path, options) {
+      if (!supabaseSession?.access_token) throw new Error('ไม่พบ Session สำหรับเชื่อมฐานข้อมูล');
+      const response = await fetch(SUPABASE_PROJECT_URL + '/rest/v1/' + path, {
+        ...options,
+        headers: { 'apikey': SUPABASE_PUBLISHABLE_KEY, 'Authorization': 'Bearer ' + supabaseSession.access_token, 'Content-Type': 'application/json', ...(options?.headers || {}) }
+      });
+      const body = await response.text();
+      let data = null; try { data = body ? JSON.parse(body) : null; } catch (e) { data = body; }
+      if (!response.ok) throw new Error(data?.message || data?.details || data?.hint || 'Supabase ตอบกลับข้อผิดพลาด ' + response.status);
+      return data;
+    }
+    async function loadSharedProjects() {
+      const remoteRows = await supabaseRequest('projects?select=id,title,description,status,project_data,created_by,updated_at&order=updated_at.desc', { method: 'GET' });
+      const remoteProjects = (remoteRows || []).map(row => row.project_data && typeof row.project_data === 'object' ? { ...row.project_data, id: row.project_data.id ?? row.id } : { id: row.id, title: row.title, description: row.description || '', status: row.status || 'วางแผน' });
+      const remoteIds = new Set(remoteProjects.map(p => String(p.id)));
+      const localOnly = projects.filter(p => !remoteIds.has(String(p.id)));
+      if (localOnly.length) {
+        const rows = localOnly.map(p => ({ id: Number(p.id), title: String(p.title || 'ไม่ระบุชื่อโครงการ'), description: String(p.description || ''), status: String(p.status || 'วางแผน'), project_data: p, created_by: supabaseSession.user?.id || null, updated_at: new Date().toISOString() }));
+        await supabaseRequest('projects?on_conflict=id', { method: 'POST', headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(rows) });
+      }
+      const merged = new Map();
+      remoteProjects.forEach(p => merged.set(String(p.id), p));
+      localOnly.forEach(p => { if (!merged.has(String(p.id))) merged.set(String(p.id), p); });
+      projects = Array.from(merged.values()).sort((a,b) => Number(b.id || 0) - Number(a.id || 0));
+      try { localStorage.setItem('project-hub-projects', JSON.stringify(projects)); } catch (e) { console.warn('Could not cache shared projects', e); }
+      return { remoteCount: remoteProjects.length, migratedCount: localOnly.length };
+    }
+    let projectSyncTimer = null;
+    let projectSyncBusy = false;
+    function scheduleProjectSync() {
+      if (!supabaseSession?.access_token) return;
+      clearTimeout(projectSyncTimer);
+      projectSyncTimer = setTimeout(async function() {
+        if (projectSyncBusy) return;
+        projectSyncBusy = true;
+        try {
+          const rows = projects.map(p => ({ id: Number(p.id), title: String(p.title || 'ไม่ระบุชื่อโครงการ'), description: String(p.description || ''), status: String(p.status || 'วางแผน'), project_data: p, created_by: supabaseSession.user?.id || null, updated_at: new Date().toISOString() }));
+          if (rows.length) await supabaseRequest('projects?on_conflict=id', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows) });
+          showToast('ซิงก์ข้อมูลโครงการกับฐานข้อมูลกลางแล้ว');
+        } catch (error) { console.error('Project sync failed', error); showToast('ซิงก์ไม่สำเร็จ: ' + (error.message || 'ตรวจสอบสิทธิ์ฐานข้อมูล')); }
+        finally { projectSyncBusy = false; }
+      }, 700);
+    }
     function saveData() {
       try {
         localStorage.setItem("project-hub-projects", JSON.stringify(projects));
         localStorage.setItem("project-hub-activity", JSON.stringify(activity));
+        scheduleProjectSync();
         return true;
       } catch (error) { return false; }
     }
@@ -1849,7 +1893,15 @@
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       syncCurrentUserUI();
-      render();
+      try {
+        const syncResult = await loadSharedProjects();
+        render();
+        console.info('Shared projects loaded', syncResult);
+      } catch (syncError) {
+        console.error('Could not load shared projects', syncError);
+        render();
+        showToast('โหลดข้อมูลกลางไม่สำเร็จ: ' + (syncError.message || 'ตรวจสอบการเชื่อมต่อ'));
+      }
     }
     async function performLogin() {
       const username = loginSelect.value.trim().toLowerCase();
