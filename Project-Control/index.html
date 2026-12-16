@@ -1086,7 +1086,7 @@
     let currentProfile = null;
     let supabaseSession = null;
     const SUPABASE_PROJECT_URL = "https://lvrtrepndcfukioywrmk.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1a1Cj3a8c9DEzT9Uz7xSw_0qMT21jB";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1a1Cjz3a8c9DEzT9Uz7xSw_0qMT21jB";
     const LOGIN_FUNCTION_URL = SUPABASE_PROJECT_URL + "/functions/v1/login_username";
     function isAdminAccount(userId) { if (currentProfile && String(userId || "") === String(currentUser || "")) return currentProfile.role === "admin"; return String(userId || "").trim().toLowerCase() === "admin"; }
     function canAccessView(userId, view) {
