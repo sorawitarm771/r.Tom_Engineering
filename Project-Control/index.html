@@ -1659,14 +1659,8 @@
     if (!Array.isArray(users)) users = defaultUsers.slice();
     users = [...new Set(users.filter(user => typeof user === "string" && user.trim()))];
     if (!users.includes("Admin")) users.unshift("Admin");
-    const initialProjects = [
-      { id: 1, title: "เว็บไซต์แนะนำบริษัท", description: "ปรับโฉมเว็บไซต์หลักให้เล่าเรื่องแบรนด์และบริการได้ชัดเจน พร้อมรองรับมือถือ", category: "เว็บไซต์", owner: "MrTom1", due: "18 ธ.ค. 2026", status: "กำลังปฏิบัติงานหน้างาน", progress: 68, icon: "globe", tone: "green", priority: "สูง" },
-      { id: 2, title: "ระบบจัดการคลังสินค้า", description: "วางโครงสร้างข้อมูลสินค้าและออกแบบขั้นตอนรับเข้า เบิกจ่าย และตรวจนับ", category: "ระบบภายใน", owner: "MrTom3", due: "22 ธ.ค. 2026", status: "อยู่ในช่วงเสนอราคา", progress: 42, icon: "layers", tone: "coral", priority: "สูง" },
-      { id: 3, title: "แอปสมาชิก Loyalty", description: "ออกแบบประสบการณ์สมาชิกและระบบสะสมแต้มสำหรับลูกค้าประจำ", category: "แอปพลิเคชัน", owner: "MrTom5", due: "05 ม.ค. 2027", status: "ได้รับ PO แล้ว", progress: 82, icon: "spark", tone: "blue", priority: "ปกติ" },
-      { id: 4, title: "Brand refresh Q1", description: "จัดทำแนวทางอัตลักษณ์แบรนด์และชุดแม่แบบสำหรับทีมสื่อสาร", category: "แบรนด์", owner: "MrTom2", due: "12 ม.ค. 2027", status: "วางแผน", progress: 18, icon: "palette", tone: "gold", priority: "ปกติ" },
-      { id: 5, title: "แดชบอร์ดวิเคราะห์ยอดขาย", description: "รวมข้อมูลยอดขายรายช่องทางและจัดทำมุมมองสำหรับผู้บริหาร", category: "ข้อมูล", owner: "MrTom8", due: "26 ธ.ค. 2026", status: "กำลังปฏิบัติงานหน้างาน", progress: 55, icon: "chart", tone: "violet", priority: "ปกติ" },
-      { id: 6, title: "คู่มือเริ่มงานพนักงานใหม่", description: "รวบรวมขั้นตอน เอกสาร และข้อมูลสำคัญสำหรับพนักงานที่เริ่มงานใหม่", category: "ปฏิบัติการ", owner: "MrTom4", due: "10 ธ.ค. 2026", status: "Completed", progress: 100, icon: "book", tone: "green", priority: "ต่ำ" }
-    ];
+    // Start with an empty project list. Only projects explicitly created by users should exist.
+    const initialProjects = [];
     const initialActivity = [];
     let projects = loadData("project-hub-projects", initialProjects);
     projects = projects.map(function(project) {
@@ -1863,21 +1857,9 @@
         _createdBy: row.created_by || null,
         _remoteUpdatedAt: row.updated_at || null
       }));
-      const remoteIds = new Set(remoteProjects.map(p => String(p.id)));
-      const localOnly = projects.filter(p => !remoteIds.has(String(p.id)));
-      if (localOnly.length) {
-        const rows = localOnly.filter(p => Number.isFinite(Number(p.id))).map(p => ({
-          id: Number(p.id), title: String(p.title || 'ไม่ระบุชื่อโครงการ'),
-          description: String(p.description || ''), status: String(p.status || 'วางแผน'),
-          project_data: cleanProjectForStorage(p), created_by: currentAuthUserId,
-          updated_at: new Date().toISOString()
-        }));
-        if (rows.length) await supabaseRequest('projects?on_conflict=id', { method: 'POST', headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(rows) });
-        localOnly.forEach(p => { p._createdBy = currentAuthUserId; });
-      }
+      // Cloud database is authoritative. Do not upload stale browser cache or demo data on login.
       const merged = new Map();
       remoteProjects.forEach(p => merged.set(String(p.id), p));
-      localOnly.forEach(p => { if (!merged.has(String(p.id))) merged.set(String(p.id), p); });
       projects = Array.from(merged.values()).sort((a,b) => Number(b.id || 0) - Number(a.id || 0));
       projectSyncSnapshot.clear();
       projects.forEach(p => projectSyncSnapshot.set(String(p.id), projectSnapshot(p)));
