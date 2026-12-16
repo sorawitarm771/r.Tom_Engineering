@@ -119,17 +119,24 @@ Deno.serve(async (req: Request) => {
       if (!targetProfile) return jsonResponse({ success: false, error: "ไม่พบสมาชิกที่ต้องการลบ" }, 404);
       if (targetProfile.role === "admin") return jsonResponse({ success: false, error: "ไม่อนุญาตให้ลบบัญชี Admin" }, 403);
 
-      const { error: deleteAuthError } = await adminClient.auth.admin.deleteUser(targetProfile.id);
-      if (deleteAuthError) {
-        console.error("Auth deleteUser failed:", deleteAuthError);
-        return jsonResponse({ success: false, error: "ลบบัญชี Auth ไม่สำเร็จ: " + deleteAuthError.message }, 500);
-      }
+      const { data: fullProfile, error: fullProfileError } = await adminClient
+        .from("profiles").select("*").eq("id", targetProfile.id).single();
+      if (fullProfileError) throw fullProfileError;
 
-      // Remove profile explicitly in case the profiles foreign key is not configured with ON DELETE CASCADE.
+      // Delete the profile first so this works even if the FK has no ON DELETE CASCADE.
       const { error: deleteProfileError } = await adminClient.from("profiles").delete().eq("id", targetProfile.id);
       if (deleteProfileError) {
-        console.error("Profile cleanup failed:", deleteProfileError);
-        return jsonResponse({ success: false, error: "ลบบัญชี Auth แล้ว แต่ลบ Profile ไม่สำเร็จ กรุณาตรวจสอบฐานข้อมูล" }, 500);
+        console.error("Profile delete failed:", deleteProfileError);
+        return jsonResponse({ success: false, error: "ลบข้อมูล Profile ไม่สำเร็จ: " + deleteProfileError.message }, 500);
+      }
+
+      const { error: deleteAuthError } = await adminClient.auth.admin.deleteUser(targetProfile.id);
+      if (deleteAuthError) {
+        // Best-effort restore if Auth deletion fails after profile removal.
+        const { error: restoreError } = await adminClient.from("profiles").insert(fullProfile);
+        if (restoreError) console.error("Profile restore failed:", restoreError);
+        console.error("Auth deleteUser failed:", deleteAuthError);
+        return jsonResponse({ success: false, error: "ลบบัญชี Auth ไม่สำเร็จ: " + deleteAuthError.message }, 500);
       }
 
       return jsonResponse({ success: true, username, message: "ลบบัญชีสมาชิกสำเร็จ" });
