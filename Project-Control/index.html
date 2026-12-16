@@ -1800,7 +1800,8 @@
       currentUser = username;
       profiles[username] = { ...(profiles[username] || {}), displayName: remoteUser.display_name || username };
       if (!users.includes(username)) users.push(username);
-      currentView = firstAllowedView(currentUser);
+      const savedView = localStorage.getItem("project-hub-view-" + currentUser);
+      currentView = savedView && canAccessView(currentUser, savedView) ? savedView : firstAllowedView(currentUser);
       currentFilter = "ทั้งหมด";
       globalQuery = "";
       const search = document.getElementById("globalSearch");
