@@ -2406,6 +2406,75 @@
       .sidebar .nav-item, .metric-card, .panel { transition: none !important; }
     }
 
+  
+
+    /* LAYOUT REFINEMENT — DESKTOP HERO SPACING + LEGIBLE SCALE */
+    .welcome-row {
+      box-sizing: border-box !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      padding: 30px 34px !important;
+      margin: 22px 0 20px !important;
+      border-radius: 20px !important;
+    }
+    .welcome-row > div {
+      position: relative;
+      z-index: 1;
+      min-width: 0;
+      max-width: min(100%, 1100px);
+    }
+    .welcome-row .welcome-kicker {
+      display: block;
+      margin-bottom: 9px;
+      letter-spacing: .055em;
+      overflow-wrap: anywhere;
+    }
+    .welcome-row h1 {
+      margin: 0 0 8px !important;
+      font-size: clamp(28px, 2vw, 36px) !important;
+      line-height: 1.38 !important;
+      letter-spacing: 0 !important;
+      overflow-wrap: anywhere;
+    }
+    .welcome-row p {
+      max-width: 900px;
+      font-size: clamp(16px, 1.05vw, 19px) !important;
+      line-height: 1.7 !important;
+    }
+    .metric-card {
+      min-height: 136px !important;
+      padding: 19px 20px !important;
+    }
+    .metric-top { font-size: 16px !important; line-height: 1.55 !important; }
+    .metric-value strong { font-size: 36px !important; }
+    .panel-header h2 { font-size: 21px !important; }
+    .panel-header p { font-size: 16px !important; }
+    .project-info strong, .member-card strong { font-size: 18px !important; }
+    .project-info span, .member-card span { font-size: 15px !important; }
+    .filter-chip, .status, .field-label { font-size: 15px !important; }
+    .sidebar .nav-item { font-size: 16px !important; min-height: 44px; }
+    .breadcrumbs { font-size: 16px !important; }
+
+    @media screen and (min-width: 1451px) {
+      .main-area { padding-right: 38px !important; padding-left: 38px !important; }
+      .welcome-row { min-height: 170px; }
+      .metric-grid { gap: 16px; }
+      .metric-card { min-height: 145px !important; }
+    }
+    @media screen and (min-width: 768px) and (max-width: 1450px) {
+      .welcome-row { padding: 24px 26px !important; }
+      .welcome-row h1 { font-size: 29px !important; }
+      .metric-card { min-height: 130px !important; }
+    }
+    @media screen and (max-width: 767px) {
+      .welcome-row {
+        padding: 22px 20px !important;
+        margin: 16px 0 !important;
+      }
+      .welcome-row h1 { font-size: 25px !important; }
+      .welcome-row p { font-size: 15px !important; }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
