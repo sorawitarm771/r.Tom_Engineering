@@ -1422,7 +1422,7 @@
                 projects.forEach(p => { if (!incomingIds.has(String(p.id))) return; projectSyncSnapshot.set(String(p.id), projectSnapshot(p)); });
                 try { localStorage.setItem("project-hub-projects", JSON.stringify(projects)); } catch (e) { console.warn("Realtime cache update failed", e); }
                 render();
-                showToast("มีข้อมูลโครงการอัปเดตจากอุปกรณ์อื่น");
+                showToast("อัปเดตข้อมูลโครงการเรียบร้อย");
               } catch (error) { console.error("Realtime refresh failed", error); }
             }, 250);
           })
