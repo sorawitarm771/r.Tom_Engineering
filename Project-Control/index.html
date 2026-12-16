@@ -1363,7 +1363,7 @@
         const after = JSON.stringify(users.slice().sort());
         if (before !== after) {
           render();
-          if (showNotice) showToast("รายชื่อสมาชิกอัปเดตจากระบบกลางแล้ว");
+          if (showNotice) showToast("อัปเดตรายชื่อสมาชิกเรียบร้อย");
         }
       } catch (error) {
         console.warn("Team member refresh failed:", error);
