@@ -1007,11 +1007,11 @@
     <section class="login-panel">
       <div class="login-card">
         <h2>เข้าสู่ระบบเพื่อดู Project</h2>
-        <form id="loginForm">
+        <form id="loginForm" novalidate>
           <label class="field"><span class="field-label">อีเมลสำหรับเข้าสู่ระบบ</span><input id="loginUser" type="email" placeholder="name@company.com" autocomplete="username" required></label>
           <label class="field"><span class="field-label">รหัสผ่าน <button class="text-button" type="button" id="forgotPassword">ลืมรหัสผ่าน?</button></span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password"><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
           <div class="login-options"><label class="check-label"><input type="checkbox" checked> จดจำฉันไว้</label><span>ปลอดภัยสำหรับทีม</span></div>
-          <button class="primary-button" type="submit">เข้าสู่ระบบ</button>
+          <button class="primary-button" id="loginSubmit" type="button">เข้าสู่ระบบ</button>
           <p id="loginError" class="login-error" aria-live="polite"></p>
         </form>
         <div class="login-card-footer">MR.TOM ENGINEERING COMPANY LIMITED</div>
@@ -1812,14 +1812,25 @@
       await loadSupabaseWorkspace(session.user, profile);
       return true;
     }
-    document.getElementById("loginForm").addEventListener("submit", async function(e) {
-      e.preventDefault();
+    async function performLogin() {
       const email = loginSelect.value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
       const errorBox = document.getElementById("loginError");
-      const submitButton = e.currentTarget.querySelector('button[type="submit"]');
-      if (!supabaseClient) { errorBox.textContent = "โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ"; return; }
+      const submitButton = document.getElementById("loginSubmit");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        errorBox.textContent = "กรุณากรอกอีเมลให้ถูกต้อง";
+        loginSelect.focus(); return;
+      }
+      if (!password) {
+        errorBox.textContent = "กรุณากรอกรหัสผ่าน";
+        document.getElementById("loginPassword").focus(); return;
+      }
+      if (!supabaseClient) {
+        errorBox.textContent = "ระบบกำลังเชื่อมต่อ กรุณารอสักครู่แล้วลองใหม่";
+        return;
+      }
       submitButton.disabled = true;
+      submitButton.textContent = "กำลังเข้าสู่ระบบ...";
       errorBox.textContent = "กำลังตรวจสอบบัญชี...";
       try {
         const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
@@ -1827,10 +1838,17 @@
         await handleSupabaseSession(data.session);
         errorBox.textContent = "";
       } catch (error) {
+        console.error("Project Control login failed:", error);
         errorBox.textContent = error.message || "เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบอีเมลและรหัสผ่าน";
       } finally {
         submitButton.disabled = false;
+        submitButton.textContent = "เข้าสู่ระบบ";
       }
+    }
+    document.getElementById("loginSubmit").addEventListener("click", performLogin);
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      performLogin();
     });
     document.getElementById("logoutButton").addEventListener("click", async function() {
       if (supabaseClient) await supabaseClient.auth.signOut();
