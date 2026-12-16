@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111b32">
+  <title>Mr.Tom Engineering — Project Control</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c2924;
+      --muted: #75817a;
+      --line: #e8ece7;
+      --paper: #ffffff;
+      --canvas: #f4f6f2;
+      --green: #246d50;
+      --green-dark: #174a37;
+      --mint: #e8f4ed;
+      --mint-strong: #d8ecdf;
+      --lime: #d2ef7b;
+      --amber: #f1aa50;
+      --red: #db6e5d;
+      --blue: #6d91bd;
+      --shadow: 0 18px 50px rgba(24, 45, 34, .08);
+      --radius: 20px;
+      font-family: "Noto Sans Thai", "IBM Plex Sans Thai", Inter, "Segoe UI", Tahoma, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { min-width: 320px; background: var(--canvas); }
+    body { margin: 0; color: var(--ink); background: var(--canvas); font-size: 17px; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    /* Login */
+    .login-screen { min-height: 100vh; display: grid; grid-template-columns: minmax(360px, 1.08fr) minmax(390px, .92fr); background: #f4f6f2; }
+    .login-art { min-height: 100vh; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 42px clamp(32px, 6vw, 88px); color: #eff8ee; background: #173a2d; }
+    .login-art:before, .login-art:after { content: ""; position: absolute; border-radius: 50%; pointer-events: none; }
+    .login-art:before { width: 590px; height: 590px; right: -195px; top: 13%; border: 1px solid rgba(219, 246, 204, .13); box-shadow: 0 0 0 52px rgba(219, 246, 204, .025), 0 0 0 106px rgba(219, 246, 204, .02); }
+    .login-art:after { width: 370px; height: 370px; right: 4%; bottom: -190px; background: radial-gradient(circle, rgba(194, 224, 118, .28), transparent 70%); }
+    .brand, .login-art-copy, .login-art-foot { position: relative; z-index: 1; }
+    .brand { display: flex; align-items: center; gap: 12px; font-size: 18px; font-weight: 750; letter-spacing: -.3px; }
+    .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; color: #183d2e; background: var(--lime); }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .eyebrow { color: #bbd6c6; font-size: 15px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 700; }
+    .login-art-copy { max-width: 560px; margin: auto 0; padding: 66px 0; }
+    .login-art-copy h1 { margin: 17px 0 18px; max-width: 470px; font-size: clamp(38px, 5vw, 64px); line-height: 1.18; letter-spacing: -2px; font-weight: 680; }
+    .login-art-copy p { max-width: 450px; color: #c6d8ce; font-size: 18px; line-height: 1.85; }
+    .art-note { display: flex; align-items: center; gap: 14px; margin-top: 38px; color: #d6e5dc; font-size: 16px; }
+    .art-avatars { display: flex; padding-left: 5px; }
+    .art-avatars .avatar { margin-left: -5px; border: 2px solid #173a2d; }
+    .login-art-foot { display: flex; justify-content: space-between; gap: 16px; color: #a9c3b3; font-size: 15px; }
+    .login-panel { display: grid; place-items: center; padding: 36px; }
+    .login-card { width: min(100%, 420px); }
+    .login-mobile-brand { display: none; }
+    .login-card h2 { margin: 0 0 8px; font-size: 29px; letter-spacing: -.7px; }
+    .login-subtitle { margin: 0 0 32px; color: var(--muted); line-height: 1.7; }
+    .field { display: block; margin: 0 0 19px; }
+    .field-label { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; color: #38463e; font-size: 16px; font-weight: 700; }
+    .field input, .field select, .field textarea { width: 100%; border: 1px solid #dfe5df; border-radius: 11px; outline: none; padding: 13px 14px; color: var(--ink); background: #fff; transition: border .18s, box-shadow .18s; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #75a78d; box-shadow: 0 0 0 3px rgba(48, 118, 81, .1); }
+    .password-wrap { position: relative; display: block; }
+    .password-wrap input { padding-right: 48px; }
+    .password-toggle { position: absolute; top: 50%; right: 12px; transform: translateY(-50%); padding: 4px; color: #89948d; border: 0; background: transparent; }
+    .password-toggle svg { display: block; width: 18px; height: 18px; }
+    .password-wrap input::-ms-reveal, .password-wrap input::-ms-clear { display: none; }
+    .login-options { display: flex; justify-content: space-between; align-items: center; margin: 2px 0 24px; color: var(--muted); font-size: 16px; }
+    .check-label { display: flex; align-items: center; gap: 8px; }
+    .check-label input { accent-color: var(--green); }
+    .text-button { padding: 0; color: var(--green); border: 0; background: transparent; font-size: inherit; font-weight: 700; }
+    .primary-button { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 14px 18px; color: white; border: 0; border-radius: 11px; background: var(--green); font-weight: 700; transition: background .18s, transform .18s; }
+    .primary-button:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .primary-button svg { width: 17px; height: 17px; }
+    .prototype-note { margin-top: 20px; padding: 12px 13px; border: 1px solid #d9e8dc; border-radius: 10px; color: #597263; background: #eef5ef; font-size: 15px; line-height: 1.65; }
+    .login-error { min-height: 19px; margin: 8px 0 0; color: #b24d3e; font-size: 16px; }
+    .login-bottom { margin-top: 32px; color: #929b95; text-align: center; font-size: 15px; }
+
+    /* Main application */
+    .app-shell { min-height: 100vh; display: grid; grid-template-columns: 248px minmax(0,1fr); }
+    .sidebar { position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; padding: 26px 16px 18px; border-right: 1px solid #e8ece7; background: #fff; }
+    .sidebar .brand { padding: 0 11px 30px; }
+    .sidebar .brand-mark { width: 36px; height: 36px; border-radius: 11px; }
+    .workspace-label { padding: 14px 12px 9px; color: #98a19b; font-size: 14px; letter-spacing: 1.2px; font-weight: 800; }
+    .nav-list { display: grid; gap: 4px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 12px; color: #6d7972; border: 0; border-radius: 10px; background: transparent; text-align: left; font-size: 16px; font-weight: 600; }
+    .nav-item svg { width: 18px; height: 18px; stroke-width: 1.8; }
+    .nav-item:hover { color: var(--green); background: #f5f8f5; }
+    .nav-item.active { color: var(--green-dark); background: #edf5ef; font-weight: 750; }
+    .nav-count { margin-left: auto; padding: 2px 7px; border-radius: 20px; color: #64756a; background: #e9eee9; font-size: 14px; }
+    .sidebar-spacer { flex: 1; }
+    .side-callout { margin: 12px 4px 18px; padding: 15px; border-radius: 14px; background: #f3f7ef; }
+    .callout-icon { width: 28px; height: 28px; display: grid; place-items: center; margin-bottom: 10px; border-radius: 9px; color: var(--green); background: #e1eed7; }
+    .callout-icon svg { width: 15px; height: 15px; }
+    .side-callout strong { display: block; margin-bottom: 5px; font-size: 16px; }
+    .side-callout p { margin: 0; color: #7d8a80; font-size: 14px; line-height: 1.6; }
+    .side-user { display: flex; align-items: center; gap: 10px; padding: 13px 7px 0; border-top: 1px solid var(--line); }
+    .side-user-info { min-width: 0; flex: 1; }
+    .side-user-info strong, .side-user-info span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .side-user-info strong { font-size: 16px; }
+    .side-user-info span { margin-top: 3px; color: #98a19b; font-size: 14px; }
+    .icon-button { width: 36px; height: 36px; display: inline-grid; place-items: center; color: #78847c; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+    .icon-button:hover { color: var(--green); background: #f7faf7; }
+    .icon-button svg { width: 17px; height: 17px; }
+    .main-area { min-width: 0; padding: 0 36px 36px; }
+    .topbar { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #e8ece7; }
+    .breadcrumbs { color: #9aa39d; font-size: 15px; }
+    .breadcrumbs strong { color: #526158; font-weight: 650; }
+    .top-actions { display: flex; align-items: center; gap: 11px; }
+    .search-box { position: relative; width: min(260px, 25vw); }
+    .search-box svg { position: absolute; top: 50%; left: 12px; width: 16px; height: 16px; transform: translateY(-50%); color: #9ca69e; }
+    .search-box input { width: 100%; height: 37px; padding: 0 12px 0 36px; color: var(--ink); border: 1px solid #e5eae5; border-radius: 10px; outline: none; background: #fff; font-size: 15px; }
+    .search-box input:focus { border-color: #80ad94; }
+    .notification { position: relative; }
+    .notification.has-unread:after { content: ""; position: absolute; width: 6px; height: 6px; top: 8px; right: 8px; border: 1.5px solid white; border-radius: 50%; background: #e58c65; }
+    .content-wrap { max-width: 1450px; margin: 0 auto; }
+    .welcome-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; padding: 29px 0 22px; }
+    .welcome-row h1 { margin: 0 0 5px; font-size: 25px; letter-spacing: -.6px; }
+    .welcome-row p { margin: 0; color: var(--muted); font-size: 16px; }
+    .welcome-actions { display: flex; gap: 9px; }
+    .outline-button, .solid-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 14px; border-radius: 9px; font-size: 15px; font-weight: 700; }
+    .outline-button { color: #536158; border: 1px solid #e0e6e0; background: #fff; }
+    .solid-button { color: #fff; border: 1px solid var(--green); background: var(--green); }
+    .solid-button:hover { background: var(--green-dark); }
+    .outline-button svg, .solid-button svg { width: 15px; height: 15px; }
+    .metric-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .metric-card { position: relative; overflow: hidden; min-height: 120px; padding: 17px 18px; border: 1px solid #e9ede8; border-radius: 15px; background: var(--paper); }
+    .metric-top { display: flex; align-items: center; justify-content: space-between; color: #79857d; font-size: 15px; font-weight: 650; }
+    .metric-icon { width: 29px; height: 29px; display: grid; place-items: center; border-radius: 9px; color: var(--green); background: #edf5ee; }
+    .metric-icon.warn { color: #bb7c2d; background: #fbf2e5; }
+    .metric-icon.blue { color: #6280a4; background: #edf2f8; }
+    .metric-icon.pink { color: #bd7160; background: #faefec; }
+    .metric-icon svg { width: 16px; height: 16px; }
+    .metric-value { display: flex; align-items: baseline; gap: 8px; margin-top: 13px; }
+    .metric-value strong { font-size: 27px; letter-spacing: -1px; }
+    .metric-change { color: #428260; font-size: 14px; font-weight: 700; }
+    .metric-sub { margin-top: 2px; color: #9aa39d; font-size: 14px; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(265px, .83fr); gap: 16px; align-items: start; }
+    .panel { border: 1px solid #e9ede8; border-radius: 15px; background: #fff; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 19px 14px; }
+    .panel-header h2 { margin: 0; font-size: 17px; letter-spacing: -.2px; }
+    .panel-header p { margin: 4px 0 0; color: #98a19b; font-size: 14px; }
+    .link-button { display: inline-flex; align-items: center; gap: 4px; color: var(--green); border: 0; background: transparent; font-size: 14px; font-weight: 750; }
+    .link-button svg { width: 13px; height: 13px; }
+    .filter-row { display: flex; align-items: center; gap: 6px; padding: 0 19px 14px; overflow-x: auto; }
+    .filter-chip { flex: 0 0 auto; padding: 6px 10px; color: #7e8981; border: 1px solid #e8ece8; border-radius: 20px; background: #fff; font-size: 14px; }
+    .filter-chip.active { color: #265c44; border-color: #cfe1d4; background: #edf5ef; font-weight: 700; }
+    .project-list { display: grid; gap: 9px; padding: 0 13px 14px; }
+    .project-card { display: grid; grid-template-columns: minmax(0, 1fr) 105px 80px 30px; align-items: center; gap: 14px; min-height: 77px; padding: 12px 11px 12px 14px; border: 1px solid #edf0ec; border-radius: 12px; transition: border-color .15s, background .15s; cursor: pointer; }
+    .project-card:hover { border-color: #c9ddcf; background: #fbfdfb; }
+    .project-title-row { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .project-mark { width: 32px; height: 32px; flex: 0 0 32px; display: grid; place-items: center; border-radius: 10px; color: #376b51; background: #eaf3eb; }
+    .project-mark.coral { color: #b66d57; background: #fbefea; }
+    .project-mark.blue { color: #6281a7; background: #edf2f8; }
+    .project-mark.gold { color: #ae813d; background: #f8f2e7; }
+    .project-mark.violet { color: #81719f; background: #f2eff7; }
+    .project-mark svg { width: 16px; height: 16px; }
+    .project-info { min-width: 0; }
+    .project-info strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 700; }
+    .project-info span { display: block; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #9ba39d; font-size: 13px; }
+    .progress-wrap { min-width: 0; }
+    .progress-label { display: flex; justify-content: space-between; margin-bottom: 6px; color: #8d9890; font-size: 13px; }
+    .progress-track { height: 5px; overflow: hidden; border-radius: 8px; background: #edf0ed; }
+    .progress-fill { height: 100%; border-radius: inherit; background: #66a37a; }
+    .progress-fill.orange { background: #dca357; }
+    .progress-fill.blue { background: #7192bc; }
+    .progress-fill.red { background: #d77f6c; }
+    .status { display: inline-flex; align-items: center; justify-content: center; width: fit-content; max-width: 100%; padding: 5px 8px; border-radius: 20px; color: #4d805d; background: #edf6ef; white-space: nowrap; font-size: 13px; font-weight: 700; }
+    .status.planning { color: #95733c; background: #faf4e8; }
+    .status.review { color: #56759b; background: #edf2f8; }
+    .status.done { color: #5d7766; background: #eaf1ec; }
+    .status.risk { color: #b46758; background: #fbefec; }
+    .status.proposal { color: #936522; background: #fbf2e2; }
+    .status.po { color: #56759b; background: #edf2f8; }
+    .status.onsite { color: #4d805d; background: #edf6ef; }
+    .status.cancelled { color: #737982; background: #eef0f2; }
+    .more-button { width: 28px; height: 28px; display: grid; place-items: center; color: #9da69f; border: 0; border-radius: 7px; background: transparent; }
+    .more-button:hover { color: var(--green); background: #f2f6f2; }
+    .more-button svg { width: 16px; height: 16px; }
+    .side-stack { display: grid; gap: 15px; }
+    .activity-list { display: grid; padding: 0 18px 7px; }
+    .activity-item { display: grid; grid-template-columns: 28px minmax(0,1fr); gap: 10px; padding: 11px 0; border-top: 1px solid #f0f2ef; }
+    .activity-item:first-child { border-top: 0; }
+    .activity-avatar { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; color: #355e49; background: #e4f0e7; font-size: 13px; font-weight: 800; }
+    .activity-avatar.orange { color: #99653c; background: #f8ecdf; }
+    .activity-avatar.blue { color: #596e91; background: #e8eef5; }
+    .activity-copy { color: #748078; font-size: 14px; line-height: 1.55; }
+    .activity-copy strong { color: #3a4940; font-weight: 700; }
+    .log-user-id { color: #9099a1; font-size: 12px; font-weight: 500; }
+    .activity-copy span { display: block; margin-top: 4px; color: #a1aaa3; font-size: 13px; }
+    .team-card-content { padding: 0 18px 17px; }
+    .team-avatars { display: flex; align-items: center; padding: 4px 0 11px 4px; }
+    .avatar { width: 29px; height: 29px; display: inline-grid; place-items: center; flex: 0 0 29px; border: 2px solid #fff; border-radius: 50%; color: #345c47; background: #e3efe5; font-size: 12px; font-weight: 800; }
+    .avatar.a2 { color: #8d613f; background: #f5e9dd; }
+    .avatar.a3 { color: #586f8a; background: #e5edf5; }
+    .avatar.a4 { color: #826a93; background: #eee8f3; }
+    .avatar.a5 { color: #8e6942; background: #f3edde; }
+    .team-avatars .avatar + .avatar { margin-left: -7px; }
+    .team-more { width: 29px; height: 29px; display: grid; place-items: center; margin-left: -7px; border: 2px solid #fff; border-radius: 50%; color: #67766d; background: #eef1ed; font-size: 12px; font-weight: 700; }
+    .team-caption { display: flex; align-items: center; justify-content: space-between; color: #8e9991; font-size: 14px; }
+    .team-caption strong { color: #46564b; font-size: 15px; }
+    .empty-state { padding: 36px 15px; color: #909a93; text-align: center; font-size: 15px; }
+    .page-panel { min-height: 360px; }
+    .page-heading { padding: 28px 0 20px; }
+    .page-heading h1 { margin: 0 0 6px; font-size: 24px; }
+    .page-heading p { margin: 0; color: var(--muted); font-size: 16px; }
+    .activity-page-list { padding: 0 20px 18px; }
+    .activity-page-list .activity-item { grid-template-columns: 34px 1fr; padding: 16px 0; }
+    .activity-page-list .activity-avatar { width: 32px; height: 32px; font-size: 14px; }
+    .activity-page-list .activity-copy { font-size: 16px; }
+    .activity-page-list .activity-copy span { font-size: 14px; }
+    .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 18px; }
+    .member-card { padding: 16px; border: 1px solid #edf0ec; border-radius: 13px; background: #fff; }
+    .member-top { display: flex; align-items: center; gap: 10px; }
+    .member-top .avatar { width: 38px; height: 38px; flex-basis: 38px; font-size: 14px; border: 0; }
+    .member-top .avatar { display: grid; place-items: center; padding: 0; overflow: hidden; line-height: 1; text-align: center; }
+    .member-top .avatar-photo { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .member-top > div { min-width: 0; }
+    .member-top strong { display: block; font-size: 16px; }
+    .member-top span { display: block; margin-top: 4px; color: #98a19b; font-size: 14px; }
+    .member-meta { display: flex; justify-content: space-between; margin-top: 17px; padding-top: 12px; border-top: 1px solid #f0f2ef; color: #9ba39d; font-size: 13px; }
+    .member-meta strong { color: #526158; font-size: 14px; }
+    .member-edit { width: 100%; margin-top: 12px; padding: 8px 10px; color: #a60b12; border: 1px solid #f0d2d3; border-radius: 8px; background: #fff8f8; font-size: 14px; font-weight: 700; }
+    .member-edit:hover { background: #fff0f0; }
+    .profile-id { padding: 12px 14px; border: 1px solid #e5e9e5; border-radius: 10px; color: #7f8a82; background: #f5f7f4; font-size: 16px; }
+    .delete-button { min-width: 110px; padding: 10px 14px; color: #a60b12; border: 1px solid #e9b8bb; border-radius: 9px; background: #fff3f3; font-size: 15px; font-weight: 750; }
+    .delete-button:hover { color: #fff; border-color: #a60b12; background: #a60b12; }
+    .project-card { grid-template-columns: minmax(0,1fr) 95px minmax(145px,auto) 30px; }
+    .dashboard-grid { grid-template-columns: minmax(0,1fr); }
+    .dashboard-grid > .side-stack { display: none; }
+    .welcome-row #activityJump { display: none; }
+    body { font-size: 17px; line-height: 1.55; }
+    .project-info strong, .panel-header h2 { line-height: 1.45; }
+    .login-art {
+      color: #20242a;
+      background-color: #eef0f2;
+      background-image: linear-gradient(rgba(31, 39, 47, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(31, 39, 47, .045) 1px, transparent 1px), linear-gradient(145deg, #f5f6f7, #e8ebee 72%);
+    }
+    .login-art:before { border-color: rgba(31, 39, 47, .11); box-shadow: 0 0 0 52px rgba(31, 39, 47, .025), 0 0 0 106px rgba(31, 39, 47, .018); }
+    .login-art:after { background: radial-gradient(circle, rgba(207, 16, 24, .12), transparent 70%); }
+    .login-art > .brand { padding: 8px 12px; border: 1px solid rgba(22, 31, 40, .08); border-radius: 14px; background: #fff; box-shadow: 0 16px 35px rgba(28, 34, 42, .10); }
+    .login-art > .brand .brand-logo { width: 350px; }
+    .login-art-copy .eyebrow { color: #b90f18; }
+    .login-art-copy h1 { color: #20242a; }
+    .login-art-copy p { color: #53606b; }
+    .login-art-foot { color: #707a84; }
+    .sidebar .brand { margin: 0 3px 18px; padding: 6px !important; border: 0; border-radius: 12px; background: #fff; }
+    .sidebar .brand-logo { width: 212px; }
+    .login-mobile-brand { width: fit-content; padding: 7px; border-radius: 12px; background: #fff; box-shadow: 0 8px 22px rgba(28, 34, 42, .08); }
+    .login-mobile-brand .brand-logo { width: 240px; }
+    @media (max-width: 1050px) and (min-width: 561px) {
+      .project-card { grid-template-columns: minmax(0,1fr) 82px minmax(130px,auto) 26px; }
+    }
+    @media (max-width: 560px) {
+      .modal-actions { flex-wrap: wrap; }
+      .delete-button { margin-right: auto; }
+    }
+    .mobile-nav { display: none; }
+
+    /* Modal */
+    .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgba(17, 34, 25, .42); backdrop-filter: blur(3px); }
+    .modal { width: min(100%, 520px); max-height: min(90vh, 760px); overflow: auto; border: 1px solid #e7ece7; border-radius: 18px; background: white; box-shadow: 0 25px 80px rgba(10, 25, 16, .22); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; padding: 21px 23px 15px; border-bottom: 1px solid #eff2ef; }
+    .modal-head h2 { margin: 0 0 5px; font-size: 17px; }
+    .modal-head p { margin: 0; color: #8c9790; font-size: 14px; }
+    .modal-body { padding: 18px 23px 22px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 13px; }
+    .form-grid .field.full { grid-column: 1 / -1; }
+    .field textarea { min-height: 78px; resize: vertical; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+    .modal-actions .outline-button, .modal-actions .solid-button { min-width: 94px; }
+    .detail-progress { margin: 18px 0; }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 17px; }
+    .detail-cell { padding: 12px; border-radius: 10px; background: #f6f8f5; }
+    .detail-cell span { display: block; margin-bottom: 6px; color: #8b968e; font-size: 14px; }
+    .detail-cell strong { font-size: 16px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 20; max-width: min(90vw, 360px); padding: 12px 16px; color: #fff; border-radius: 11px; background: #244e39; box-shadow: var(--shadow); font-size: 16px; animation: toast-in .2s ease-out; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+    @media (max-width: 1050px) {
+      .app-shell { grid-template-columns: 220px minmax(0,1fr); }
+      .main-area { padding: 0 24px 28px; }
+      .dashboard-grid { grid-template-columns: minmax(0,1.45fr) minmax(240px,.8fr); }
+      .metric-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .project-card { grid-template-columns: minmax(0,1fr) 88px 76px 24px; gap: 9px; }
+      .team-grid { grid-template-columns: repeat(3,1fr); }
+    }
+    @media (max-width: 820px) {
+      .login-screen { grid-template-columns: 1fr; }
+      .login-art { display: none; }
+      .login-panel { min-height: 100vh; padding: 30px 22px; }
+      .login-mobile-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 43px; color: var(--ink); font-weight: 750; }
+      .login-mobile-brand .brand-mark { color: #fff; background: var(--green); }
+      .login-mobile-brand .brand-mark svg { color: #fff; }
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+      .main-area { padding: 0 22px 85px; }
+      .topbar { min-height: 65px; }
+      .search-box { width: min(240px, 38vw); }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .side-stack { grid-template-columns: 1fr 1fr; }
+      .mobile-nav { position: fixed; z-index: 5; right: 0; bottom: 0; left: 0; display: flex; justify-content: space-around; padding: 8px 10px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid #e8ece7; background: rgba(255,255,255,.96); backdrop-filter: blur(12px); }
+      .mobile-nav .nav-item { width: auto; min-width: 58px; flex-direction: column; gap: 3px; padding: 6px 8px; font-size: 13px; }
+      .mobile-nav .nav-item svg { width: 17px; height: 17px; }
+    }
+    @media (max-width: 560px) {
+      .main-area { padding: 0 14px 84px; }
+      .topbar { gap: 8px; }
+      .breadcrumbs { display: none; }
+      .top-actions { width: 100%; justify-content: flex-end; }
+      .search-box { flex: 1; width: auto; max-width: 230px; margin-right: auto; }
+      .welcome-row { align-items: flex-start; flex-direction: column; padding: 22px 0 16px; }
+      .welcome-row h1 { font-size: 22px; }
+      .welcome-actions { width: 100%; }
+      .welcome-actions button { flex: 1; }
+      .metric-grid { grid-template-columns: repeat(2,1fr); gap: 9px; margin-bottom: 12px; }
+      .metric-card { min-height: 105px; padding: 13px; }
+      .metric-value { margin-top: 8px; }
+      .metric-value strong { font-size: 23px; }
+      .metric-top { font-size: 14px; }
+      .dashboard-grid { gap: 12px; }
+      .panel-header { padding: 15px 14px 12px; }
+      .filter-row { padding: 0 14px 12px; }
+      .project-list { padding: 0 9px 10px; }
+      .project-card { grid-template-columns: minmax(0,1fr) 75px 25px; gap: 8px; min-height: 72px; padding: 10px 8px; }
+      .project-card .status { display: none; }
+      .project-mark { width: 29px; height: 29px; flex-basis: 29px; }
+      .project-info strong { font-size: 14px; }
+      .progress-label { font-size: 12px; }
+      .side-stack { grid-template-columns: 1fr; }
+      .team-grid { grid-template-columns: repeat(2,1fr); gap: 8px; padding: 12px; }
+      .member-card { padding: 12px 10px; }
+      .member-top { gap: 7px; }
+      .member-top .avatar { width: 32px; height: 32px; flex-basis: 32px; }
+      .member-top strong { font-size: 14px; }
+      .member-top span { font-size: 13px; }
+      .member-meta { font-size: 12px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .field.full { grid-column: auto; }
+      .modal-head { padding: 18px 17px 13px; }
+      .modal-body { padding: 16px 17px 18px; }
+    }
+    /* Mr.Tom Engineering visual identity */
+    :root {
+      --ink: #182431;
+      --muted: #71808b;
+      --line: #e4e9ed;
+      --paper: #ffffff;
+      --canvas: #f2f5f7;
+      --green: #cf1018;
+      --green-dark: #a60b12;
+      --mint: #fff0f0;
+      --mint-strong: #f8dada;
+      --lime: #e9e9e9;
+      --shadow: 0 18px 50px rgba(24, 45, 60, .09);
+    }
+    .login-art {
+      background-color: #111e2b;
+      background-image: linear-gradient(rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .045) 1px, transparent 1px), linear-gradient(145deg, #202124, #101114 72%);
+      background-size: 36px 36px, 36px 36px, auto;
+    }
+    .login-art:before { border-color: rgba(255, 255, 255, .13); box-shadow: 0 0 0 52px rgba(255, 255, 255, .025), 0 0 0 106px rgba(255, 255, 255, .018); }
+    .login-art:after { background: radial-gradient(circle, rgba(207, 16, 24, .27), transparent 70%); }
+    .brand-logo { display: block; width: auto; max-width: 100%; height: auto; object-fit: contain; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+    .login-art > .brand { align-items: flex-start; }
+    .login-art > .brand .brand-logo { width: 232px; }
+    .sidebar .brand { justify-content: center; padding: 0 8px 18px; }
+    .sidebar .brand-logo { width: 172px; }
+    .login-mobile-brand .brand-logo { width: 190px; }
+    .login-art-copy h1 { letter-spacing: -1.4px; }
+    .login-art-copy .eyebrow { color: #ff777b; }
+    .primary-button, .solid-button { color: #fff; background: #cf1018; }
+    .primary-button:hover, .solid-button:hover { background: #a60b12; }
+    .nav-item.active { color: #a60b12; background: #fff0f0; }
+    .side-callout { background: #f7f2f2; }
+    .callout-icon { color: #cf1018; background: #f7dddd; }
+    .filter-chip.active { color: #a60b12; border-color: #f0c9ca; background: #fff0f0; }
+    .metric-icon { color: #cf1018; background: #fff0f0; }
+    /* Refreshed industrial dashboard theme */
+    .app-shell { background: #f1f2f4; }
+    .sidebar { color: #f3f4f5; border-right-color: #292c31; background: #17191d; }
+    .sidebar .brand { border-bottom: 1px solid #2b2e33; }
+    .workspace-label { color: #858991; }
+    .nav-item { color: #b4b7bd; }
+    .nav-item:hover { color: #fff; background: #25282d; }
+    .nav-item.active { color: #fff; background: #342124; box-shadow: inset 3px 0 #cf1018; }
+    .nav-count { color: #d3d5d8; background: #303339; }
+    .side-callout { border: 1px solid #303238; background: #202226; }
+    .side-callout strong { color: #f3f4f5; }
+    .side-callout p { color: #a2a5ab; }
+    .callout-icon { color: #ff777b; background: #382326; }
+    .side-user { border-top-color: #303238; }
+    .side-user-info strong { color: #f2f3f4; }
+    .side-user-info span { color: #999da4; }
+    .sidebar .icon-button { color: #c5c7cb; border-color: #383b41; background: #25272c; }
+    .sidebar .icon-button:hover { color: #fff; background: #35383e; }
+    .main-area { background: #f1f2f4; }
+    .topbar { border-bottom-color: #e1e3e6; }
+    .welcome-row { position: relative; overflow: hidden; margin: 24px 0 18px; padding: 23px 25px; border-radius: 15px; color: #fff; background: linear-gradient(110deg, #202329 0%, #292c32 78%, #352124 100%); }
+    .welcome-row:after { content: ""; position: absolute; top: -86px; right: 26%; width: 230px; height: 230px; border: 1px solid rgba(255,255,255,.09); border-radius: 50%; box-shadow: 0 0 0 24px rgba(255,255,255,.025), 0 0 0 48px rgba(255,255,255,.02); pointer-events: none; }
+    .welcome-row > * { position: relative; z-index: 1; }
+    .welcome-row h1 { color: #fff; font-size: 25px; }
+    .welcome-row p { color: #c0c2c7; }
+    .welcome-kicker { margin-bottom: 7px; color: #ff777b; font-size: 13px; letter-spacing: 1.4px; font-weight: 800; }
+    .welcome-row .outline-button { color: #fff; border-color: #555960; background: #30333a; }
+    .welcome-row .outline-button:hover { background: #3d4047; }
+    .metric-card, .panel { border-color: #e2e4e7; box-shadow: 0 5px 18px rgba(30, 35, 42, .025); }
+    .metric-card { border-radius: 13px; }
+    .panel { border-radius: 13px; }
+    .project-card { border-color: #e9eaec; border-radius: 10px; }
+    .project-card:hover { border-color: #e3b6b8; background: #fffafa; }
+    @media (max-width: 820px) {
+      .sidebar .brand { border-bottom: 0; }
+      .welcome-row { margin-top: 18px; padding: 20px; }
+    }
+    .workspace-label { color: #72818c; }
+    /* Full-site Mr.Tom Engineering theme */
+    :root {
+      --ink: #20242a;
+      --muted: #66717b;
+      --line: #e3e6e9;
+      --paper: #ffffff;
+      --canvas: #f3f4f5;
+      --green: #c8101e;
+      --green-dark: #a60d19;
+      --mint: #fff0f1;
+      --mint-strong: #f8d9dc;
+      --lime: #e7e9ec;
+    }
+    body, .app-shell { background: #f3f4f5; }
+    .sidebar { color: #2b3036; border-right-color: #e3e6e9; background: #fff; }
+    .sidebar .brand { border-bottom: 1px solid #eceef0; }
+    .workspace-label { color: #8a929a; }
+    .nav-item { color: #56616b; }
+    .nav-item:hover { color: #a60d19; background: #fff6f6; }
+    .nav-item.active { color: #b10e1b; background: #fff0f1; box-shadow: inset 3px 0 #c8101e; }
+    .nav-count { color: #a60d19; background: #f7e4e6; }
+    .side-callout { border: 1px solid #f0dfe1; background: #fff7f7; }
+    .side-callout strong { color: #343a40; }
+    .side-callout p { color: #737d86; }
+    .callout-icon { color: #c8101e; background: #f9e0e2; }
+    .side-user { border-top-color: #e5e8eb; }
+    .side-user-info strong { color: #242a30; }
+    .side-user-info span { color: #858e97; }
+    .sidebar .icon-button { color: #59636d; border-color: #e2e5e8; background: #fff; }
+    .sidebar .icon-button:hover { color: #a60d19; background: #fff5f5; }
+    .main-area { background: #f3f4f5; }
+    .topbar { border-bottom-color: #e2e5e8; }
+    .search-box input:focus { border-color: #d56a72; box-shadow: 0 0 0 3px rgba(200,16,30,.08); }
+    .welcome-row { border: 1px solid #e2e5e8; border-left: 4px solid #c8101e; color: #20242a; background: linear-gradient(115deg, #fff 0%, #fbf8f8 74%, #f8eff0 100%); box-shadow: 0 8px 22px rgba(30,35,42,.045); }
+    .welcome-row:after { border-color: rgba(200,16,30,.09); box-shadow: 0 0 0 24px rgba(200,16,30,.025), 0 0 0 48px rgba(200,16,30,.018); }
+    .welcome-row h1 { color: #20242a; }
+    .welcome-row p { color: #66717b; }
+    .welcome-kicker { color: #c8101e; }
+    .welcome-row .outline-button { color: #424a52; border-color: #dfe3e6; background: #fff; }
+    .welcome-row .outline-button:hover { background: #fff5f5; }
+    .panel, .metric-card { border-color: #e2e5e8; background: #fff; }
+    .panel-header h2 { color: #252b31; }
+    .project-card { border-color: #e8eaed; background: #fff; }
+    .project-card:hover { border-color: #e5b7bb; background: #fffafa; }
+    .filter-chip.active { color: #a60d19; border-color: #f0c9cd; background: #fff0f1; }
+    .mobile-nav { border-top-color: #e1e4e7; background: rgba(255,255,255,.97); }
+    .profile-avatar { width: 46px; height: 46px; flex: 0 0 46px; padding: 0; border: 2px solid #fff; font-size: 16px; cursor: pointer; box-shadow: 0 0 0 1px #e2e5e8; }
+    .profile-avatar:hover { box-shadow: 0 0 0 2px #d74a55; }
+    .profile-hint { padding: 11px 13px; border: 1px solid #e4e7e9; border-radius: 9px; color: #737d86; background: #f7f8f9; font-size: 14px; line-height: 1.6; }
+    .profile-error { margin: 0; color: #b10e1b; font-size: 14px; line-height: 1.5; }
+    .profile-error.full { grid-column: 1 / -1; }
+    @media (max-width: 820px) {
+      .sidebar .brand { border-bottom: 0; }
+    }
+    /* Login cover: light, legible and logo-forward */
+    .login-art {
+      color: #20242a;
+      background-color: #f1f3f5;
+      background-image: linear-gradient(rgba(36, 45, 54, .045) 1px, transparent 1px), linear-gradient(90deg, rgba(36, 45, 54, .045) 1px, transparent 1px), linear-gradient(145deg, #f7f8f9, #e9edf0 74%);
+    }
+    .login-art:before { border-color: rgba(31, 41, 51, .10); box-shadow: 0 0 0 52px rgba(31, 41, 51, .022), 0 0 0 106px rgba(31, 41, 51, .015); }
+    .login-art:after { background: radial-gradient(circle, rgba(200, 16, 30, .10), transparent 70%); }
+    .login-art > .brand { align-self: flex-start; display: block; width: fit-content; max-width: 100%; padding: 8px; border: 1px solid #e4e7e9; border-radius: 14px; background: #fff; box-shadow: 0 12px 30px rgba(34, 42, 50, .09); }
+    .login-art > .brand .brand-logo { width: 430px; max-width: 100%; }
+    .login-art-copy .eyebrow { color: #c8101e; }
+    .login-art-copy h1 { color: #20242a; }
+    .login-art-copy p { color: #5b6670; }
+    .login-art-foot { color: #737e87; }
+    .login-mobile-brand { align-self: flex-start; width: fit-content; padding: 7px; border: 1px solid #e4e7e9; border-radius: 12px; background: #fff; }
+    .login-mobile-brand .brand-logo { width: 250px; }
+    /* Mr.Tom website inspired theme: navy, clear white surfaces and red actions */
+    :root {
+      --ink: #172033;
+      --muted: #66738a;
+      --line: #e4e8ef;
+      --paper: #fff;
+      --canvas: #f4f6f9;
+      --green: #e51b2b;
+      --green-dark: #c8101e;
+      --mint: #fff0f1;
+      --mint-strong: #f8dadd;
+      --shadow: 0 14px 36px rgba(17, 27, 50, .08);
+    }
+    body { background: #f4f6f9; }
+    .app-shell {
+      background-color: #eef1f5;
+      background-image: radial-gradient(ellipse at 75% 0%, rgba(200,16,30,.045), transparent 38%), radial-gradient(ellipse at 20% 22%, rgba(38,75,128,.055), transparent 42%), linear-gradient(155deg, #f7f8fa 0%, #eef1f5 100%);
+      background-attachment: fixed;
+    }
+    .login-screen { background: #f6f7f9; }
+    .login-art {
+      container-type: inline-size;
+      color: #fff;
+      background-color: #111b32;
+      background-image: radial-gradient(ellipse at 80% 76%, rgba(202, 26, 47, .17), transparent 34%), linear-gradient(135deg, rgba(15, 26, 49, .97), rgba(24, 39, 72, .96)), linear-gradient(rgba(220,230,248,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(220,230,248,.045) 1px, transparent 1px);
+      background-size: auto, auto, 42px 42px, 42px 42px;
+    }
+    .login-art:before { border-color: rgba(255,255,255,.10); box-shadow: 0 0 0 52px rgba(255,255,255,.025), 0 0 0 106px rgba(255,255,255,.018); }
+    .login-art:after { background: radial-gradient(circle, rgba(229,27,43,.25), transparent 70%); }
+    .login-art > .brand { padding: 10px 14px; border: 1px solid rgba(255,255,255,.8); border-radius: 16px; background: #fff; box-shadow: 0 18px 42px rgba(0,0,0,.22); }
+    .login-art > .brand .brand-logo { width: 320px; }
+    .login-art-copy { max-width: 680px; }
+    .login-art-copy .eyebrow { color: #ff8078; font-size: 13px; letter-spacing: 1.6px; }
+    .login-art-copy h1 { max-width: 650px; margin: 17px 0 18px; color: #fff; line-height: 1.18; letter-spacing: -1.2px; white-space: normal; }
+    .login-art-copy h1 .company-name { display: block; font-size: clamp(28px, 4.2cqw, 48px); font-weight: 780; white-space: nowrap; }
+    .login-art-copy h1 .dashboard-name { display: block; margin-top: 5px; color: #dce4f1; font-size: clamp(23px, 3.5cqw, 37px); font-weight: 650; letter-spacing: -.6px; }
+    .login-art-copy p { max-width: 560px; color: #d6deec; }
+    .login-art-foot { color: #b5bfd1; }
+    .login-panel { background: #f6f7f9; }
+    .login-mobile-brand { margin-bottom: 26px; border-color: #e3e7ee; box-shadow: 0 8px 24px rgba(17,27,50,.07); }
+    .login-card h2 { color: #172033; font-size: 30px; }
+    .field-label { color: #253149; }
+    .field input, .field select, .field textarea { border-color: #dce2ea; border-radius: 12px; }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: #e51b2b; box-shadow: 0 0 0 3px rgba(229,27,43,.09); }
+    .text-button { color: #d31322; }
+    .primary-button, .solid-button { background: #e51b2b; }
+    .primary-button:hover, .solid-button:hover { background: #c8101e; }
+    .sidebar { border-right-color: #e5e9ef; background: #fff; }
+    .sidebar .brand { border-bottom-color: #edf0f4; }
+    .workspace-label { color: #8994a6; }
+    .nav-item { color: #59667d; }
+    .nav-item:hover { color: #c8101e; background: #fff5f5; }
+    .nav-item.active { color: #c8101e; background: #fff0f1; box-shadow: inset 3px 0 #e51b2b; }
+    .nav-count { color: #536078; background: #eef1f5; }
+    .side-callout { border: 1px solid #e7ebf1; background: #f7f8fa; }
+    .side-callout strong { color: #202b41; }
+    .side-callout p { color: #6e7a8e; }
+    .callout-icon { color: #d31322; background: #ffeaec; }
+    .side-user { border-top-color: #e5e9ef; }
+    .side-user-info strong { color: #202b41; }
+    .side-user-info span { color: #7d899b; }
+    .main-area { background: transparent; }
+    .topbar { border-bottom-color: #e2e7ee; }
+    .search-box input { border-color: #e0e5ec; border-radius: 11px; }
+    .welcome-row { border: 0; border-radius: 18px; color: #fff; background: linear-gradient(115deg, #111b32 0%, #1c2b4d 100%); box-shadow: 0 12px 30px rgba(17,27,50,.14); }
+    .welcome-row:after { border-color: rgba(255,255,255,.11); box-shadow: 0 0 0 24px rgba(255,255,255,.025), 0 0 0 48px rgba(255,255,255,.018); }
+    .welcome-row h1 { color: #fff; }
+    .welcome-row p { color: #d2d9e7; }
+    .welcome-kicker { color: #ff8178; }
+    .welcome-row .outline-button { color: #fff; border-color: rgba(255,255,255,.25); background: rgba(255,255,255,.10); }
+    .welcome-row .outline-button:hover { background: rgba(255,255,255,.17); }
+    .metric-card, .panel { border-color: #e5e9ef; border-radius: 16px; background: #fff; box-shadow: 0 6px 20px rgba(17,27,50,.035); }
+    .panel-header h2 { color: #202b41; }
+    .project-card { border-color: #e7ebf1; border-radius: 13px; background: #fff; }
+    .project-card:hover { border-color: #f0b6bc; background: #fffafa; }
+    .filter-chip.active { color: #c8101e; border-color: #f0c9cd; background: #fff0f1; }
+    .mobile-nav { border-top-color: #e5e9ef; background: rgba(255,255,255,.97); }
+    @media (max-width: 820px) {
+      .login-panel { background: #f6f7f9; }
+      .login-card { padding: 22px; border: 1px solid #e8ebf0; border-radius: 20px; background: #fff; box-shadow: 0 14px 36px rgba(17,27,50,.07); }
+      .login-mobile-brand { display: block; }
+    }
+    /* Calm, readable dashboard finish */
+    :root { font-family: Tahoma, "Leelawadee UI", "Segoe UI", sans-serif; }
+    body { color: #202a38; font-size: 18px; }
+    .app-shell {
+      background-color: #f0f2f5;
+      background-image: linear-gradient(180deg, #f6f7f9 0%, #eff1f4 100%);
+      background-attachment: fixed;
+    }
+    .main-area { padding: 0 clamp(24px, 3vw, 56px) 42px; background: transparent; }
+    .content-wrap { max-width: 1680px; }
+    .welcome-row { margin: 28px 0 20px; padding: 26px 30px; border-radius: 14px; background: linear-gradient(110deg, #17243b, #22334e); box-shadow: 0 5px 16px rgba(20,32,52,.10); }
+    .welcome-row:after { display: none; }
+    .welcome-row h1 { font-size: 27px; letter-spacing: -.4px; }
+    .welcome-row p { font-size: 17px; }
+    .metric-card, .panel { border-color: #e0e4e9; border-radius: 14px; box-shadow: 0 3px 12px rgba(26,39,58,.045); }
+    .metric-card { min-height: 132px; padding: 18px 20px; }
+    .metric-top { color: #586578; font-size: 16px; }
+    .metric-value strong { font-size: 30px; }
+    .metric-sub { font-size: 15px; }
+    .panel-header h2 { font-size: 19px; }
+    .panel-header p { font-size: 15px; }
+    .filter-chip { padding: 7px 12px; font-size: 15px; }
+    .project-info strong { font-size: 17px; }
+    .project-info span, .empty-state { font-size: 16px; }
+    .sidebar { padding-top: 20px; }
+    .nav-item { font-size: 17px; }
+    .modal-head #closeModal.icon-button { width: 40px; height: 40px; flex: 0 0 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0; color: #526076; border-color: #dce2e9; border-radius: 11px; line-height: 0; }
+    .avatar-photo { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+    .avatar.has-photo { padding: 0; overflow: hidden; }
+    .profile-photo-row { display: flex; align-items: center; gap: 16px; }
+    .profile-photo-preview { width: 84px; height: 84px; flex: 0 0 84px; display: grid; place-items: center; overflow: hidden; border: 1px solid #dfe4eb; border-radius: 50%; color: #536177; background: #eef1f5; font-size: 23px; font-weight: 750; }
+    .profile-photo-preview img { width: 100%; height: 100%; object-fit: cover; }
+    .profile-photo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .profile-photo-help, .profile-photo-error { flex: 0 0 100%; margin: 0; color: #7b8798; font-size: 14px; line-height: 1.5; }
+    .profile-photo-error { color: #b10e1b; }
+    .file-picker-button { cursor: pointer; }
+    .owner-select-list { display: grid; gap: 8px; }
+    .owner-select-row { display: grid; grid-template-columns: minmax(0,1fr) 38px; gap: 8px; align-items: center; }
+    .owner-select-row select, .detail-cell input[type="text"] { width: 100%; min-width: 0; padding: 10px 12px; color: #253149; border: 1px solid #dce2e9; border-radius: 10px; background: #fff; }
+    .owner-select-row select { appearance: none; -webkit-appearance: none; padding-right: 44px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2317243b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; background-size: 14px; }
+    .owner-remove-button { width: 38px; height: 38px; display: inline-flex; align-items: center; justify-content: center; padding: 0; color: #7a8798; border: 1px solid #dce2e9; border-radius: 10px; background: #fff; line-height: 0; }
+    .owner-remove-button:hover { color: #c8101e; background: #fff3f4; }
+    .owner-add-button { margin-top: 8px; padding: 8px 11px; color: #c8101e; border: 1px solid #efcdd0; border-radius: 9px; background: #fff; font-size: 14px; }
+    .owner-hint { margin: 6px 0 0; color: #788598; font-size: 14px; }
+    .detail-owners { grid-column: 1 / -1; }
+    @media (max-width: 1050px) {
+      .main-area { padding: 0 24px 32px; }
+      .content-wrap { max-width: 100%; }
+    }
+    @media (max-width: 560px) {
+      body { font-size: 16px; }
+      .main-area { padding: 0 14px 84px; }
+      .metric-card { min-height: 105px; padding: 13px; }
+      .metric-top { font-size: 14px; }
+      .panel-header h2 { font-size: 17px; }
+    }
+    /* Refined sign-in and team list */
+    .login-screen { grid-template-columns: minmax(0,1.08fr) minmax(0,.92fr); background: #f4f5f7; }
+    .login-art {
+      background-color: #14213a;
+      background-image: linear-gradient(135deg, rgba(22,35,59,.98), rgba(14,25,44,.98)), linear-gradient(rgba(226,234,246,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(226,234,246,.045) 1px, transparent 1px);
+      background-size: auto, 48px 48px, 48px 48px;
+    }
+    .login-art:before, .login-art:after { display: none; }
+    .login-art-copy { max-width: 680px; padding: 40px 0; }
+    .login-art-copy .eyebrow { margin-bottom: 18px; color: #ee6a64; font-size: 13px; letter-spacing: 1.5px; }
+    .login-art-copy h1 { margin: 0 0 18px; max-width: 680px; line-height: 1.2; letter-spacing: -.8px; }
+    .login-art-copy h1 .company-name { font-size: clamp(28px, 5.2cqw, 46px); white-space: nowrap; }
+    .login-art-copy h1 .dashboard-name { margin-top: 8px; color: #dce3ed; font-size: clamp(22px, 3.4cqw, 34px); letter-spacing: -.3px; }
+    .login-art-copy p { max-width: 540px; margin-top: 22px; color: #c7d0dd; font-size: 17px; line-height: 1.7; }
+    .login-art-foot { color: #aab6c7; font-size: 13px; }
+    .login-panel { padding: clamp(24px, 5vw, 76px); background: #f4f5f7; }
+    .login-card { width: min(100%, 480px); padding: clamp(26px, 3vw, 44px); border: 1px solid #e2e6ec; border-radius: 18px; background: #fff; box-shadow: 0 16px 42px rgba(25,38,58,.08); }
+    .login-card h2 { margin-bottom: 30px; color: #17243b; font-size: clamp(25px, 2.2vw, 31px); letter-spacing: -.5px; }
+    .field { margin-bottom: 22px; }
+    .field-label { margin-bottom: 9px; font-size: 16px; }
+    .field input, .field select, .field textarea { min-height: 50px; padding: 13px 15px; border-color: #d9dfe8; border-radius: 10px; font-size: 17px; }
+    .password-wrap input { padding-right: 50px; }
+    .password-toggle { right: 10px; color: #6d7888; }
+    .login-options { margin: 4px 0 22px; font-size: 15px; }
+    .primary-button { min-height: 52px; border-radius: 10px; font-size: 17px; }
+    .login-error { margin-top: 10px; }
+    .team-grid { display: grid; grid-template-columns: 1fr; gap: 0; padding: 4px 22px 12px; }
+    .member-card { display: grid; grid-template-columns: minmax(220px,1fr) auto; align-items: center; gap: 22px; padding: 15px 8px; border: 0; border-bottom: 1px solid #e8ebf0; border-radius: 0; background: transparent; }
+    .member-card:last-child { border-bottom: 0; }
+    .member-top .avatar { width: 44px; height: 44px; flex-basis: 44px; font-size: 15px; }
+    .member-top strong { font-size: 17px; color: #202b41; }
+    .member-top span { color: #738096; font-size: 14px; }
+    .member-meta { margin: 0; padding: 0; border: 0; color: #738096; font-size: 15px; }
+    .member-meta strong { color: #24334b; font-size: 17px; }
+    .member-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .member-edit, .member-delete { width: auto; min-height: 38px; margin: 0; padding: 8px 12px; border-radius: 9px; font-size: 14px; }
+    .member-delete { color: #b4232e; border: 1px solid #efc7cb; background: #fff; font-weight: 700; cursor: pointer; }
+    .member-delete:hover { background: #fff1f2; }
+    .team-head-actions { display: flex; align-items: center; gap: 10px; }
+    .team-head-actions .solid-button { padding: 9px 13px; }
+    @media (max-width: 820px) {
+      .login-screen { grid-template-columns: 1fr; }
+      .login-panel { min-height: 100vh; padding: 22px; }
+      .login-card { width: min(100%, 460px); padding: 25px; }
+      .login-card h2 { margin-bottom: 25px; font-size: 25px; }
+      .member-card { grid-template-columns: 1fr; gap: 10px; padding: 15px 4px; }
+      .member-actions { justify-content: flex-start; }
+      .team-head-actions { flex-wrap: wrap; justify-content: flex-end; }
+    }
+    @media (max-width: 560px) {
+      .login-panel { padding: 14px; }
+      .login-card { padding: 22px 18px; }
+      .team-grid { padding: 2px 14px 10px; }
+      .team-head-actions .solid-button { padding: 8px 10px; font-size: 14px; }
+    }
+    /* Centered sign-in page */
+    .login-screen {
+      display: grid;
+      grid-template-columns: 1fr;
+      place-items: center;
+      min-height: 100vh;
+      padding: clamp(18px, 4vw, 56px);
+      background-color: #14213a;
+      background-image:
+        radial-gradient(ellipse at 16% 12%, rgba(68,111,174,.34) 0%, rgba(43,77,132,.15) 34%, transparent 60%),
+        radial-gradient(ellipse at 88% 18%, rgba(77,84,145,.23) 0%, transparent 38%),
+        radial-gradient(ellipse at 78% 86%, rgba(153,35,57,.23) 0%, rgba(100,29,51,.11) 36%, transparent 60%),
+        radial-gradient(ellipse at 34% 76%, rgba(31,70,122,.21) 0%, transparent 46%),
+        radial-gradient(ellipse at 52% 48%, rgba(26,43,75,.28) 0%, transparent 58%),
+        linear-gradient(132deg, #1d3354 0%, #192b49 19%, #162540 39%, #14213b 59%, #111d34 78%, #0c1425 100%);
+    }
+    .login-art { display: none !important; }
+    .login-panel { width: 100%; min-height: 0; padding: 0; background: transparent; }
+    .login-card {
+      width: min(100%, 500px);
+      margin: 0 auto;
+      padding: clamp(28px, 5vw, 48px);
+      border: 1px solid #e0e5ec;
+      border-top: 4px solid #e51b2b;
+      border-radius: 18px;
+      background: #fff;
+      box-shadow: 0 18px 48px rgba(24, 39, 61, .10);
+    }
+    .login-card h2 { margin-bottom: 30px; color: #17243b; font-size: clamp(26px, 3vw, 31px); }
+    .login-card-footer { margin-top: 10px; padding-top: 0; border: 0; color: #5f6b7c; font-size: 13px; font-weight: 650; letter-spacing: .15px; line-height: 1.4; text-align: right; }
+    .login-screen .field { margin-bottom: 22px; }
+    .login-screen .field-label { font-size: 16px; }
+    .login-screen .field input, .login-screen .field select { min-height: 50px; font-size: 17px; }
+    .login-options { margin-bottom: 24px; }
+    .login-screen .primary-button { min-height: 52px; font-size: 17px; }
+    @media (max-width: 560px) {
+      .login-screen { min-height: 100svh; padding: 16px; }
+      .login-card { padding: 26px 21px; }
+      .login-card h2 { margin-bottom: 25px; font-size: 25px; }
+    }
+    /* Light signed-in workspace with the dark Mr.Tom hero */
+    .app-shell {
+      background-color: #f2f4f7;
+      background-image: linear-gradient(180deg, #fafbfc 0%, #f2f4f7 100%);
+      background-attachment: fixed;
+    }
+    .main-area { background: transparent; }
+    .topbar { border-bottom-color: #e2e7ee; }
+    .breadcrumbs { color: #8792a3; }
+    .breadcrumbs strong { color: #26354d; }
+    .page-heading h1 { color: #182742; }
+    .page-heading p { color: #77859a; }
+    .welcome-row {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 144px;
+      padding: 24px 36px;
+      text-align: left;
+      background: linear-gradient(112deg, rgba(29,49,79,.94), rgba(35,54,86,.96));
+      box-shadow: 0 10px 28px rgba(4,10,22,.2);
+    }
+    .welcome-row > div:first-child { width: 100%; max-width: 820px; text-align: left; }
+    .welcome-row .welcome-actions { position: absolute; top: 50%; right: 28px; transform: translateY(-50%); }
+    .welcome-row h1 { color: #fff; }
+    .welcome-row p { color: #d2d9e7; }
+    .project-page-actions { justify-content: flex-end; margin: -51px 0 18px; }
+    .modal { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 22px; }
+    .modal-head { position: absolute; top: 14px; right: 14px; z-index: 3; display: flex; justify-content: flex-end; padding: 0; border: 0; pointer-events: none; }
+    .modal-head > div { display: none; }
+    .modal-head > button { pointer-events: auto; }
+    .modal-body { flex: 1 1 auto; min-height: 0; overflow: auto; padding-top: 36px; scrollbar-gutter: stable; }
+    #newProjectForm select {
+      appearance: none;
+      -webkit-appearance: none;
+      padding-right: 44px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2317243b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 16px center;
+      background-size: 14px 14px;
+    }
+    @media (max-width: 1050px) {
+      .welcome-row { min-height: 150px; padding: 24px 24px 78px; }
+      .welcome-row .welcome-actions { top: auto; right: auto; bottom: 16px; left: 50%; transform: translateX(-50%); }
+      .project-page-actions { margin: 10px 0 18px; }
+    }
+    @media (max-width: 560px) {
+      .welcome-row { min-height: 160px; padding: 22px 18px 78px; }
+      .welcome-row h1 { font-size: 23px; }
+      .welcome-row p { font-size: 15px; }
+    }
+    .mobile-nav { justify-content: flex-start; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+    .mobile-nav::-webkit-scrollbar { display: none; }
+    .mobile-nav .nav-item { flex: 0 0 auto; }
+    .quotation-file-field { display: grid; gap: 8px; margin: 16px 0; padding: 14px; border: 1px solid #e1e6ee; border-radius: 11px; background: #f8fafc; }
+    .quotation-file-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .quotation-file-controls input[type="file"] { min-width: 0; max-width: 100%; color: #59677b; font-size: 14px; }
+    .quotation-file-link { color: #c8101e; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+    .quotation-file-empty { color: #7b8798; font-size: 14px; }
+    .notification { width: 42px; height: 42px; padding: 0; color: #59667d; border: 0; border-radius: 50%; background: transparent; box-shadow: none; }
+    .notification:hover { color: #c8101e; background: rgba(229,27,43,.06); }
+    .notification:focus { outline: none; }
+    .notification:focus-visible { outline: 2px solid rgba(200,16,30,.28); outline-offset: 2px; }
+    .notification svg { width: 23px; height: 23px; }
+    .logout-button { min-width: 64px; height: 36px; padding: 0 9px; color: #c8101e; border: 0; border-radius: 8px; background: transparent; font-size: 14px; font-weight: 750; }
+    .logout-button:hover { background: #fff0f1; }
+    :root { --font-ui: "Leelawadee UI", "Noto Sans Thai", Tahoma, "Segoe UI", sans-serif; --font-heading: "Segoe UI", "Leelawadee UI", Tahoma, sans-serif; }
+    html { font-family: var(--font-ui); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body, button, input, select, textarea { font-family: var(--font-ui); letter-spacing: 0; }
+    body { line-height: 1.55; }
+    h1, h2, h3 { font-family: var(--font-heading); line-height: 1.35; overflow-wrap: break-word; }
+    p, label, small { line-height: 1.55; }
+    button, .nav-item, .outline-button, .solid-button, .delete-button { line-height: 1.4; }
+    input, select, textarea { line-height: 1.45; }
+    .nav-item { min-height: 42px; white-space: normal; }
+    .nav-count { flex-shrink: 0; line-height: 1.2; }
+    .member-top > div, .member-top strong, .member-top span, .project-info, .project-info strong, .project-info span { min-width: 0; overflow-wrap: break-word; }
+    .detail-cell input, .detail-cell select { min-width: 0; }
+    @media (max-width: 560px) {
+      .nav-item { line-height: 1.35; }
+      .member-top strong, .member-top span { overflow-wrap: anywhere; }
+      .modal-actions button { max-width: 100%; white-space: normal; }
+    }
+    .visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
+    .quotation-file-picker { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 14px; color: #23324a; border: 1px solid #dce3ec; border-radius: 13px; background: #fff; cursor: pointer; transition: border-color .18s, box-shadow .18s, background .18s; }
+    .quotation-file-picker:hover, .quotation-upload-field:focus-within .quotation-file-picker { border-color: #e5a6ac; background: #fffdfd; box-shadow: 0 0 0 3px rgba(229,27,43,.07); }
+    .quotation-file-picker.has-file { border-color: #c8d7cb; background: #fbfdfb; }
+    .quotation-file-icon { width: 42px; height: 42px; flex: 0 0 42px; display: grid; place-items: center; color: #c8101e; border-radius: 11px; background: #fff0f1; }
+    .quotation-file-icon svg { width: 21px; height: 21px; }
+    .quotation-file-text { display: grid; min-width: 0; gap: 3px; }
+    .quotation-file-text strong { color: #26354d; font-size: 15px; line-height: 1.35; }
+    .quotation-file-text small { color: #8290a3; font-size: 13px; overflow-wrap: anywhere; }
+    .quotation-file-browse { flex: 0 0 auto; margin-left: auto; padding: 8px 13px; color: #c8101e; border: 1px solid #f0c9cd; border-radius: 9px; background: #fff7f7; font-size: 14px; font-weight: 700; }
+    .project-detail-modal { width: min(100%, 640px); max-height: min(90vh, 800px); }
+    .project-detail-body { display: flex; flex-direction: column; gap: 16px; padding: 26px 28px 24px; }
+    .detail-description { padding: 14px 16px; color: #43516a; border: 1px solid #e5eaf1; border-left: 3px solid #e51b2b; border-radius: 12px; background: #f8f9fb; font-size: 16px; line-height: 1.65; overflow-wrap: anywhere; }
+    .detail-description.is-empty { color: #8893a2; font-style: italic; }
+    .project-detail-body .detail-progress { margin: 0; padding: 15px 16px; border: 1px solid #e6eaf0; border-radius: 12px; background: #fff; }
+    .project-detail-body .progress-label { margin-bottom: 9px; color: #526078; font-size: 14px; }
+    .project-detail-body .progress-label strong { color: #182742; font-size: 16px; }
+    .project-detail-body .progress-track { overflow: hidden; border-radius: 99px; background: #e9edf3; }
+    .project-detail-body .detail-grid { gap: 12px; margin-top: 0; }
+    .project-detail-body .detail-cell { min-width: 0; padding: 14px; border: 1px solid #e5eaf1; border-radius: 12px; background: #f8f9fb; }
+    .project-detail-body .detail-cell > span { margin-bottom: 8px; color: #536078; font-size: 14px; font-weight: 700; line-height: 1.4; }
+    .detail-date-input, .detail-status-select { display: block; width: 100%; min-width: 0; min-height: 46px; padding: 10px 11px; color: #253149; border: 1px solid #d8e0eb; border-radius: 10px; background-color: #fff; font-size: 15px; line-height: 1.4; outline: none; }
+    .detail-date-input:focus, .detail-status-select:focus { border-color: #e51b2b; box-shadow: 0 0 0 3px rgba(229,27,43,.08); }
+    .detail-status-select { appearance: none; padding-right: 38px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2317243b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; background-size: 14px; }
+    .detail-owners { grid-column: 1 / -1; }
+    .project-detail-body .owner-hint { color: #8490a0; }
+    .project-detail-actions { align-items: center; margin-top: 0; padding-top: 16px; border-top: 1px solid #edf0f4; }
+    .project-detail-actions .delete-button { margin-right: auto; }
+    .notification-modal { width: min(100%, 560px); }
+    .notification-body { padding: 26px 24px 22px; }
+    .notification-list { max-height: min(60vh, 480px); overflow: auto; padding: 0 4px; }
+    .notification-list .activity-item { grid-template-columns: 36px minmax(0,1fr); padding: 14px 0; }
+    .notification-list .activity-avatar { width: 34px; height: 34px; display: grid; place-items: center; }
+    .notification-empty { min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; color: #7b8798; text-align: center; }
+    .notification-empty p { margin: 0; font-size: 16px; }
+    .notification-empty-icon { width: 54px; height: 54px; display: grid; place-items: center; color: #c8101e; border-radius: 50%; background: #fff0f1; }
+    .notification-empty-icon svg { width: 25px; height: 25px; }
+    .centered-x { display: block; width: 16px; height: 16px; flex: 0 0 16px; margin: auto; }
+    .owner-remove-button .centered-x { width: 16px; height: 16px; }
+    .filter-count { display: inline-grid; min-width: 21px; height: 21px; place-items: center; margin-left: 3px; padding: 0 5px; color: #65748a; border-radius: 999px; background: #f0f2f5; font-size: 12px; font-weight: 700; line-height: 1; }
+    .filter-chip.active .filter-count { color: #c8101e; background: #ffe1e4; }
+    .project-documents, .project-description-block { display: grid; gap: 10px; }
+    .documents-heading h3, .project-description-block h3 { margin: 0; color: #24334c; font-size: 16px; line-height: 1.4; }
+    .documents-heading p { margin: 2px 0 0; color: #8290a3; font-size: 13px; }
+    .project-attachment-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+    .project-attachment-card { display: flex; align-items: center; min-width: 0; gap: 11px; padding: 13px; border: 1px solid #e3e8ef; border-radius: 13px; background: #fff; }
+    .project-attachment-icon { width: 40px; height: 40px; flex: 0 0 40px; display: grid; place-items: center; color: #c8101e; border-radius: 11px; background: #fff0f1; }
+    .project-attachment-icon svg { width: 20px; height: 20px; }
+    .project-attachment-info { display: grid; min-width: 0; flex: 1 1 auto; gap: 3px; }
+    .project-attachment-info strong { color: #24334c; font-size: 14px; }
+    .project-attachment-info small { color: #8591a2; font-size: 12px; overflow-wrap: anywhere; }
+    .project-attachment-download { color: #bd1421; font-size: 12px; font-weight: 700; }
+    .attachment-browse { flex: 0 0 auto; padding: 8px 10px; color: #c8101e; border: 1px solid #efcdd0; border-radius: 9px; background: #fff8f8; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .attachment-browse:hover { background: #fff0f1; }
+    .project-description-block .detail-description { min-height: 78px; }
+    .detail-description-input { display: block; width: 100%; min-height: 112px; padding: 14px 16px; color: #43516a; border: 1px solid #e5eaf1; border-left: 3px solid #e51b2b; border-radius: 12px; background: #f8f9fb; font: inherit; font-size: 15px; line-height: 1.65; resize: vertical; outline: none; }
+    .detail-description-input:focus { border-color: #d7dee8; border-left-color: #e51b2b; background: #fff; box-shadow: 0 0 0 3px rgba(229,27,43,.07); }
+    @media (max-width: 560px) {
+      .project-attachment-grid { grid-template-columns: 1fr; }
+      .project-attachment-card { flex-wrap: wrap; }
+      .attachment-browse { margin-left: auto; }
+    }
+    @media (max-width: 560px) {
+      .project-detail-body { padding: 24px 18px 18px; }
+      .project-detail-body .detail-grid { grid-template-columns: 1fr; }
+      .detail-owners { grid-column: auto; }
+      .project-detail-actions { flex-wrap: wrap; }
+    }
+      /* Larger, clearer type across the dashboard */
+    body { font-size: 17px; }
+    .breadcrumbs, .search-box input, .field-label, .login-options { font-size: 16px; }
+    .page-heading h1 { font-size: 30px; line-height: 1.3; }
+    .page-heading p, .welcome-row p { font-size: 18px; line-height: 1.6; }
+    .welcome-row h1 { font-size: 29px; line-height: 1.3; }
+    .welcome-kicker { font-size: 14px; }
+    .panel-header h2 { font-size: 21px; line-height: 1.4; }
+    .panel-header p, .metric-sub, .project-info span, .empty-state { font-size: 16px; line-height: 1.55; }
+    .metric-top { font-size: 17px; }
+    .metric-value strong { font-size: 32px; }
+    .filter-chip { font-size: 16px; }
+    .filter-count { min-width: 23px; height: 23px; font-size: 13px; }
+    .project-info strong { font-size: 19px; line-height: 1.4; }
+    .status { font-size: 15px; padding: 6px 10px; }
+    .nav-item, .logout-button { font-size: 18px; }
+    .field-label, .project-detail-body .detail-cell > span { font-size: 17px; }
+    .field input, .field select, .field textarea, .owner-select-row select { font-size: 17px; }
+    .outline-button, .solid-button, .delete-button, .owner-add-button, .owner-hint { font-size: 16px; }
+    .modal-head h2 { font-size: 21px; line-height: 1.4; }
+    .modal-head p { font-size: 16px; }
+    .detail-date-input, .detail-status-select { font-size: 17px; }
+    .detail-description-input { font-size: 17px; }
+    .profile-photo-help, .profile-photo-error, .member-top span, .documents-heading p { font-size: 15px; }
+    .member-top strong { font-size: 18px; }
+    .member-meta { font-size: 15px; }
+    .member-meta strong { font-size: 17px; }
+    .member-edit, .member-delete { font-size: 15px; }
+    .quotation-file-text strong, .project-attachment-info strong { font-size: 16px; }
+    .quotation-file-text small, .project-attachment-info small, .project-attachment-download { font-size: 14px; }
+    .quotation-file-browse, .attachment-browse { font-size: 15px; }
+    .deadline-copy strong { font-size: 17px; }
+    .deadline-copy span, .deadline-badge { font-size: 15px; }
+    .toast { font-size: 17px; }
+    .project-card { grid-template-columns: minmax(0,1fr) minmax(145px,auto) 32px; }
+    @media (max-width: 1050px) {
+      .project-card { grid-template-columns: minmax(0,1fr) minmax(130px,auto) 30px; }
+    }
+    @media (max-width: 820px) {
+      .mobile-nav .nav-item { font-size: 14px; }
+      .project-card { grid-template-columns: minmax(0,1fr) minmax(120px,auto) 30px; }
+    }
+    @media (max-width: 560px) {
+      .page-heading h1 { font-size: 27px; }
+      .page-heading p, .welcome-row p { font-size: 16px; }
+      .panel-header h2 { font-size: 19px; }
+      .metric-top { font-size: 15px; }
+      .project-card { grid-template-columns: minmax(0,1fr) 28px; gap: 8px; }
+      .project-card .status { display: none; }
+      .project-info strong { font-size: 17px; }
+      .project-info span { font-size: 14px; }
+      .member-top strong { font-size: 16px; }
+      .member-top span { font-size: 14px; }
+      .modal-head h2 { font-size: 19px; }
+      .modal-actions button { font-size: 15px; }
+    }
+      .side-user { gap: 9px; padding: 13px 4px 0; }
+    .side-user .avatar { width: 34px; height: 34px; flex: 0 0 34px; }
+    .side-user-info { flex: 1 1 auto; }
+    .side-user-info strong { font-size: 16px; line-height: 1.35; }
+    .side-user-info span { font-size: 14px; line-height: 1.35; }
+    .side-user .logout-button { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; min-width: 74px; height: 34px; padding: 0 10px; color: #c8101e; border: 1px solid #f0c9cd; border-radius: 9px; background: #fff7f7; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; }
+    .side-user .logout-button:hover { color: #a70d18; border-color: #eab4ba; background: #fff0f1; }
+      .sidebar .nav-item.active { color: #fff; background: rgba(229,27,43,.16); box-shadow: inset 3px 0 #f04a55; }
+    .sidebar .nav-item.active svg { color: #fff; }
+    .sidebar .nav-item.active .nav-count { color: #c8101e; background: #fff; }
+    .sidebar .nav-item.active:hover { color: #fff; background: rgba(229,27,43,.22); }
+    .sidebar .nav-item:focus { outline: none; }
+    .sidebar .nav-item:focus-visible { outline: 2px solid rgba(200,16,30,.42); outline-offset: 2px; }
+      .sidebar { color: #eef3fb; background: linear-gradient(180deg, #14233b 0%, #1b2b45 54%, #29283a 100%); border-right-color: #34425a; }
+    .sidebar .nav-item { color: #c4cfdf; }
+    .sidebar .nav-item:hover:not(.active) { color: #fff; background: rgba(255,255,255,.08); }
+    .sidebar .side-user { border-top-color: #3c4a60; }
+    .sidebar .side-user-info strong { color: #f4f6fa; }
+    .sidebar .side-user-info span { color: #aebbd0; }
+    .sidebar .logout-button { color: #ff9298; border-color: #68404a; background: rgba(200,16,30,.12); }
+    .sidebar .logout-button:hover { color: #fff; border-color: #d04b56; background: rgba(200,16,30,.28); }
+    .status-chart-panel { margin-top: 18px; }
+    .status-chart-panel .panel-header { padding-bottom: 16px; }
+    .chart-total { flex: 0 0 auto; padding: 6px 11px; color: #526078; border: 1px solid #e1e7ef; border-radius: 999px; background: #f6f8fb; font-size: 14px; font-weight: 700; }
+    .status-chart-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 20px 34px; padding: 0 20px 22px; }
+    .status-chart-row { display: grid; min-width: 0; gap: 8px; }
+    .status-chart-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: #526078; font-size: 16px; }
+    .status-chart-heading span { min-width: 0; overflow-wrap: anywhere; }
+    .status-chart-heading strong { color: #17243b; font-size: 17px; }
+    .status-chart-track { height: 12px; overflow: hidden; border-radius: 99px; background: #edf1f5; }
+    .status-chart-bar { display: block; height: 100%; min-width: 0; border-radius: inherit; transition: width .25s ease; }
+    .status-chart-bar.planning { background: #8291a7; }
+    .status-chart-bar.quotation { background: #d3984d; }
+    .status-chart-bar.purchase-order { background: #6d8db5; }
+    .status-chart-bar.onsite { background: #c8101e; }
+    .status-chart-bar.completed { background: #5a9b72; }
+    .status-chart-bar.cancelled { background: #a0a7b1; }
+    .chart-empty { margin: 0; padding: 8px 20px 22px; color: #7b8798; font-size: 16px; }
+    @media (max-width: 560px) {
+      .status-chart-grid { grid-template-columns: 1fr; gap: 17px; padding: 0 15px 18px; }
+      .status-chart-heading { font-size: 15px; }
+    }
+    .welcome-kicker { font-size: 16px; font-weight: 800; letter-spacing: 1.25px; line-height: 1.4; overflow-wrap: anywhere; }
+    @media (max-width: 560px) { .welcome-kicker { font-size: 15px; letter-spacing: 1px; } }
+    .project-detail-modal { font-size: 16px; }
+    .project-detail-modal .detail-cell > span { margin-bottom: 8px; color: #536078; font-size: 16px; font-weight: 700; line-height: 1.45; }
+    .project-detail-modal .detail-date-input, .project-detail-modal .detail-status-select, .project-detail-modal .owner-select-row select { font-size: 16px; line-height: 1.45; }
+    .project-detail-modal .detail-description-input { font-size: 16px; line-height: 1.6; }
+    .project-detail-modal .documents-heading h3, .project-detail-modal .project-description-block h3 { font-size: 17px; font-weight: 750; line-height: 1.45; }
+    .project-detail-modal .documents-heading p, .project-detail-modal .owner-hint { font-size: 14px; line-height: 1.5; }
+    .project-detail-modal .project-attachment-info strong { font-size: 16px; font-weight: 700; line-height: 1.4; }
+    .project-detail-modal .project-attachment-info small, .project-detail-modal .project-attachment-download { font-size: 14px; line-height: 1.45; }
+    .project-detail-modal .attachment-browse, .project-detail-modal .owner-add-button, .project-detail-modal .modal-actions button { font-size: 15px; line-height: 1.4; }
+    .metric-card { display: flex; flex-direction: column; justify-content: space-between; min-height: 146px; padding: 20px 22px; }
+    .metric-top { font-size: 17px; line-height: 1.4; }
+    .metric-value { margin-top: auto; padding-top: 20px; }
+    .metric-value strong { font-size: 38px; line-height: 1; }
+    .metric-change { font-size: 16px; }
+    @media (max-width: 560px) {
+      .metric-card { min-height: 116px; padding: 14px; }
+      .metric-top { font-size: 15px; }
+      .metric-value { padding-top: 12px; }
+      .metric-value strong { font-size: 30px; }
+      .metric-change { font-size: 14px; }
+    }
+    .app-shell { grid-template-columns: 280px minmax(0,1fr); }
+    .sidebar .nav-item { white-space: nowrap; }
+    @media (max-width: 1050px) and (min-width: 821px) { .app-shell { grid-template-columns: 270px minmax(0,1fr); } }
+</style>
+</head>
+<body>
+  <main id="loginScreen" class="login-screen">
+    <section class="login-art" aria-label="Mr.Tom Engineering">
+      <div class="login-art-copy">
+        <div class="eyebrow">ENGINEERING · PROJECT CONTROL</div>
+        <h1><span class="company-name">Mr.Tom Engineering Co., Ltd.</span><span class="dashboard-name">Project Dashboard</span></h1>
+        <p>พร้อมดูความคืบหน้าของทีมวิศวกรรม</p>
+      </div>
+      <div class="login-art-foot"><span>ENGINEERING · MACHINERY · ENERGY</span><span>© Mr.Tom Engineering Co., Ltd.</span></div>
+    </section>
+    <section class="login-panel">
+      <div class="login-card">
+        <h2>เข้าสู่ระบบเพื่อดู Project</h2>
+        <form id="loginForm">
+          <label class="field"><span class="field-label">บัญชีผู้ใช้</span><select id="loginUser" aria-label="บัญชีผู้ใช้"></select></label>
+          <label class="field"><span class="field-label">รหัสผ่าน <button class="text-button" type="button" id="forgotPassword">ลืมรหัสผ่าน?</button></span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password"><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
+          <div class="login-options"><label class="check-label"><input type="checkbox" checked> จดจำฉันไว้</label><span>ปลอดภัยสำหรับทีม</span></div>
+          <button class="primary-button" type="submit">เข้าสู่ระบบ</button>
+          <p id="loginError" class="login-error" aria-live="polite"></p>
+        </form>
+        <div class="login-card-footer">MR.TOM ENGINEERING COMPANY LIMITED</div>
+      </div>
+    </section>
+  </main>
+
+  <div id="appShell" class="app-shell hidden">
+    <aside class="sidebar">
+      
+      <nav class="nav-list" aria-label="เมนูหลัก">
+        <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</button>
+        <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5h6l2 2h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><path d="M3 11h18"/></svg>Project <span class="nav-count" id="projectNavCount">6</span></button>
+        <button class="nav-item" data-view="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/></svg>Koh Larn Monitor</button>
+        <button class="nav-item" data-view="quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h5"/></svg>Quotation</button>
+        <button class="nav-item" data-view="purchaseOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h4"/><path d="m14 16 2 2 4-4"/></svg>Purchase Order (PO)</button>
+        <button class="nav-item" data-view="documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h6M8 16.5h8"/></svg>Document</button>
+        <button class="nav-item" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/><circle cx="18" cy="6" r="1.2"/></svg>Activity Log</button>
+        <button class="nav-item" data-view="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 19.5c.5-3.1 2.6-4.8 6.2-4.8s5.7 1.7 6.2 4.8M16 5.2a3.5 3.5 0 0 1 0 6.7m2.1 2.8c1.9.8 3 2.4 3.2 4.8"/></svg>Team <span class="nav-count" id="teamNavCount">11</span></button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <div class="side-user"><span class="avatar" id="sidebarAvatar">A</span><div class="side-user-info"><strong id="sidebarUserName">Admin</strong><span id="sidebarUserRole">ผู้ดูแลระบบ</span></div><button class="logout-button" id="logoutButton" type="button" title="ออกจากระบบ" aria-label="Logout">Logout</button></div>
+    </aside>
+    <section class="main-area">
+      <header class="topbar"><div class="breadcrumbs">Engineering <span> / </span> <strong id="breadcrumbCurrent">ภาพรวม</strong></div><div class="top-actions"><label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="globalSearch" type="search" placeholder="ค้นหาโปรเจ็กต์..."></label><button class="icon-button notification" id="noticeButton" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></button><button class="avatar profile-avatar" id="editOwnProfile" type="button" title="แก้ไขข้อมูลส่วนตัวและรหัสผ่าน" aria-label="แก้ไขข้อมูลส่วนตัวและรหัสผ่าน">A</button></div></header>
+      <div id="pageContent" class="content-wrap"></div>
+    </section>
+        <nav class="mobile-nav" aria-label="Mobile navigation">
+      <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</button>
+      <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5h6l2 2h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><path d="M3 11h18"/></svg>Project</button>
+      <button class="nav-item" data-view="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/></svg>Koh Larn Monitor</button>
+      <button class="nav-item" data-view="quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h5"/></svg>Quotation</button>
+      <button class="nav-item" data-view="purchaseOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h4"/><path d="m14 16 2 2 4-4"/></svg>Purchase Order (PO)</button>
+      <button class="nav-item" data-view="documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h6M8 16.5h8"/></svg>Document</button>
+      <button class="nav-item" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/></svg>Activity Log</button>
+      <button class="nav-item" data-view="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 19.5c.5-3.1 2.6-4.8 6.2-4.8s5.7 1.7 6.2 4.8M16 5.2a3.5 3.5 0 0 1 0 6.7m2.1 2.8c1.9.8 3 2.4 3.2 4.8"/></svg>Team</button>
+    </nav>
+  </div>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" aria-live="polite"></div>
+
+  <script>
+    const defaultUsers = ["Admin", ...Array.from({ length: 10 }, (_, i) => "MrTom" + (i + 1))];
+    let users = loadData("project-hub-users", defaultUsers);
+    if (!Array.isArray(users)) users = defaultUsers.slice();
+    users = [...new Set(users.filter(user => typeof user === "string" && user.trim()))];
+    if (!users.includes("Admin")) users.unshift("Admin");
+    const initialProjects = [
+      { id: 1, title: "เว็บไซต์แนะนำบริษัท", description: "ปรับโฉมเว็บไซต์หลักให้เล่าเรื่องแบรนด์และบริการได้ชัดเจน พร้อมรองรับมือถือ", category: "เว็บไซต์", owner: "MrTom1", due: "18 ธ.ค. 2026", status: "กำลังปฏิบัติงานหน้างาน", progress: 68, icon: "globe", tone: "green", priority: "สูง" },
+      { id: 2, title: "ระบบจัดการคลังสินค้า", description: "วางโครงสร้างข้อมูลสินค้าและออกแบบขั้นตอนรับเข้า เบิกจ่าย และตรวจนับ", category: "ระบบภายใน", owner: "MrTom3", due: "22 ธ.ค. 2026", status: "อยู่ในช่วงเสนอราคา", progress: 42, icon: "layers", tone: "coral", priority: "สูง" },
+      { id: 3, title: "แอปสมาชิก Loyalty", description: "ออกแบบประสบการณ์สมาชิกและระบบสะสมแต้มสำหรับลูกค้าประจำ", category: "แอปพลิเคชัน", owner: "MrTom5", due: "05 ม.ค. 2027", status: "ได้รับ PO แล้ว", progress: 82, icon: "spark", tone: "blue", priority: "ปกติ" },
+      { id: 4, title: "Brand refresh Q1", description: "จัดทำแนวทางอัตลักษณ์แบรนด์และชุดแม่แบบสำหรับทีมสื่อสาร", category: "แบรนด์", owner: "MrTom2", due: "12 ม.ค. 2027", status: "วางแผน", progress: 18, icon: "palette", tone: "gold", priority: "ปกติ" },
+      { id: 5, title: "แดชบอร์ดวิเคราะห์ยอดขาย", description: "รวมข้อมูลยอดขายรายช่องทางและจัดทำมุมมองสำหรับผู้บริหาร", category: "ข้อมูล", owner: "MrTom8", due: "26 ธ.ค. 2026", status: "กำลังปฏิบัติงานหน้างาน", progress: 55, icon: "chart", tone: "violet", priority: "ปกติ" },
+      { id: 6, title: "คู่มือเริ่มงานพนักงานใหม่", description: "รวบรวมขั้นตอน เอกสาร และข้อมูลสำคัญสำหรับพนักงานที่เริ่มงานใหม่", category: "ปฏิบัติการ", owner: "MrTom4", due: "10 ธ.ค. 2026", status: "Completed", progress: 100, icon: "book", tone: "green", priority: "ต่ำ" }
+    ];
+    const initialActivity = [];
+    let projects = loadData("project-hub-projects", initialProjects);
+    projects = projects.map(function(project) {
+      const migration = { "กำลังดำเนินการ":"กำลังปฏิบัติงานหน้างาน", "มีความเสี่ยง":"อยู่ในช่วงเสนอราคา", "รอตรวจสอบ":"ได้รับ PO แล้ว", "เสร็จแล้ว":"Completed" };
+      return { ...project, status: migration[project.status] || project.status };
+    });
+    let activity = loadData("project-hub-activity", initialActivity);
+    let profiles = loadData("project-hub-profiles", {});
+    let passwordHashes = loadData("project-hub-passwords", {});
+    let currentUser = "Admin";
+    let currentView = "overview";
+    let currentFilter = "ทั้งหมด";
+    let globalQuery = "";
+
+    const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
+    function isAdminAccount(userId) { return String(userId || "").trim().toLowerCase() === "admin"; }
+    function canAccessView(userId, view) {
+      return isAdminAccount(userId) || memberViews.includes(view);
+    }
+    function firstAllowedView(userId) {
+      return isAdminAccount(userId) ? "overview" : memberViews[0];
+    }
+
+    function loadData(key, fallback) {
+      try { const value = localStorage.getItem(key); return value ? JSON.parse(value) : fallback; }
+      catch (error) { return fallback; }
+    }
+    function saveUsers() {
+      try { localStorage.setItem("project-hub-users", JSON.stringify(users)); return true; }
+      catch (error) { return false; }
+    }
+    function saveData() {
+      try {
+        localStorage.setItem("project-hub-projects", JSON.stringify(projects));
+        localStorage.setItem("project-hub-activity", JSON.stringify(activity));
+        return true;
+      } catch (error) { return false; }
+    }
+    function displayName(userId) { return profiles[userId]?.displayName?.trim() || userId; }
+    function accountLabel(userId) { return displayName(userId) === userId ? userId : userId + " · " + displayName(userId); }
+    async function hashPassword(password) {
+      if (!window.crypto || !window.crypto.subtle) throw new Error("secure crypto unavailable");
+      const bytes = new TextEncoder().encode(password);
+      const digest = await window.crypto.subtle.digest("SHA-256", bytes);
+      return Array.from(new Uint8Array(digest)).map(value => value.toString(16).padStart(2, "0")).join("");
+    }
+    function initials(userId) {
+      if (!profiles[userId]?.displayName?.trim()) return isAdminAccount(userId) ? "A" : userId.replace("MrTom", "T");
+      return displayName(userId).split(/\s+/).filter(Boolean).slice(0, 2).map(part => part[0]).join("").toUpperCase();
+    }
+    function setAvatarContent(element, userId) {
+      if (!element) return;
+      const photo = profiles[userId]?.photo || "";
+      element.classList.toggle("has-photo", Boolean(photo));
+      element.replaceChildren();
+      if (photo) {
+        const image = document.createElement("img");
+        image.className = "avatar-photo";
+        image.alt = "";
+        image.src = photo;
+        element.appendChild(image);
+      } else {
+        element.textContent = initials(userId);
+      }
+    }
+    function avatarMarkup(userId, extraClass) {
+      const photo = profiles[userId]?.photo || "";
+      return '<span class="avatar ' + (extraClass || "") + (photo ? " has-photo" : "") + '">' + (photo ? '<img class="avatar-photo" src="' + esc(photo) + '" alt="">' : esc(initials(userId))) + '</span>';
+    }
+    function readProfilePhoto(file) {
+      return new Promise(function(resolve, reject) {
+        if (!file || !["image/jpeg", "image/png", "image/webp"].includes(file.type)) { reject(new Error("เลือกรูป JPG, PNG หรือ WebP")); return; }
+        if (file.size > 8 * 1024 * 1024) { reject(new Error("รูปมีขนาดใหญ่เกิน 8 MB")); return; }
+        const reader = new FileReader();
+        reader.onerror = function() { reject(new Error("อ่านไฟล์รูปไม่สำเร็จ")); };
+        reader.onload = function() {
+          const image = new Image();
+          image.onerror = function() { reject(new Error("ไฟล์รูปนี้เปิดไม่ได้")); };
+          image.onload = function() {
+            const scale = Math.min(1, 512 / Math.max(image.width, image.height));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.max(1, Math.round(image.width * scale));
+            canvas.height = Math.max(1, Math.round(image.height * scale));
+            const context = canvas.getContext("2d");
+            if (!context) { reject(new Error("เตรียมรูปไม่สำเร็จ")); return; }
+            context.fillStyle = "#ffffff";
+            context.fillRect(0, 0, canvas.width, canvas.height);
+            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", .82));
+          };
+          image.src = String(reader.result || "");
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+    function syncCurrentUserUI() {
+      document.getElementById("sidebarUserName").textContent = displayName(currentUser);
+      document.getElementById("sidebarUserRole").textContent = isAdminAccount(currentUser) ? "ผู้ดูแลระบบ" : "สมาชิกทีม";
+      setAvatarContent(document.getElementById("sidebarAvatar"), currentUser);
+      setAvatarContent(document.getElementById("editOwnProfile"), currentUser);
+      syncNotificationIndicator();
+    }
+    function esc(value) { return String(value ?? "").replace(/[&<>"']/g, function(c) { return ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" })[c]; }); }
+    function icon(name) {
+      const paths = {
+        globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+        layers: '<path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/>',
+        spark: '<path d="m12 3 1.8 5.5L19 10l-5.2 1.6L12 17l-1.8-5.4L5 10l5.2-1.5L12 3Z"/><path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z"/>',
+        palette: '<circle cx="12" cy="12" r="9"/><path d="M8 13a1.4 1.4 0 1 0 0 .1M11 8a1.4 1.4 0 1 0 0 .1M16 9a1.4 1.4 0 1 0 0 .1M16 14a1.4 1.4 0 0 0 0 2.8h1a2 2 0 0 0 0-4h-1Z"/>',
+        chart: '<path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/><circle cx="18" cy="6" r="1"/>',
+        book: '<path d="M5 4.5A2.5 2.5 0 0 1 7.5 2H20v17H7.5A2.5 2.5 0 0 0 5 21.5v-17Z"/><path d="M5 17a2.5 2.5 0 0 1 2.5-2.5H20M9 6h7"/>',
+        dots: '<circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/>',
+        arrow: '<path d="M5 12h14m-6-6 6 6-6 6"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
+        folder: '<path d="M4 7.5h6l2 2h8A1.5 1.5 0 0 1 21.5 11v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/>'
+      };
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || paths.folder) + '</svg>';
+    }
+    function statusClass(status) {
+      return ({ "วางแผน":"planning", "อยู่ในช่วงเสนอราคา":"proposal", "ได้รับ PO แล้ว":"po", "กำลังปฏิบัติงานหน้างาน":"onsite", "Completed":"done", "Cancelled":"cancelled" })[status] || "planning";
+    }
+    function progressTone(project) {
+      if (project.status === "อยู่ในช่วงเสนอราคา") return "orange";
+      if (project.status === "วางแผน") return "orange";
+      if (project.status === "ได้รับ PO แล้ว") return "blue";
+      if (project.status === "Cancelled") return "red";
+      return "";
+    }
+    function addActivity(user, text) {
+      activity.unshift({ user: user, text: text, time: new Date().toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }), timestamp: new Date().toISOString(), tone: isAdminAccount(user) ? "green" : "blue" });
+      activity = activity.slice(0, 500);
+      saveData();
+    }
+    function projectOwners(project) {
+      const owners = Array.isArray(project.owners) ? project.owners : (project.owner ? [project.owner] : []);
+      return [...new Set(owners.filter(user => users.includes(user)))];
+    }
+    function projectOwnerNames(project) {
+      const names = projectOwners(project).map(displayName);
+      return names.length ? names.join(", ") : "ยังไม่ระบุผู้รับผิดชอบ";
+    }
+    function formatDateValue(value) {
+      if (!value) return "ไม่ระบุ";
+      const date = new Date(value + "T00:00:00");
+      return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" });
+    }
+    function formatDmy(value) {
+      const match = String(value || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      return match ? match[3] + "/" + match[2] + "/" + match[1] : "";
+    }
+    function parseDmy(value) {
+      const text = String(value || "").trim();
+      if (!text) return "";
+      const match = text.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+      if (!match) return null;
+      const day = Number(match[1]), month = Number(match[2]), year = Number(match[3]);
+      const date = new Date(year, month - 1, day);
+      if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
+      return year + "-" + String(month).padStart(2, "0") + "-" + String(day).padStart(2, "0");
+    }
+    function readFileAsDataUrl(file) {
+      return new Promise(function(resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function() { typeof reader.result === "string" ? resolve(reader.result) : reject(new Error("อ่านไฟล์ไม่สำเร็จ")); };
+        reader.onerror = function() { reject(new Error("อ่านไฟล์ไม่สำเร็จ")); };
+        reader.readAsDataURL(file);
+      });
+    }
+    function projectDateSummary(project) {
+      if (project.startDate || project.endDate) return "เริ่ม " + formatDateValue(project.startDate) + " · จบ " + formatDateValue(project.endDate || project.due);
+      return "กำหนด " + (project.due || "ไม่ระบุ");
+    }
+    function ownerSelectRows(selectedOwners, idPrefix, fieldName) {
+      const selections = selectedOwners.length ? selectedOwners : [""];
+      const rows = selections.map(function(selected, index) {
+        const options = '<option value="">เลือกผู้รับผิดชอบ</option>' + users.map(user => '<option value="' + esc(user) + '"' + (selected === user ? " selected" : "") + '>' + esc(accountLabel(user)) + '</option>').join("");
+        return '<div class="owner-select-row"><select name="' + fieldName + '">' + options + '</select><button class="owner-remove-button' + (index === 0 ? ' hidden' : '') + '" type="button" aria-label="ลบผู้รับผิดชอบ"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>';
+      }).join("");
+      return '<div class="owner-select-list" id="' + idPrefix + '">' + rows + '</div><button class="owner-add-button" type="button" id="' + idPrefix + 'Add">＋ เพิ่มผู้รับผิดชอบ</button>';
+    }
+    function refreshOwnerSelectRows(container) {
+      const selects = Array.from(container.querySelectorAll("select"));
+      const selected = selects.map(select => select.value).filter(Boolean);
+      selects.forEach(function(select) {
+        const others = new Set(selected.filter(value => value !== select.value));
+        Array.from(select.options).forEach(option => { option.disabled = Boolean(option.value && others.has(option.value)); });
+      });
+      container.querySelectorAll(".owner-select-row").forEach(function(row, index) {
+        const removeButton = row.querySelector(".owner-remove-button");
+        if (removeButton) removeButton.hidden = index === 0;
+      });
+    }
+    function connectOwnerSelectRows(idPrefix, fieldName) {
+      const container = document.getElementById(idPrefix);
+      const addButton = document.getElementById(idPrefix + "Add");
+      refreshOwnerSelectRows(container);
+      container.addEventListener("change", () => refreshOwnerSelectRows(container));
+      container.addEventListener("click", function(event) {
+        const removeButton = event.target.closest(".owner-remove-button");
+        if (removeButton && container.querySelectorAll(".owner-select-row").length > 1) {
+          removeButton.closest(".owner-select-row").remove();
+          refreshOwnerSelectRows(container);
+        }
+      });
+      addButton.addEventListener("click", function() {
+        const options = '<option value="">เลือกผู้รับผิดชอบ</option>' + users.map(user => '<option value="' + esc(user) + '">' + esc(accountLabel(user)) + '</option>').join("");
+        const row = document.createElement("div");
+        row.className = "owner-select-row";
+        row.innerHTML = '<select name="' + fieldName + '">' + options + '</select><button class="owner-remove-button" type="button" aria-label="ลบผู้รับผิดชอบ"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button>';
+        container.appendChild(row);
+        refreshOwnerSelectRows(container);
+        row.querySelector("select").focus();
+      });
+    }
+    function projectRows(list) {
+      if (!list.length) return '<div class="empty-state">ไม่พบโปรเจ็กต์ที่ตรงกับการค้นหา</div>';
+      return list.map(function(p) {
+        return '<article class="project-card" data-project-id="' + p.id + '" tabindex="0" role="button" aria-label="ดูรายละเอียด ' + esc(p.title) + '"><div class="project-title-row"><span class="project-mark ' + esc(p.tone || "green") + '">' + icon(p.icon || "folder") + '</span><div class="project-info"><strong>' + esc(p.title) + '</strong><span>' + esc(p.category || "โปรเจ็กต์") + ' · ' + esc(projectOwnerNames(p)) + ' · ' + esc(projectDateSummary(p)) + '</span></div></div><span class="status ' + statusClass(p.status) + '">' + esc(p.status) + '</span><button class="more-button" data-project-menu="' + p.id + '" aria-label="เปิดรายละเอียด">' + icon("dots") + '</button></article>';
+      }).join("");
+    }
+    function filteredProjects() {
+      return projects.filter(function(p) {
+        const matchesFilter = currentFilter === "ทั้งหมด" || p.status === currentFilter;
+        const q = globalQuery.trim().toLowerCase();
+        const matchesQuery = !q || (p.title + " " + p.category + " " + projectOwnerNames(p) + " " + p.status).toLowerCase().includes(q);
+        return matchesFilter && matchesQuery;
+      });
+    }
+    function activityMarkup(items, page) {
+      if (!items.length) return '<div class="empty-state">ยังไม่มีอัปเดต</div>';
+      return items.map(function(a) {
+        const tone = a.tone === "orange" ? "orange" : a.tone === "blue" ? "blue" : "";
+        const actor = displayName(a.user) === a.user ? esc(a.user) : esc(displayName(a.user)) + ' <small class="log-user-id">(' + esc(a.user) + ')</small>';
+        return '<div class="activity-item"><span class="activity-avatar ' + tone + '">' + esc(initials(a.user)) + '</span><div class="activity-copy"><strong>' + actor + '</strong> ' + a.text + '<span>' + esc(a.time) + '</span></div></div>';
+      }).join("");
+    }
+    function metricMarkup() {
+      const active = projects.filter(p => p.status === "กำลังปฏิบัติงานหน้างาน").length;
+      const quote = projects.filter(p => p.status === "อยู่ในช่วงเสนอราคา").length;
+      const po = projects.filter(p => p.status === "ได้รับ PO แล้ว").length;
+      const done = projects.filter(p => p.status === "Completed").length;
+      return '<div class="metric-grid">' +
+        '<article class="metric-card"><div class="metric-top"><span>ภาพรวม</span><span class="metric-icon">' + icon("folder") + '</span></div><div class="metric-value"><strong>' + projects.length + '</strong><span class="metric-change">โครงการ</span></div></article>' +
+        '<article class="metric-card"><div class="metric-top"><span>เสนอราคา</span><span class="metric-icon warn">' + icon("spark") + '</span></div><div class="metric-value"><strong>' + quote + '</strong><span class="metric-change" style="color:#bc8050">โครงการ</span></div></article>' +
+        '<article class="metric-card"><div class="metric-top"><span>ได้รับ PO แล้ว</span><span class="metric-icon blue">' + icon("check") + '</span></div><div class="metric-value"><strong>' + po + '</strong><span class="metric-change">โครงการ</span></div></article>' +
+        '<article class="metric-card"><div class="metric-top"><span>กำลังปฏิบัติงานหน้างาน</span><span class="metric-icon blue">' + icon("chart") + '</span></div><div class="metric-value"><strong>' + active + '</strong><span class="metric-change">โครงการ</span></div></article>' +
+        '<article class="metric-card"><div class="metric-top"><span>เสร็จสมบูรณ์</span><span class="metric-icon pink">' + icon("check") + '</span></div><div class="metric-value"><strong>' + done + '</strong><span class="metric-change">โครงการ</span></div></article>' +
+        '</div>';
+    }
+    function statusChartMarkup() {
+      const statuses = [
+        { label: "วางแผน", tone: "planning" },
+        { label: "อยู่ในช่วงเสนอราคา", tone: "quotation" },
+        { label: "ได้รับ PO แล้ว", tone: "purchase-order" },
+        { label: "กำลังปฏิบัติงานหน้างาน", tone: "onsite" },
+        { label: "Completed", tone: "completed" },
+        { label: "Cancelled", tone: "cancelled" }
+      ].map(function(item) {
+        return { label: item.label, tone: item.tone, count: projects.filter(project => project.status === item.label).length };
+      });
+      const scale = Math.max(1, ...statuses.map(item => item.count));
+      const rows = statuses.map(function(item) {
+        const width = item.count ? Math.max(8, Math.round(item.count / scale * 100)) : 0;
+        return '<div class="status-chart-row"><div class="status-chart-heading"><span>' + item.label + '</span><strong>' + item.count + '</strong></div><div class="status-chart-track" role="img" aria-label="' + item.label + ': ' + item.count + ' โครงการ"><span class="status-chart-bar ' + item.tone + '" style="width:' + width + '%"></span></div></div>';
+      }).join("");
+      return '<section class="panel status-chart-panel"><div class="panel-header"><div><h2>จำนวนโครงการตามสถานะ</h2><p>ภาพรวมโครงการในแต่ละขั้นตอนการทำงาน</p></div><span class="chart-total">' + projects.length + ' โครงการ</span></div>' + (projects.length ? '<div class="status-chart-grid">' + rows + '</div>' : '<p class="chart-empty">ยังไม่มีข้อมูลโครงการสำหรับแสดง</p>') + '</section>';
+    }
+    function renderOverview() {
+      const isQuotation = currentView === "quotation";
+      const isProjects = currentView === "projects";
+      const rows = isQuotation ? projects.filter(project => project.status === "อยู่ในช่วงเสนอราคา" && (!globalQuery || (String(project.title || "") + " " + String(project.category || "") + " " + String(project.description || "")).toLowerCase().includes(globalQuery.toLowerCase()))) : filteredProjects();
+      const filterLabels = ["ทั้งหมด", "วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"];
+      const filterRow = '<div class="filter-row">' + filterLabels.map(function(label) { const count = label === "ทั้งหมด" ? projects.length : projects.filter(project => project.status === label).length; return '<button class="filter-chip ' + (currentFilter === label ? 'active' : '') + '" data-filter="' + label + '">' + label + ' <span class="filter-count">' + count + '</span></button>'; }).join("") + '</div>';
+      const projectPanel = '<section class="panel"><div class="panel-header"><div><h2>' + (isQuotation ? 'Quotation' : 'รายการโปรเจ็กต์') + '</h2><p>' + (isQuotation ? 'รายการโปรเจ็กต์ที่อยู่ในช่วงเสนอราคา' : 'อัปเดตล่าสุดจากสมาชิกในทีม') + '</p></div></div>' + (isQuotation ? '' : filterRow) + '<div id="projectList" class="project-list">' + projectRows(rows) + '</div></section>';
+      if (isQuotation) return '<div class="page-heading"><h1>Quotation</h1></div>';
+      if (isProjects) {
+        return '<div class="page-heading"><h1>Project</h1><p>จัดการและติดตามงานของทีมจากหน้าเดียว</p></div><div class="welcome-actions project-page-actions"><button class="solid-button" id="newProjectButton">New Project</button></div>' + projectPanel;
+      }
+      return '<div class="welcome-row"><div><div class="welcome-kicker">MR.TOM ENGINEERING · PROJECT CONTROL</div><h1>ภาพรวมโครงการ</h1><p>ติดตามสถานะ ความคืบหน้า และอัปเดตล่าสุดของทีมวิศวกรรม</p></div></div>' + metricMarkup() + statusChartMarkup();
+    }
+    function renderPurchaseOrder() {
+      return '<div class="page-heading"><h1>Purchase Order (PO)</h1></div>';
+    }
+    function renderDocuments() {
+      return '<div class="page-heading"><h1>Document</h1></div>';
+    }
+    function renderMonitor() {
+      return '<div class="page-heading"><h1>Koh Larn Monitor</h1></div>';
+    }
+    function renderActivity() {
+      const clearButton = isAdminAccount(currentUser) ? '<button class="outline-button" type="button" data-clear-log>ล้างข้อมูล</button>' : "";
+      return '<div class="page-heading"><h1>Activity Log</h1><p>ประวัติการเข้าใช้และการแก้ไขโครงการ</p></div><section class="panel page-panel"><div class="panel-header"><div><h2>Activity History</h2><p>บันทึกเหตุการณ์ล่าสุดในระบบ</p></div><div class="team-head-actions"><span class="status">' + activity.length + ' รายการ</span>' + clearButton + '</div></div><div class="activity-page-list">' + activityMarkup(activity, true) + '</div></section>';
+    }
+    function clearActivityLog() {
+      if (!isAdminAccount(currentUser)) return;
+      if (!activity.length) { showToast("ไม่มี Log ให้ล้าง"); return; }
+      if (!window.confirm("ยืนยันลบ Log ทั้งหมดหรือไม่? การลบนี้ย้อนกลับไม่ได้")) return;
+      activity = [];
+      saveData();
+      render();
+      showToast("ล้าง Log ทั้งหมดแล้ว");
+    }
+    function renderTeam() {
+      const isAdmin = isAdminAccount(currentUser);
+      const addMemberAction = isAdmin ? '<button class="solid-button" type="button" data-add-member>＋ เพิ่มสมาชิก</button>' : "";
+      const cards = users.map(function(user, i) {
+        const role = isAdminAccount(user) ? "ผู้ดูแลระบบ" : "สมาชิกทีม";
+        const tint = ["", "a2", "a3", "a4", "a5"][i % 5];
+        const profile = profiles[user] || {};
+        const detail = [(displayName(user) !== user ? user : ""), profile.jobTitle || role].filter(Boolean).join(" · ");
+        const deleteAction = !isAdmin || isAdminAccount(user) ? "" : '<button class="member-delete" type="button" data-delete-member="' + esc(user) + '">ลบสมาชิก</button>';
+        const editProfileAction = isAdmin || user === currentUser ? '<button class="member-edit" data-edit-profile="' + esc(user) + '">แก้ไขข้อมูลส่วนตัว</button>' : "";
+        return '<article class="member-card"><div class="member-top">' + avatarMarkup(user, tint) + '<div><strong>' + esc(displayName(user)) + '</strong><span>' + esc(detail) + '</span></div></div><div class="member-actions">' + editProfileAction + deleteAction + '</div></article>';
+      }).join("");
+      return '<div class="page-heading"><h1>Team Members</h1></div><section class="panel page-panel"><div class="panel-header"><div><h2>All Members</h2><p>แก้ไขชื่อที่แสดงและข้อมูลส่วนตัว โดยคงรหัสบัญชีเดิมไว้</p></div><div class="team-head-actions"><span class="status">' + users.length + ' สมาชิก</span>' + addMemberAction + '</div></div><div class="team-grid">' + cards + '</div></section>';
+    }
+    function nextMemberId() {
+      let highest = Math.max(10, ...users.map(user => { const match = user.match(/^MrTom(\d+)$/); return match ? Number(match[1]) : 0; }));
+      try { highest = Math.max(highest, Number(localStorage.getItem("project-hub-next-member-number")) - 1 || 0); } catch (error) { /* use the current account list */ }
+      return "MrTom" + (highest + 1);
+    }
+    function refreshLoginOptions(selectedUser) {
+      loginSelect.innerHTML = users.map(user => '<option value="' + esc(user) + '">' + esc(displayName(user)) + '</option>').join("");
+      loginSelect.value = users.includes(selectedUser) ? selectedUser : "Admin";
+    }
+    function showAddMemberModal() {
+      if (!isAdminAccount(currentUser)) return;
+      const newId = nextMemberId();
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มสมาชิกทีม</h2><p>สร้างบัญชีใหม่สำหรับใช้งานระบบ</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="addMemberForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชีใหม่</span><div class="profile-id">' + esc(newId) + '</div></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(newId) + '"></label><label class="field full"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" placeholder="เช่น วิศวกรโครงการ"></label><p class="profile-error full" id="addMemberError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">เพิ่มสมาชิก</button></div></form></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("cancelModal").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", function(event) { if (event.target.id === "modalBackdrop") closeModal(); });
+      document.getElementById("addMemberForm").addEventListener("submit", function(event) {
+        event.preventDefault();
+        if (users.includes(newId)) { document.getElementById("addMemberError").textContent = "รหัสบัญชีนี้มีอยู่แล้ว"; return; }
+        const data = new FormData(event.currentTarget);
+        users.push(newId);
+        profiles[newId] = { displayName: String(data.get("displayName") || newId).trim() || newId, jobTitle: String(data.get("jobTitle") || "").trim(), phone: "", photo: "" };
+        if (!saveUsers()) {
+          users = users.filter(user => user !== newId);
+          delete profiles[newId];
+          document.getElementById("addMemberError").textContent = "บันทึกบัญชีไม่ได้ในเบราว์เซอร์นี้";
+          return;
+        }
+        try {
+          localStorage.setItem("project-hub-profiles", JSON.stringify(profiles));
+          localStorage.setItem("project-hub-next-member-number", String(Number(newId.replace("MrTom", "")) + 1));
+        } catch (error) { /* account remains available in this browser session */ }
+        refreshLoginOptions(loginSelect.value);
+        addActivity(currentUser, 'เพิ่มสมาชิก <strong>' + esc(displayName(newId)) + '</strong> (' + esc(newId) + ')');
+        closeModal(); render(); showToast("เพิ่มสมาชิก " + newId + " แล้ว");
+      });
+    }
+    function deleteMember(userId) {
+      if (!isAdminAccount(currentUser) || isAdminAccount(userId) || !users.includes(userId)) return;
+      if (!window.confirm("ยืนยันลบสมาชิก " + displayName(userId) + " (" + userId + ") หรือไม่?")) return;
+      const previousUsers = users;
+      users = users.filter(user => user !== userId);
+      if (!saveUsers()) { users = previousUsers; showToast("บันทึกการลบสมาชิกไม่ได้ในเบราว์เซอร์นี้"); return; }
+      delete profiles[userId];
+      delete passwordHashes[userId];
+      projects.forEach(function(project) {
+        const remaining = projectOwners(project).filter(owner => owner !== userId);
+        if (Array.isArray(project.owners)) project.owners = remaining;
+        else if (project.owner === userId) project.owners = remaining;
+        if (project.owner === userId || Array.isArray(project.owners)) project.owner = remaining[0] || "";
+      });
+      try {
+        localStorage.setItem("project-hub-profiles", JSON.stringify(profiles));
+        localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
+      } catch (error) { /* session data still reflects the removal */ }
+      saveData();
+      addActivity(currentUser, 'ลบสมาชิก <strong>' + esc(displayName(userId)) + '</strong> (' + esc(userId) + ')');
+      refreshLoginOptions(loginSelect.value);
+      render(); showToast("ลบสมาชิกแล้ว");
+    }
+    function render() {
+      syncNotificationIndicator();
+      if (!canAccessView(currentUser, currentView)) currentView = firstAllowedView(currentUser);
+      document.querySelectorAll("[data-admin-only]").forEach(function(button) { button.classList.toggle("hidden", !isAdminAccount(currentUser)); });
+      const titles = { overview: "Overview", projects: "Project", quotation: "Quotation", purchaseOrder: "Purchase Order (PO)", documents: "Document", activity: "Activity Log", team: "Team", monitor: "Koh Larn Monitor", "no-access": "No Access" };
+      document.getElementById("breadcrumbCurrent").textContent = titles[currentView] || "ภาพรวม";
+      document.getElementById("projectNavCount").textContent = projects.length;
+      document.getElementById("teamNavCount").textContent = users.length;
+      document.querySelectorAll(".nav-item[data-view]").forEach(function(button) {
+        button.classList.toggle("hidden", !canAccessView(currentUser, button.dataset.view));
+        button.classList.toggle("active", button.dataset.view === currentView);
+      });
+      document.getElementById("pageContent").innerHTML = currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
+    }
+    function setView(view) {
+      if (!canAccessView(currentUser, view)) { showToast("เมนูนี้สำหรับ Admin"); return; }
+      currentView = view;
+      try { localStorage.setItem("project-hub-view-" + currentUser, currentView); } catch (error) { /* keep the current view for this session */ }
+      render(); window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    function showToast(message) {
+      const root = document.getElementById("toastRoot");
+      root.innerHTML = '<div class="toast">' + esc(message) + '</div>';
+      window.setTimeout(() => { root.innerHTML = ""; }, 3000);
+    }
+    function projectDeadlineDate(project) {
+      const iso = String(project.endDate || "").trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      let year, month, day;
+      if (iso) {
+        year = Number(iso[1]); month = Number(iso[2]); day = Number(iso[3]);
+      } else {
+        const raw = String(project.due || "").trim();
+        const dmy = raw.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (dmy) {
+          day = Number(dmy[1]); month = Number(dmy[2]); year = Number(dmy[3]);
+        } else {
+          const thai = raw.match(/^(\d{1,2})\s+(.+?)\s+(\d{4})$/);
+          if (!thai) return null;
+          const months = { "ม.ค.":1, "มกราคม":1, "ก.พ.":2, "กุมภาพันธ์":2, "มี.ค.":3, "มีนาคม":3, "เม.ย.":4, "เมษายน":4, "พ.ค.":5, "พฤษภาคม":5, "มิ.ย.":6, "มิถุนายน":6, "ก.ค.":7, "กรกฎาคม":7, "ส.ค.":8, "สิงหาคม":8, "ก.ย.":9, "กันยายน":9, "ต.ค.":10, "ตุลาคม":10, "พ.ย.":11, "พฤศจิกายน":11, "ธ.ค.":12, "ธันวาคม":12 };
+          day = Number(thai[1]); month = months[thai[2]]; year = Number(thai[3]);
+        }
+      }
+      if (!month || year < 1900 || year > 3000) return null;
+      if (year > 2400) year -= 543;
+      const date = new Date(year, month - 1, day);
+      return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
+    }
+    function getUpcomingDeadlineProjects() {
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const deadlineLimit = new Date(today); deadlineLimit.setDate(deadlineLimit.getDate() + 7);
+      return projects.map(project => ({ project: project, date: projectDeadlineDate(project) }))
+        .filter(item => item.date && item.date <= deadlineLimit && item.project.status !== "Completed" && item.project.status !== "Cancelled")
+        .sort((a, b) => a.date - b.date);
+    }
+    function notificationDeadlineSignature(items) {
+      return items.map(item => String(item.project.id) + ":" + String(item.project.endDate || item.project.due || "") + ":" + item.project.status).join("|");
+    }
+    function syncNotificationIndicator() {
+      const button = document.getElementById("noticeButton");
+      if (!button || !currentUser) return;
+      const signature = notificationDeadlineSignature(getUpcomingDeadlineProjects());
+      let readSignature = "";
+      try { readSignature = localStorage.getItem("project-hub-read-deadlines-" + currentUser) || ""; } catch (error) { /* keep notification state in memory */ }
+      button.classList.toggle("has-unread", Boolean(signature) && signature !== readSignature);
+    }
+    function showNotificationModal() {
+      const upcoming = getUpcomingDeadlineProjects();
+      try { localStorage.setItem("project-hub-read-deadlines-" + currentUser, notificationDeadlineSignature(upcoming)); } catch (error) { /* the indicator will clear for this open session */ }
+      document.getElementById("noticeButton").classList.remove("has-unread");
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const content = upcoming.length
+        ? '<div class="deadline-list">' + upcoming.map(function(item) {
+            const days = Math.ceil((item.date.getTime() - today.getTime()) / 86400000);
+            const urgency = days < 0 ? 'เกินกำหนด ' + Math.abs(days) + ' วัน' : (days === 0 ? 'ครบกำหนดวันนี้' : 'เหลือ ' + days + ' วัน');
+            const badge = days <= 0 ? 'deadline-badge overdue' : 'deadline-badge';
+            return '<article class="deadline-item"><div class="deadline-copy"><strong>' + esc(item.project.title) + '</strong><span>ผู้รับผิดชอบ: ' + esc(projectOwnerNames(item.project)) + '</span><span>กำหนดจบ ' + esc(item.date.toLocaleDateString("th-TH", { day: "numeric", month: "short", year: "numeric" })) + '</span></div><span class="' + badge + '">' + urgency + '</span></article>';
+          }).join('') + '</div>'
+        : '<div class="notification-empty"><span class="notification-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></span><p>ไม่มีโปรเจ็กต์ใกล้ถึงกำหนด</p></div>';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal notification-modal" role="dialog" aria-modal="true" aria-label="กำหนดงานใกล้ถึง"><div class="modal-head"><div><h2>งานใกล้ถึงกำหนด</h2></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="modal-body notification-body">' + content + '</div></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
+    }
+    function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
+    function showProfileModal(userId) {
+      if (!isAdminAccount(currentUser) && userId !== currentUser) return;
+      const profile = profiles[userId] || {};
+      let pendingPhoto = profile.photo || "";
+      const photoPreview = pendingPhoto ? '<img src="' + esc(pendingPhoto) + '" alt="">' : esc(initials(userId));
+      const canManagePassword = userId === currentUser || isAdminAccount(currentUser);
+      const adminManagingOther = isAdminAccount(currentUser) && userId !== currentUser;
+      const passwordHint = adminManagingOther ? (passwordHashes[userId] ? "Admin สามารถกำหนดรหัสผ่านใหม่ให้บัญชีนี้ได้" : "บัญชีนี้ยังไม่มีรหัสผ่าน") : (passwordHashes[userId] ? "กรอกรหัสผ่านปัจจุบันก่อนเปลี่ยนรหัส" : "ยังไม่ได้ตั้งรหัสผ่าน สามารถตั้งรหัสใหม่ได้เลย");
+      const passwordFields = canManagePassword ? '<div class="field full"><span class="field-label">จัดการรหัสผ่าน</span>' + (!adminManagingOther && passwordHashes[userId] ? '<input name="currentPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านปัจจุบัน">' : '<div class="profile-hint">' + passwordHint + '</div>') + (adminManagingOther ? '<button type="button" class="outline-button" id="resetMemberPassword">รีเซ็ตรหัสผ่าน</button>' : '') + '</div><label class="field"><span class="field-label">รหัสผ่านใหม่</span><input name="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัวอักษร"></label><label class="field"><span class="field-label">ยืนยันรหัสผ่านใหม่</span><input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง"></label><p class="profile-error full" id="profileError" aria-live="polite"></p>' : '';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">แก้ไขข้อมูลสมาชิก</h2><p>เปลี่ยนชื่อ รูปโปรไฟล์ และข้อมูลส่วนตัวได้</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="profileForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชี</span><div class="profile-id">' + esc(userId) + '</div></div><div class="field full"><span class="field-label">รูปโปรไฟล์</span><div class="profile-photo-row"><div class="profile-photo-preview" id="profilePhotoPreview">' + photoPreview + '</div><div class="profile-photo-actions"><label class="outline-button file-picker-button" for="profilePhotoInput">อัปโหลดรูป</label><input class="hidden" id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"><button class="outline-button" type="button" id="removeProfilePhoto">ลบรูป</button><p class="profile-photo-help">รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 8 MB</p></div></div><p class="profile-photo-error" id="profilePhotoError" aria-live="polite"></p></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(profile.displayName || userId) + '" placeholder="ชื่อ-นามสกุล"></label><label class="field"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" value="' + esc(profile.jobTitle || "") + '" placeholder="เช่น วิศวกรโครงการ"></label><label class="field"><span class="field-label">เบอร์โทรศัพท์</span><input name="phone" type="tel" maxlength="30" value="' + esc(profile.phone || "") + '" placeholder="เบอร์ติดต่อ"></label>' + passwordFields + '<p class="profile-error full" id="profileSaveError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">บันทึกข้อมูล</button></div></form></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("cancelModal").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
+      document.getElementById("profilePhotoInput").addEventListener("change", async function(e) {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const error = document.getElementById("profilePhotoError");
+        error.textContent = "";
+        try {
+          pendingPhoto = await readProfilePhoto(file);
+          document.getElementById("profilePhotoPreview").innerHTML = '<img src="' + esc(pendingPhoto) + '" alt="">';
+        } catch (readError) {
+          error.textContent = readError.message || "เลือกรูปไม่สำเร็จ";
+        }
+        e.target.value = "";
+      });
+      document.getElementById("removeProfilePhoto").addEventListener("click", function() {
+        pendingPhoto = "";
+        document.getElementById("profilePhotoPreview").textContent = initials(userId);
+        document.getElementById("profilePhotoError").textContent = "";
+      });
+      const resetPasswordButton = document.getElementById("resetMemberPassword");
+      if (resetPasswordButton) resetPasswordButton.addEventListener("click", function() {
+        if (!window.confirm("รีเซ็ตรหัสผ่านของ " + displayName(userId) + " หรือไม่?")) return;
+        delete passwordHashes[userId];
+        try {
+          localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
+          document.getElementById("profileError").textContent = "รีเซ็ตรหัสผ่านแล้ว ผู้ใช้นี้สามารถเข้าสู่ระบบและตั้งรหัสใหม่ได้";
+        } catch (error) {
+          document.getElementById("profileError").textContent = "รีเซ็ตรหัสผ่านไม่ได้ในเบราว์เซอร์นี้";
+        }
+      });
+      document.getElementById("profileForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        const newPassword = String(data.get("newPassword") || "");
+        const confirmPassword = String(data.get("confirmPassword") || "");
+        const currentPassword = String(data.get("currentPassword") || "");
+        const errorBox = document.getElementById("profileError");
+        if (newPassword || confirmPassword || currentPassword) {
+          if (newPassword.length < 8) { errorBox.textContent = "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร"; return; }
+          if (newPassword !== confirmPassword) { errorBox.textContent = "รหัสผ่านใหม่กับการยืนยันไม่ตรงกัน"; return; }
+          try {
+            if (userId === currentUser && passwordHashes[userId] && await hashPassword(currentPassword) !== passwordHashes[userId]) { errorBox.textContent = "รหัสผ่านปัจจุบันไม่ถูกต้อง"; return; }
+            passwordHashes[userId] = await hashPassword(newPassword);
+            localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
+          } catch (error) { errorBox.textContent = "เบราว์เซอร์นี้ไม่สามารถบันทึกรหัสผ่านได้ กรุณาเปิดผ่าน HTTPS"; return; }
+        }
+        const previousProfile = profiles[userId];
+        profiles[userId] = { ...(previousProfile || {}), displayName: data.get("displayName").trim(), jobTitle: data.get("jobTitle").trim(), phone: data.get("phone").trim(), photo: pendingPhoto };
+        try { localStorage.setItem("project-hub-profiles", JSON.stringify(profiles)); }
+        catch (error) {
+          if (previousProfile) profiles[userId] = previousProfile; else delete profiles[userId];
+          document.getElementById("profileSaveError").textContent = "บันทึกข้อมูลไม่ได้ พื้นที่จัดเก็บในเบราว์เซอร์อาจเต็ม";
+          return;
+        }
+        if (currentUser === userId) syncCurrentUserUI();
+        const selected = loginSelect.value;
+        loginSelect.innerHTML = users.map(u => '<option value="' + u + '">' + esc(displayName(u)) + '</option>').join("");
+        loginSelect.value = selected;
+        closeModal(); render(); showToast(newPassword ? "บันทึกข้อมูลและรหัสผ่านแล้ว" : "บันทึกข้อมูลสมาชิกแล้ว");
+      });
+    }
+    function showNewProjectModal() {
+      const selectedOwners = [currentUser];
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มโปรเจ็กต์ใหม่</h2><p>กรอกรายละเอียดเพื่อเริ่มติดตามงาน</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="newProjectForm" class="modal-body"><div class="form-grid"><label class="field full"><span class="field-label">Project</span><input name="title" required placeholder="ชื่อ บริษัทลูกค้า"></label><label class="field"><span class="field-label">หมวดหมู่</span><input name="category"></label><label class="field"><span class="field-label">สถานะ</span><select name="status"><option>วางแผน</option><option>อยู่ในช่วงเสนอราคา</option><option>ได้รับ PO แล้ว</option><option>กำลังปฏิบัติงานหน้างาน</option><option>Completed</option><option>Cancelled</option></select></label><div class="field full"><span class="field-label">ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "newProjectOwners", "newProjectOwner") + '<p class="owner-hint">เลือกผู้รับผิดชอบได้มากกว่าหนึ่งคน</p></div><label class="field"><span class="field-label">กำหนดวันเริ่มงาน</span><input name="startDate" type="date" lang="en-GB" required></label><label class="field"><span class="field-label">กำหนดวันจบงาน</span><input name="endDate" type="date" lang="en-GB" required></label><div class="field full quotation-upload-field"><span class="field-label">แนบใบเสนอราคา</span><label class="quotation-file-picker" id="quotationFilePicker" for="quotationFileInput"><span class="quotation-file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></span><span class="quotation-file-text"><strong>แนบใบเสนอราคา</strong><small id="quotationFileName">ยังไม่ได้เลือกไฟล์</small></span><span class="quotation-file-browse">เลือกไฟล์</span></label><input class="visually-hidden" id="quotationFileInput" name="quotationFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"><p class="owner-hint">รองรับ PDF, Word, Excel และรูปภาพ</p></div><label class="field full"><span class="field-label">รายละเอียด</span><textarea name="description" placeholder="รายละเอียดเพิ่มเติม"></textarea></label><p class="profile-error full" id="projectFormError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">สร้างโปรเจ็กต์</button></div></form></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("cancelModal").addEventListener("click", closeModal);
+      document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
+      connectOwnerSelectRows("newProjectOwners", "newProjectOwner");
+      const quoteInput = document.getElementById("quotationFileInput");
+      quoteInput.addEventListener("change", function() {
+        const file = quoteInput.files && quoteInput.files[0];
+        const size = file ? (file.size < 1024 * 1024 ? Math.round(file.size / 1024) + " KB" : (file.size / (1024 * 1024)).toFixed(1) + " MB") : "";
+        document.getElementById("quotationFileName").textContent = file ? file.name + " · " + size : "ยังไม่ได้เลือกไฟล์";
+        document.getElementById("quotationFilePicker").classList.toggle("has-file", Boolean(file));
+      });
+      document.getElementById("newProjectForm").addEventListener("submit", async function(e) {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        const owners = [...new Set(data.getAll("newProjectOwner").map(String).filter(Boolean))];
+        const startDate = String(data.get("startDate") || "");
+        const endDate = String(data.get("endDate") || "");
+        const error = document.getElementById("projectFormError");
+        if (!owners.length) { error.textContent = "เลือกผู้รับผิดชอบอย่างน้อยหนึ่งคน"; return; }
+        if (!startDate || !endDate) { error.textContent = "กรุณาเลือกวันเริ่มงานและวันจบงานจากปฏิทิน"; return; }
+        if (startDate && endDate && endDate < startDate) { error.textContent = "วันจบงานต้องไม่อยู่ก่อนวันเริ่มงาน"; return; }
+        const quoteFile = data.get("quotationFile");
+        let quotationAttachment = null;
+        if (quoteFile && quoteFile.size) {
+          try { quotationAttachment = { name: quoteFile.name, type: quoteFile.type, data: await readFileAsDataUrl(quoteFile) }; }
+          catch (readError) { error.textContent = readError.message || "อ่านไฟล์ไม่สำเร็จ"; return; }
+        }
+        const project = { id: Date.now(), title: String(data.get("title") || "").trim(), category: String(data.get("category") || "").trim(), owners: owners, owner: owners[0] || "", startDate: startDate, endDate: endDate, due: endDate ? formatDateValue(endDate) : "", status: data.get("status"), progress: 0, description: String(data.get("description") || "").trim(), quotationAttachment: quotationAttachment, icon: "folder", tone: "green", priority: "ปกติ" };
+        projects.unshift(project);
+        if (!saveData()) { projects.shift(); error.textContent = "บันทึกไม่ได้ พื้นที่จัดเก็บในเบราว์เซอร์อาจไม่เพียงพอสำหรับไฟล์นี้"; return; }
+        addActivity(currentUser, 'สร้างโปรเจ็กต์ <strong>' + esc(project.title) + '</strong>');
+        closeModal(); render(); showToast(quoteFile && quoteFile.size ? "แนบไฟล์สำเร็จ: " + quoteFile.name : "เพิ่มโปรเจ็กต์ใหม่แล้ว");
+      });
+    }
+    function deleteProject(id) {
+      if (!isAdminAccount(currentUser)) return;
+      const project = projects.find(item => String(item.id) === String(id));
+      if (!project) return;
+      if (!window.confirm('ยืนยันลบโครงการ "' + project.title + '" หรือไม่?')) return;
+      projects = projects.filter(item => String(item.id) !== String(id));
+      addActivity(currentUser, 'ลบโครงการ <strong>' + esc(project.title) + '</strong>');
+      closeModal(); render(); showToast("ลบโครงการแล้ว");
+    }
+    function projectAttachmentCard(project, key, label, inputId) {
+      const file = project[key];
+      const fileNameId = inputId + "Name";
+      const fileName = file && file.name ? file.name : "ยังไม่มีเอกสารแนบ";
+      const downloadLink = file && file.data
+        ? '<a class="project-attachment-download" href="' + esc(file.data) + '" download="' + esc(file.name || label) + '">ดาวน์โหลดไฟล์</a>'
+        : '';
+      return '<article class="project-attachment-card"><span class="project-attachment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h8M8 16.5h6"/></svg></span><span class="project-attachment-info"><strong>' + label + '</strong><small id="' + fileNameId + '">' + esc(fileName) + '</small>' + downloadLink + '</span><label class="attachment-browse" for="' + inputId + '">เลือกไฟล์</label><input class="visually-hidden" id="' + inputId + '" type="file"></article>';
+    }
+    function showProjectDetail(id) {
+      const p = projects.find(project => String(project.id) === String(id));
+      if (!p) return;
+      const statusOptions = ["วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"].map(s => '<option ' + (p.status === s ? "selected" : "") + '>' + s + '</option>').join("");
+      const selectedOwners = projectOwners(p);
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal project-detail-modal" role="dialog" aria-modal="true" aria-label="รายละเอียดโปรเจ็กต์"><div class="modal-head"><div><h2 id="modalTitle">' + esc(p.title) + '</h2><p>' + esc(p.category || "โปรเจ็กต์") + ' · อัปเดตในทีม</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="modal-body project-detail-body"><div class="detail-grid"><div class="detail-cell detail-owners"><span>ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "detailOwners", "detailProjectOwner") + '<p class="owner-hint">เพิ่มช่องเพื่อเลือกผู้รับผิดชอบหลายคน</p></div><label class="detail-cell"><span>กำหนดวันเริ่มงาน</span><input class="detail-date-input" id="detailStartDate" type="date" lang="en-GB" required value="' + esc(p.startDate || "") + '"></label><label class="detail-cell"><span>กำหนดวันจบงาน</span><input class="detail-date-input" id="detailEndDate" type="date" lang="en-GB" required value="' + esc(p.endDate || "") + '"></label><label class="detail-cell detail-status-cell"><span>สถานะ</span><select class="detail-status-select" id="detailStatus">' + statusOptions + '</select></label></div><section class="project-documents"><div class="documents-heading"><h3>เอกสารประกอบโครงการ</h3><p>จัดเก็บเอกสารสำคัญสำหรับการดำเนินงาน</p></div><div class="project-attachment-grid">' + projectAttachmentCard(p, "quotationAttachment", "ใบเสนอราคา", "detailQuotationFile") + projectAttachmentCard(p, "poAttachment", "ใบสั่งซื้อ (PO)", "detailPoFile") + '</div></section><section class="project-description-block"><h3>รายละเอียดเพิ่มเติม</h3><textarea class="detail-description-input" id="detailDescription" rows="4" placeholder="กรอกรายละเอียดเพิ่มเติมของโครงการ">' + esc(p.description || "") + '</textarea></section><p class="profile-error" id="detailError" aria-live="polite"></p><div class="modal-actions project-detail-actions"><button class="delete-button hidden" id="deleteProject">ลบโครงการ</button><button class="outline-button" id="closeDetail">ปิด</button><button class="solid-button" id="saveDetail">บันทึกการอัปเดต</button></div></div></section></div>';
+      document.getElementById("closeModal").addEventListener("click", closeModal);
+      document.getElementById("closeDetail").addEventListener("click", closeModal);
+      connectOwnerSelectRows("detailOwners", "detailProjectOwner");
+      const deleteButton = document.getElementById("deleteProject");
+      if (isAdminAccount(currentUser)) deleteButton.classList.remove("hidden");
+      deleteButton.addEventListener("click", function() { deleteProject(p.id); });
+      document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
+      const pendingAttachmentFiles = {};
+      [["detailQuotationFile", "quotationAttachment"], ["detailPoFile", "poAttachment"]].forEach(function(pair) {
+        const input = document.getElementById(pair[0]);
+        input.addEventListener("change", function() {
+          const file = input.files && input.files[0];
+          if (!file) return;
+          pendingAttachmentFiles[pair[1]] = file;
+          document.getElementById(pair[0] + "Name").textContent = file.name;
+        });
+      });
+      document.getElementById("saveDetail").addEventListener("click", async function() {
+        const saveButton = this;
+        const oldState = { status: p.status, owners: p.owners, owner: p.owner, startDate: p.startDate, endDate: p.endDate, due: p.due, progress: p.progress, description: p.description, quotationAttachment: p.quotationAttachment, poAttachment: p.poAttachment };
+        const oldStatus = p.status;
+        const oldOwners = JSON.stringify(projectOwners(p));
+        const oldStartDate = p.startDate || "";
+        const oldEndDate = p.endDate || "";
+        const oldDescription = p.description || "";
+        const owners = [...new Set(Array.from(document.querySelectorAll('#detailOwners select[name="detailProjectOwner"]')).map(select => select.value).filter(Boolean))];
+        const startDate = document.getElementById("detailStartDate").value;
+        const endDate = document.getElementById("detailEndDate").value;
+        const description = document.getElementById("detailDescription").value.trim();
+        const error = document.getElementById("detailError");
+        if (!owners.length) { error.textContent = "เลือกผู้รับผิดชอบอย่างน้อยหนึ่งคน"; return; }
+        if (!startDate || !endDate) { error.textContent = "กรุณาเลือกวันเริ่มงานและวันจบงานจากปฏิทิน"; return; }
+        if (startDate && endDate && endDate < startDate) { error.textContent = "วันจบงานต้องไม่อยู่ก่อนวันเริ่มงาน"; return; }
+        saveButton.disabled = true;
+        error.textContent = "";
+        let nextQuotation = p.quotationAttachment || null;
+        let nextPo = p.poAttachment || null;
+        try {
+          if (pendingAttachmentFiles.quotationAttachment) {
+            const file = pendingAttachmentFiles.quotationAttachment;
+            nextQuotation = { name: file.name, type: file.type, data: await readFileAsDataUrl(file) };
+          }
+          if (pendingAttachmentFiles.poAttachment) {
+            const file = pendingAttachmentFiles.poAttachment;
+            nextPo = { name: file.name, type: file.type, data: await readFileAsDataUrl(file) };
+          }
+        } catch (readError) {
+          error.textContent = readError.message || "อ่านไฟล์ไม่สำเร็จ";
+          saveButton.disabled = false;
+          return;
+        }
+        p.status = document.getElementById("detailStatus").value;
+        p.owners = owners;
+        p.owner = owners[0] || "";
+        p.startDate = startDate;
+        p.endDate = endDate;
+        p.description = description;
+        p.due = endDate ? formatDateValue(endDate) : (startDate ? "" : (p.due || ""));
+        p.quotationAttachment = nextQuotation;
+        p.poAttachment = nextPo;
+        if (p.status === "Completed") p.progress = 100;
+        if (p.status !== "Completed" && p.progress === 100) p.progress = 85;
+        if (!saveData()) {
+          Object.assign(p, oldState);
+          error.textContent = "บันทึกไม่สำเร็จ พื้นที่จัดเก็บไม่เพียงพอสำหรับไฟล์นี้";
+          saveButton.disabled = false;
+          return;
+        }
+        const changes = [];
+        if (oldStatus !== p.status) changes.push('เปลี่ยนสถานะ <strong>' + esc(p.title) + '</strong> เป็น ' + esc(p.status));
+        if (oldOwners !== JSON.stringify(projectOwners(p))) changes.push('มอบหมาย <strong>' + esc(p.title) + '</strong> ให้ ' + esc(projectOwnerNames(p)));
+        if (oldStartDate !== startDate || oldEndDate !== endDate) changes.push('อัปเดตกำหนดการของ <strong>' + esc(p.title) + '</strong>');
+        if (oldDescription !== description) changes.push('แก้ไขรายละเอียดเพิ่มเติมของ <strong>' + esc(p.title) + '</strong>');
+        if (pendingAttachmentFiles.quotationAttachment) changes.push('แนบใบเสนอราคาให้ <strong>' + esc(p.title) + '</strong>');
+        if (pendingAttachmentFiles.poAttachment) changes.push('แนบใบสั่งซื้อ (PO) ให้ <strong>' + esc(p.title) + '</strong>');
+        if (!changes.length) changes.push('บันทึกข้อมูล <strong>' + esc(p.title) + '</strong>');
+        changes.forEach(text => addActivity(currentUser, text));
+        const attachedFileNames = Object.values(pendingAttachmentFiles).map(file => file.name);
+        closeModal(); render(); showToast(attachedFileNames.length ? "แนบไฟล์สำเร็จ: " + attachedFileNames.join(", ") : "บันทึกการอัปเดตแล้ว");
+      });
+    }
+
+    const loginSelect = document.getElementById("loginUser");
+    loginSelect.innerHTML = users.map(u => '<option value="' + u + '">' + esc(displayName(u)) + '</option>').join("");
+    document.getElementById("togglePassword").addEventListener("click", function() {
+      const field = document.getElementById("loginPassword");
+      const show = field.type === "password";
+      field.type = show ? "text" : "password";
+      this.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน");
+    });
+    document.getElementById("forgotPassword").addEventListener("click", function() {
+      const userId = loginSelect.value;
+      if (!window.confirm("รีเซ็ตรหัสผ่านของ " + userId + " ในเบราว์เซอร์นี้หรือไม่? หลังจากเข้าใช้แล้วสามารถตั้งรหัสใหม่จากปุ่มโปรไฟล์ได้")) return;
+      delete passwordHashes[userId];
+      try {
+        localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
+        document.getElementById("loginPassword").value = "";
+        document.getElementById("loginError").textContent = "รีเซ็ตรหัสผ่านแล้ว เข้าสู่ระบบได้และตั้งรหัสใหม่จากโปรไฟล์";
+      } catch (error) {
+        document.getElementById("loginError").textContent = "รีเซ็ตไม่ได้ในเบราว์เซอร์นี้ กรุณาเปิดเว็บผ่าน HTTPS";
+      }
+    });
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const requestedUser = loginSelect.value;
+      const savedPasswordHash = passwordHashes[requestedUser];
+      if (savedPasswordHash) {
+        try {
+          if (await hashPassword(document.getElementById("loginPassword").value) !== savedPasswordHash) {
+            document.getElementById("loginError").textContent = "รหัสผ่านไม่ถูกต้อง";
+            return;
+          }
+        } catch (error) {
+          document.getElementById("loginError").textContent = "กรุณาเปิดเว็บผ่าน HTTPS เพื่อยืนยันรหัสผ่าน";
+          return;
+        }
+      }
+      currentUser = requestedUser;
+      try { localStorage.setItem("project-hub-session", currentUser); } catch (error) { /* session persistence may be unavailable */ }
+      syncCurrentUserUI();
+      addActivity(currentUser, "เข้าสู่ระบบ");
+      document.getElementById("loginScreen").classList.add("hidden");
+      document.getElementById("appShell").classList.remove("hidden");
+      document.getElementById("loginError").textContent = "";
+      currentView = firstAllowedView(currentUser); currentFilter = "ทั้งหมด"; globalQuery = "";
+      try {
+        localStorage.setItem("project-hub-view", currentView);
+        localStorage.setItem("project-hub-view-" + currentUser, currentView);
+        localStorage.setItem("project-hub-filter", currentFilter);
+        localStorage.removeItem("project-hub-search");
+      } catch (error) { /* continue with the default dashboard state */ }
+      document.getElementById("globalSearch").value = "";
+      render();
+    });
+    document.getElementById("logoutButton").addEventListener("click", function() {
+      addActivity(currentUser, "ออกจากระบบ");
+      try { localStorage.removeItem("project-hub-session"); } catch (error) { /* continue with logout */ }
+      document.getElementById("appShell").classList.add("hidden");
+      document.getElementById("loginScreen").classList.remove("hidden");
+      document.getElementById("loginPassword").value = "";
+    });
+    document.querySelectorAll(".nav-item[data-view]").forEach(function(button) {
+      button.addEventListener("click", function(event) {
+        event.preventDefault();
+        event.stopPropagation();
+        setView(button.dataset.view);
+      });
+    });
+    document.addEventListener("click", function(e) {
+      if (e.target.closest("#editOwnProfile")) { showProfileModal(currentUser); return; }
+      if (e.target.closest("[data-clear-log]")) { clearActivityLog(); return; }
+      if (e.target.closest("[data-add-member]")) { showAddMemberModal(); return; }
+      const deleteMemberButton = e.target.closest("[data-delete-member]");
+      if (deleteMemberButton) { deleteMember(deleteMemberButton.dataset.deleteMember); return; }
+      const editProfile = e.target.closest("[data-edit-profile]");
+      if (editProfile) { showProfileModal(editProfile.dataset.editProfile); return; }
+      const filter = e.target.closest("[data-filter]");
+      if (filter) {
+        currentFilter = filter.dataset.filter;
+        try { localStorage.setItem("project-hub-filter", currentFilter); } catch (error) { /* keep filter for this session */ }
+        render(); return;
+      }
+      if (e.target.closest("#newProjectButton")) { showNewProjectModal(); return; }
+      if (e.target.closest("#activityJump")) { setView("activity"); return; }
+      const menu = e.target.closest("[data-project-menu]");
+      if (menu) { e.stopPropagation(); showProjectDetail(menu.dataset.projectMenu); return; }
+      const card = e.target.closest("[data-project-id]");
+      if (card) { showProjectDetail(card.dataset.projectId); }
+    });
+    document.addEventListener("keydown", function(e) {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-project-id]")) { e.preventDefault(); showProjectDetail(e.target.dataset.projectId); }
+      if (e.key === "Escape") closeModal();
+    });
+    document.getElementById("globalSearch").addEventListener("input", function(e) {
+      globalQuery = e.target.value;
+      try { localStorage.setItem("project-hub-search", globalQuery); } catch (error) { /* keep search for this session */ }
+      render();
+    });
+    document.getElementById("noticeButton").addEventListener("click", showNotificationModal);
+    try {
+      const savedUser = localStorage.getItem("project-hub-session");
+      if (users.includes(savedUser)) {
+        currentUser = savedUser;
+        const savedView = localStorage.getItem("project-hub-view-" + currentUser) || localStorage.getItem("project-hub-view");
+        currentView = canAccessView(currentUser, savedView) ? savedView : firstAllowedView(currentUser);
+        currentFilter = localStorage.getItem("project-hub-filter") || "ทั้งหมด";
+        globalQuery = localStorage.getItem("project-hub-search") || "";
+        document.getElementById("globalSearch").value = globalQuery;
+        syncCurrentUserUI();
+        document.getElementById("loginScreen").classList.add("hidden");
+        document.getElementById("appShell").classList.remove("hidden");
+        addActivity(currentUser, "เข้าใช้งานระบบต่อจากเซสชันเดิม");
+      }
+    } catch (error) { /* show the login screen if storage is unavailable */ }
+    render();
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
