@@ -993,6 +993,28 @@
     .app-shell { grid-template-columns: 280px minmax(0,1fr); }
     .sidebar .nav-item { white-space: nowrap; }
     @media (max-width: 1050px) and (min-width: 821px) { .app-shell { grid-template-columns: 270px minmax(0,1fr); } }
+
+    /* Desktop layout tuning for Full HD (1920x1080) */
+    @media (min-width: 1600px) {
+      html, body { min-height: 100%; }
+      .app-shell { grid-template-columns: 280px minmax(0, 1fr); min-height: 100vh; }
+      .main-area { min-width: 0; padding: 0 38px 30px; }
+      .topbar { min-height: 82px; }
+      .content-wrap { width: 100%; max-width: none; margin: 0 auto; }
+      .page-heading { padding-top: 30px; }
+      .dashboard-grid { grid-template-columns: minmax(0, 1.8fr) minmax(330px, .85fr); gap: 22px; }
+      .metric-grid { gap: 18px; }
+      .team-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+      .panel { min-width: 0; }
+      .table-wrap, .table-container { max-width: 100%; }
+    }
+    @media (min-width: 1600px) and (max-height: 900px) {
+      .sidebar { padding-top: 20px; padding-bottom: 14px; }
+      .sidebar .brand { padding-bottom: 22px; }
+      .nav-item { padding-top: 9px; padding-bottom: 9px; }
+      .topbar { min-height: 70px; }
+      .page-heading { padding-top: 22px; padding-bottom: 16px; }
+    }
 </style>
 </head>
 <body class="auth-loading">
