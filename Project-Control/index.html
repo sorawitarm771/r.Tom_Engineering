@@ -3805,6 +3805,102 @@
       #modalRoot .project-detail-body .attachment-browse { padding: 9px 10px !important; font-size: 14px !important; }
     }
 
+
+    /* PROJECT DETAIL FORM — consistent date fields on desktop, iPad and iPhone */
+    #modalRoot .project-detail-body,
+    #modalRoot .project-detail-body * {
+      box-sizing: border-box;
+    }
+    #modalRoot .project-detail-body .detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: stretch;
+      gap: 14px;
+      width: 100%;
+      min-width: 0;
+    }
+    #modalRoot .project-detail-body .detail-cell {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      padding: 16px;
+      gap: 8px;
+      overflow: hidden;
+    }
+    #modalRoot .project-detail-body .detail-cell > span {
+      display: block;
+      width: 100%;
+      margin: 0;
+      line-height: 1.5;
+    }
+    #modalRoot .project-detail-body .detail-date-input,
+    #modalRoot .project-detail-body .detail-status-select,
+    #modalRoot .project-detail-body .owner-select-row,
+    #modalRoot .project-detail-body .owner-select-row select {
+      display: block;
+      box-sizing: border-box !important;
+      width: 100% !important;
+      min-width: 0 !important;
+      max-width: 100% !important;
+    }
+    #modalRoot .project-detail-body .detail-date-input {
+      min-height: 56px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-size: 17px;
+      line-height: 1.4;
+      text-align: left;
+      -webkit-appearance: auto;
+      appearance: auto;
+    }
+    #modalRoot .project-detail-body .detail-status-cell {
+      grid-column: 1 / -1;
+    }
+    #modalRoot .project-detail-body .detail-status-select {
+      min-height: 56px;
+      padding: 12px 42px 12px 14px;
+      font-size: 17px;
+    }
+    #modalRoot .project-detail-body .detail-owners {
+      grid-column: 1 / -1;
+    }
+    #modalRoot .project-detail-body .owner-select-row select {
+      min-height: 54px;
+      font-size: 17px;
+    }
+    @media screen and (max-width: 560px) {
+      #modalRoot .project-detail-body .detail-grid {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 12px !important;
+      }
+      #modalRoot .project-detail-body .detail-cell,
+      #modalRoot .project-detail-body .detail-owners,
+      #modalRoot .project-detail-body .detail-status-cell {
+        grid-column: 1 / -1 !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        padding: 14px !important;
+        overflow: hidden !important;
+      }
+      #modalRoot .project-detail-body .detail-date-input,
+      #modalRoot .project-detail-body .detail-status-select {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+        min-height: 54px !important;
+        padding: 11px 12px !important;
+        font-size: 16px !important;
+      }
+      #modalRoot .project-detail-body .detail-date-input {
+        display: block !important;
+        inline-size: 100% !important;
+        max-inline-size: 100% !important;
+      }
+    }
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
