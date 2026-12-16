@@ -1115,6 +1115,46 @@
       if (!response.ok) throw new Error("Session ไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่");
       return await response.json();
     }
+    async function uploadProjectFile(file, projectId, documentType) {
+      if (!supabaseSession?.access_token) throw new Error("ไม่พบ Session กรุณาเข้าสู่ระบบใหม่");
+      if (!file || !file.size) return null;
+      if (file.size > 20 * 1024 * 1024) throw new Error("ไฟล์มีขนาดเกิน 20 MB");
+      const safeName = String(file.name || "document").replace(/[^a-zA-Z0-9._-ก-๙]/g, "_").slice(-120);
+      const path = String(projectId) + "/" + documentType + "/" + Date.now() + "-" + safeName;
+      const url = SUPABASE_PROJECT_URL + "/storage/v1/object/project-files/" + path.split("/").map(encodeURIComponent).join("/");
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + supabaseSession.access_token,
+          "Content-Type": file.type || "application/octet-stream",
+          "x-upsert": "false"
+        },
+        body: file
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.message || result.error || "อัปโหลดไฟล์ไม่สำเร็จ");
+      return { name: file.name, type: file.type || "application/octet-stream", path: path, size: file.size };
+    }
+    async function getProjectFileUrl(file) {
+      if (!file) return "";
+      if (file.data) return file.data;
+      if (!file.path || !supabaseSession?.access_token) return "";
+      const url = SUPABASE_PROJECT_URL + "/storage/v1/object/sign/project-files/" + file.path.split("/").map(encodeURIComponent).join("/");
+      const response = await fetch(url, {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + supabaseSession.access_token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ expiresIn: 3600 })
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.signedURL) throw new Error(result.message || result.error || "สร้างลิงก์ดาวน์โหลดไม่สำเร็จ");
+      return result.signedURL.startsWith("http") ? result.signedURL : SUPABASE_PROJECT_URL + result.signedURL;
+    }
+
     function isAdminAccount(userId) { if (currentProfile && String(userId || "") === String(currentUser || "")) return currentProfile.role === "admin"; return String(userId || "").trim().toLowerCase() === "admin"; }
     function canAccessView(userId, view) {
       return isAdminAccount(userId) || memberViews.includes(view);
@@ -1662,12 +1702,13 @@
         if (!startDate || !endDate) { error.textContent = "กรุณาเลือกวันเริ่มงานและวันจบงานจากปฏิทิน"; return; }
         if (startDate && endDate && endDate < startDate) { error.textContent = "วันจบงานต้องไม่อยู่ก่อนวันเริ่มงาน"; return; }
         const quoteFile = data.get("quotationFile");
+        const projectId = Date.now();
         let quotationAttachment = null;
         if (quoteFile && quoteFile.size) {
-          try { quotationAttachment = { name: quoteFile.name, type: quoteFile.type, data: await readFileAsDataUrl(quoteFile) }; }
-          catch (readError) { error.textContent = readError.message || "อ่านไฟล์ไม่สำเร็จ"; return; }
+          try { quotationAttachment = await uploadProjectFile(quoteFile, projectId, "quotation"); }
+          catch (uploadError) { error.textContent = uploadError.message || "อัปโหลดไฟล์ไม่สำเร็จ"; return; }
         }
-        const project = { id: Date.now(), title: String(data.get("title") || "").trim(), category: String(data.get("category") || "").trim(), owners: owners, owner: owners[0] || "", startDate: startDate, endDate: endDate, due: endDate ? formatDateValue(endDate) : "", status: data.get("status"), progress: 0, description: String(data.get("description") || "").trim(), quotationAttachment: quotationAttachment, icon: "folder", tone: "green", priority: "ปกติ" };
+        const project = { id: projectId, title: String(data.get("title") || "").trim(), category: String(data.get("category") || "").trim(), owners: owners, owner: owners[0] || "", startDate: startDate, endDate: endDate, due: endDate ? formatDateValue(endDate) : "", status: data.get("status"), progress: 0, description: String(data.get("description") || "").trim(), quotationAttachment: quotationAttachment, icon: "folder", tone: "green", priority: "ปกติ" };
         projects.unshift(project);
         if (!saveData()) { projects.shift(); error.textContent = "บันทึกไม่ได้ พื้นที่จัดเก็บในเบราว์เซอร์อาจไม่เพียงพอสำหรับไฟล์นี้"; return; }
         addActivity(currentUser, 'สร้างโปรเจ็กต์ <strong>' + esc(project.title) + '</strong>');
@@ -1687,14 +1728,19 @@
       const file = project[key];
       const fileNameId = inputId + "Name";
       const fileName = file && file.name ? file.name : "ยังไม่มีเอกสารแนบ";
-      const downloadLink = file && file.data
-        ? '<a class="project-attachment-download" href="' + esc(file.data) + '" download="' + esc(file.name || label) + '">ดาวน์โหลดไฟล์</a>'
+      const downloadUrl = file && (file.signedUrl || file.data) ? (file.signedUrl || file.data) : "";
+      const downloadLink = downloadUrl
+        ? '<a class="project-attachment-download" href="' + esc(downloadUrl) + '" target="_blank" rel="noopener" download="' + esc(file.name || label) + '">ดาวน์โหลดไฟล์</a>'
         : '';
       return '<article class="project-attachment-card"><span class="project-attachment-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h8M8 16.5h6"/></svg></span><span class="project-attachment-info"><strong>' + label + '</strong><small id="' + fileNameId + '">' + esc(fileName) + '</small>' + downloadLink + '</span><label class="attachment-browse" for="' + inputId + '">เลือกไฟล์</label><input class="visually-hidden" id="' + inputId + '" type="file"></article>';
     }
-    function showProjectDetail(id) {
+    async function showProjectDetail(id) {
       const p = projects.find(project => String(project.id) === String(id));
       if (!p) return;
+      try {
+        if (p.quotationAttachment?.path) p.quotationAttachment.signedUrl = await getProjectFileUrl(p.quotationAttachment);
+        if (p.poAttachment?.path) p.poAttachment.signedUrl = await getProjectFileUrl(p.poAttachment);
+      } catch (fileError) { showToast(fileError.message || "โหลดลิงก์เอกสารไม่สำเร็จ"); }
       const statusOptions = ["วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"].map(s => '<option ' + (p.status === s ? "selected" : "") + '>' + s + '</option>').join("");
       const selectedOwners = projectOwners(p);
       document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal project-detail-modal" role="dialog" aria-modal="true" aria-label="รายละเอียดโปรเจ็กต์"><div class="modal-head"><div><h2 id="modalTitle">' + esc(p.title) + '</h2><p>' + esc(p.category || "โปรเจ็กต์") + ' · อัปเดตในทีม</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div class="modal-body project-detail-body"><div class="detail-grid"><div class="detail-cell detail-owners"><span>ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "detailOwners", "detailProjectOwner") + '<p class="owner-hint">เพิ่มช่องเพื่อเลือกผู้รับผิดชอบหลายคน</p></div><label class="detail-cell"><span>กำหนดวันเริ่มงาน</span><input class="detail-date-input" id="detailStartDate" type="date" lang="en-GB" required value="' + esc(p.startDate || "") + '"></label><label class="detail-cell"><span>กำหนดวันจบงาน</span><input class="detail-date-input" id="detailEndDate" type="date" lang="en-GB" required value="' + esc(p.endDate || "") + '"></label><label class="detail-cell detail-status-cell"><span>สถานะ</span><select class="detail-status-select" id="detailStatus">' + statusOptions + '</select></label></div><section class="project-documents"><div class="documents-heading"><h3>เอกสารประกอบโครงการ</h3><p>จัดเก็บเอกสารสำคัญสำหรับการดำเนินงาน</p></div><div class="project-attachment-grid">' + projectAttachmentCard(p, "quotationAttachment", "ใบเสนอราคา", "detailQuotationFile") + projectAttachmentCard(p, "poAttachment", "ใบสั่งซื้อ (PO)", "detailPoFile") + '</div></section><section class="project-description-block"><h3>รายละเอียดเพิ่มเติม</h3><textarea class="detail-description-input" id="detailDescription" rows="4" placeholder="กรอกรายละเอียดเพิ่มเติมของโครงการ">' + esc(p.description || "") + '</textarea></section><p class="profile-error" id="detailError" aria-live="polite"></p><div class="modal-actions project-detail-actions"><button class="delete-button hidden" id="deleteProject">ลบโครงการ</button><button class="outline-button" id="closeDetail">ปิด</button><button class="solid-button" id="saveDetail">บันทึกการอัปเดต</button></div></div></section></div>';
@@ -1736,16 +1782,10 @@
         let nextQuotation = p.quotationAttachment || null;
         let nextPo = p.poAttachment || null;
         try {
-          if (pendingAttachmentFiles.quotationAttachment) {
-            const file = pendingAttachmentFiles.quotationAttachment;
-            nextQuotation = { name: file.name, type: file.type, data: await readFileAsDataUrl(file) };
-          }
-          if (pendingAttachmentFiles.poAttachment) {
-            const file = pendingAttachmentFiles.poAttachment;
-            nextPo = { name: file.name, type: file.type, data: await readFileAsDataUrl(file) };
-          }
-        } catch (readError) {
-          error.textContent = readError.message || "อ่านไฟล์ไม่สำเร็จ";
+          if (pendingAttachmentFiles.quotationAttachment) nextQuotation = await uploadProjectFile(pendingAttachmentFiles.quotationAttachment, p.id, "quotation");
+          if (pendingAttachmentFiles.poAttachment) nextPo = await uploadProjectFile(pendingAttachmentFiles.poAttachment, p.id, "po");
+        } catch (uploadError) {
+          error.textContent = uploadError.message || "อัปโหลดไฟล์ไม่สำเร็จ";
           saveButton.disabled = false;
           return;
         }
