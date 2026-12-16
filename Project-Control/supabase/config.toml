@@ -1,0 +1,5 @@
+# Supabase CLI configuration for Project Control.
+# Deploy from the Project-Control directory with:
+# supabase functions deploy username-login
+[functions.username-login]
+verify_jwt = false
