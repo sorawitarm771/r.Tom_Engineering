@@ -1200,6 +1200,21 @@
       });
       try { localStorage.setItem('project-hub-profiles', JSON.stringify(profiles)); localStorage.setItem('project-hub-users', JSON.stringify(users)); } catch (e) { /* cloud data remains available in memory */ }
     }
+    async function callTeamAdminFunction(payload) {
+      if (!supabaseSession?.access_token) throw new Error("ไม่พบ Session กรุณาเข้าสู่ระบบใหม่");
+      const response = await fetch(SUPABASE_PROJECT_URL + "/functions/v1/team_admin", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + supabaseSession.access_token
+        },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.success) throw new Error(result.error || result.message || "จัดการบัญชีสมาชิกไม่สำเร็จ");
+      return result;
+    }
     async function saveSharedProfile(username, profile) {
       if (!supabaseSession?.access_token || !currentAuthUserId) throw new Error('ไม่พบ Session สำหรับบันทึกโปรไฟล์');
       const isOwn = username === currentUser;
@@ -1695,39 +1710,41 @@
     function showAddMemberModal() {
       if (!isAdminAccount(currentUser)) return;
       const newId = nextMemberId();
-      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มสมาชิกทีม</h2><p>สร้างบัญชีใหม่สำหรับใช้งานระบบ</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="addMemberForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชีใหม่</span><div class="profile-id">' + esc(newId) + '</div></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(newId) + '"></label><label class="field full"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" placeholder="เช่น วิศวกรโครงการ"></label><label class="field full"><span class="field-label">ตั้งรหัสผ่าน</span><input name="newPassword" type="password" minlength="1" required placeholder="กำหนดรหัสผ่านให้สมาชิก"></label><p class="profile-error full" id="addMemberError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">เพิ่มสมาชิก</button></div></form></section></div>';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มสมาชิกทีม</h2><p>สร้างบัญชีใหม่สำหรับใช้งานระบบ</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="addMemberForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชีใหม่</span><div class="profile-id">' + esc(newId) + '</div></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(newId) + '"></label><label class="field full"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" placeholder="เช่น วิศวกรโครงการ"></label><label class="field full"><span class="field-label">ตั้งรหัสผ่าน</span><input name="newPassword" type="password" minlength="8" required placeholder="กำหนดรหัสผ่านให้สมาชิก"></label><p class="profile-error full" id="addMemberError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">เพิ่มสมาชิก</button></div></form></section></div>';
       document.getElementById("closeModal").addEventListener("click", closeModal);
       document.getElementById("cancelModal").addEventListener("click", closeModal);
       document.getElementById("modalBackdrop").addEventListener("click", function(event) { if (event.target.id === "modalBackdrop") closeModal(); });
       document.getElementById("addMemberForm").addEventListener("submit", async function(event) {
         event.preventDefault();
-        if (users.includes(newId)) { document.getElementById("addMemberError").textContent = "รหัสบัญชีนี้มีอยู่แล้ว"; return; }
+        const submitButton = event.currentTarget.querySelector('button[type="submit"]');
         const data = new FormData(event.currentTarget);
         const newPassword = String(data.get("newPassword") || "");
-        if (!newPassword) { document.getElementById("addMemberError").textContent = "กรุณากำหนดรหัสผ่าน"; return; }
-        users.push(newId);
-        passwordHashes[newId] = await hashPassword(newPassword);
-        profiles[newId] = { displayName: String(data.get("displayName") || newId).trim() || newId, jobTitle: String(data.get("jobTitle") || "").trim(), phone: "", photo: "" };
-        if (!saveUsers()) {
-          users = users.filter(user => user !== newId);
-          delete profiles[newId];
-          delete passwordHashes[newId];
-          document.getElementById("addMemberError").textContent = "บันทึกบัญชีไม่ได้ในเบราว์เซอร์นี้";
-          return;
-        }
+        const display = String(data.get("displayName") || newId).trim() || newId;
+        const jobTitle = String(data.get("jobTitle") || "").trim();
+        if (newPassword.length < 8) { document.getElementById("addMemberError").textContent = "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"; return; }
+        if (submitButton) { submitButton.disabled = true; submitButton.textContent = "กำลังสร้างบัญชี..."; }
         try {
-          localStorage.setItem("project-hub-profiles", JSON.stringify(profiles));
-          localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
-          localStorage.setItem("project-hub-next-member-number", String(Number(newId.replace("MrTom", "")) + 1));
-        } catch (error) { /* account remains available in this browser session */ }
-        refreshLoginOptions(loginSelect.value);
-        addActivity(currentUser, 'เพิ่มสมาชิก <strong>' + esc(displayName(newId)) + '</strong> (' + esc(newId) + ')');
-        closeModal(); render(); showToast("เพิ่มสมาชิก " + newId + " แล้ว");
+          await callTeamAdminFunction({ action: "create", username: newId, password: newPassword, display_name: display, job_title: jobTitle });
+          await loadSharedProfiles();
+          if (!users.includes(newId)) users.push(newId);
+          try { localStorage.setItem("project-hub-next-member-number", String(Number(newId.replace("MrTom", "")) + 1)); } catch (error) {}
+          addActivity(currentUser, 'เพิ่มสมาชิก <strong>' + esc(display) + '</strong> (' + esc(newId) + ')');
+          closeModal(); render(); showToast("สร้างบัญชีสมาชิก " + newId + " บนระบบกลางแล้ว");
+        } catch (error) {
+          document.getElementById("addMemberError").textContent = error.message || "สร้างบัญชีไม่สำเร็จ";
+          if (submitButton) { submitButton.disabled = false; submitButton.textContent = "เพิ่มสมาชิก"; }
+        }
       });
     }
-    function deleteMember(userId) {
+    async function deleteMember(userId) {
       if (!isAdminAccount(currentUser) || isAdminAccount(userId) || !users.includes(userId)) return;
-      if (!window.confirm("ยืนยันลบสมาชิก " + displayName(userId) + " (" + userId + ") หรือไม่?")) return;
+      if (!window.confirm("ยืนยันลบบัญชีสมาชิก " + displayName(userId) + " (" + userId + ") ออกจากระบบกลางหรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้")) return;
+      try {
+        await callTeamAdminFunction({ action: "delete", username: userId });
+      } catch (error) {
+        showToast(error.message || "ลบบัญชีสมาชิกไม่สำเร็จ");
+        return;
+      }
       const previousUsers = users;
       users = users.filter(user => user !== userId);
       if (!saveUsers()) { users = previousUsers; showToast("บันทึกการลบสมาชิกไม่ได้ในเบราว์เซอร์นี้"); return; }
