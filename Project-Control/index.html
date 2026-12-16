@@ -1084,6 +1084,10 @@
 
     const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
     let currentProfile = null;
+    let supabaseSession = null;
+    const SUPABASE_PROJECT_URL = "https://lvrtrepndcfukioywrmk.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1a1Cj3a8c9DEzT9Uz7xSw_0qMT21jB";
+    const LOGIN_FUNCTION_URL = SUPABASE_PROJECT_URL + "/functions/v1/login_username";
     function isAdminAccount(userId) { if (currentProfile && String(userId || "") === String(currentUser || "")) return currentProfile.role === "admin"; return String(userId || "").trim().toLowerCase() === "admin"; }
     function canAccessView(userId, view) {
       return isAdminAccount(userId) || memberViews.includes(view);
@@ -1764,9 +1768,11 @@
       button.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน");
       button.setAttribute("title", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน");
     }
-    async function openLocalWorkspace(username) {
-      currentProfile = { role: username.toLowerCase() === "admin" ? "admin" : "member" };
+    async function openLocalWorkspace(username, remoteUser) {
+      currentProfile = { role: remoteUser.role, displayName: remoteUser.display_name || username };
       currentUser = username;
+      profiles[username] = { ...(profiles[username] || {}), displayName: remoteUser.display_name || username };
+      if (!users.includes(username)) users.push(username);
       currentView = firstAllowedView(currentUser);
       currentFilter = "ทั้งหมด";
       globalQuery = "";
@@ -1778,12 +1784,12 @@
       render();
     }
     async function performLogin() {
-      const username = loginSelect.value.trim();
+      const username = loginSelect.value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
       const errorBox = document.getElementById("loginError");
       const submitButton = document.getElementById("loginSubmit");
-      if (!username || !users.includes(username)) {
-        errorBox.textContent = "ไม่พบชื่อผู้ใช้นี้ กรุณาตรวจสอบ Username";
+      if (!username) {
+        errorBox.textContent = "กรุณากรอก Username";
         loginSelect.focus(); return;
       }
       if (!password) {
@@ -1793,17 +1799,29 @@
       submitButton.disabled = true;
       submitButton.textContent = "กำลังเข้าสู่ระบบ...";
       try {
-        const savedHash = passwordHashes[username];
-        const enteredHash = await hashPassword(password);
-        if (!savedHash || enteredHash !== savedHash) throw new Error("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
-        await openLocalWorkspace(username);
+        const response = await fetch(LOGIN_FUNCTION_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_PUBLISHABLE_KEY
+          },
+          body: JSON.stringify({ username, password })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.success || !result.session?.access_token) {
+          throw new Error(result.error || "Username หรือ Password ไม่ถูกต้อง");
+        }
+        supabaseSession = result.session;
+        await openLocalWorkspace(username, result.user);
         if (document.getElementById("rememberLogin")?.checked) {
           localStorage.setItem("project-hub-last-user", username);
         } else {
           localStorage.removeItem("project-hub-last-user");
         }
+        document.getElementById("loginPassword").value = "";
         errorBox.textContent = "";
       } catch (error) {
+        supabaseSession = null;
         errorBox.textContent = error.message || "เข้าสู่ระบบไม่สำเร็จ";
       } finally {
         submitButton.disabled = false;
@@ -1817,7 +1835,8 @@
       performLogin().finally(() => { this.dataset.submitting = "false"; });
     });
     window.__projectControlLoginBound = true;
-    document.getElementById("logoutButton").addEventListener("click", function() {
+    document.getElementById("logoutButton").addEventListener("click", async function() {
+      supabaseSession = null;
       currentProfile = null;
       currentUser = "";
       document.getElementById("appShell").classList.add("hidden");
@@ -1875,13 +1894,9 @@
     async function initializeLocalAuth() {
       const button = document.getElementById("loginSubmit");
       try {
-        if (!passwordHashes.Admin) {
-          passwordHashes.Admin = await hashPassword("Admin");
-          localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
-        }
         const lastUser = localStorage.getItem("project-hub-last-user");
-        if (lastUser && users.includes(lastUser)) loginSelect.value = lastUser;
-        showLoginMessage("", false);
+        if (lastUser) loginSelect.value = lastUser;
+        showLoginMessage("เข้าสู่ระบบด้วยบัญชี Supabase ขององค์กร", false);
         render();
       } catch (error) {
         showLoginMessage("เริ่มต้นระบบไม่สำเร็จ: " + (error.message || "กรุณารีเฟรชหน้าเว็บ"), true);
