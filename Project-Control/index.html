@@ -1008,7 +1008,7 @@
       <div class="login-card">
         <h2>เข้าสู่ระบบเพื่อดู Project</h2>
         <form id="loginForm">
-          <label class="field"><span class="field-label">Username</span><input id="loginUser" type="text" placeholder="กรอกชื่อบัญชีผู้ใช้" autocomplete="username" required></label>
+          <label class="field"><span class="field-label">อีเมลสำหรับเข้าสู่ระบบ</span><input id="loginUser" type="email" placeholder="name@company.com" autocomplete="username" required></label>
           <label class="field"><span class="field-label">รหัสผ่าน <button class="text-button" type="button" id="forgotPassword">ลืมรหัสผ่าน?</button></span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password"><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
           <div class="login-options"><label class="check-label"><input type="checkbox" checked> จดจำฉันไว้</label><span>ปลอดภัยสำหรับทีม</span></div>
           <button class="primary-button" type="submit">เข้าสู่ระบบ</button>
@@ -1054,6 +1054,8 @@
   <div id="modalRoot"></div>
   <div id="toastRoot" aria-live="polite"></div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="./supabase-config.js"></script>
   <script>
     const defaultUsers = ["Admin", ...Array.from({ length: 10 }, (_, i) => "MrTom" + (i + 1))];
     let users = loadData("project-hub-users", defaultUsers);
@@ -1083,7 +1085,9 @@
     let globalQuery = "";
 
     const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
-    function isAdminAccount(userId) { return String(userId || "").trim().toLowerCase() === "admin"; }
+    let currentProfile = null;
+    let supabaseClient = null;
+    function isAdminAccount(userId) { return currentProfile?.role === "admin" || String(userId || "").trim().toLowerCase() === "admin"; }
     function canAccessView(userId, view) {
       return isAdminAccount(userId) || memberViews.includes(view);
     }
@@ -1751,60 +1755,91 @@
       field.type = show ? "text" : "password";
       this.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน");
     });
-    document.getElementById("forgotPassword").addEventListener("click", function() {
-      const userId = loginSelect.value;
-      if (!window.confirm("รีเซ็ตรหัสผ่านของ " + userId + " ในเบราว์เซอร์นี้หรือไม่? หลังจากเข้าใช้แล้วสามารถตั้งรหัสใหม่จากปุ่มโปรไฟล์ได้")) return;
-      delete passwordHashes[userId];
-      try {
-        localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
-        document.getElementById("loginPassword").value = "";
-        document.getElementById("loginError").textContent = "รีเซ็ตรหัสผ่านแล้ว เข้าสู่ระบบได้และตั้งรหัสใหม่จากโปรไฟล์";
-      } catch (error) {
-        document.getElementById("loginError").textContent = "รีเซ็ตไม่ได้ในเบราว์เซอร์นี้ กรุณาเปิดเว็บผ่าน HTTPS";
-      }
+    document.getElementById("forgotPassword").addEventListener("click", async function() {
+      const email = loginSelect.value.trim();
+      if (!email) { document.getElementById("loginError").textContent = "กรุณากรอกอีเมลก่อนขอรีเซ็ตรหัสผ่าน"; return; }
+      if (!supabaseClient) { document.getElementById("loginError").textContent = "ระบบเชื่อมต่อยังไม่พร้อม"; return; }
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + window.location.pathname });
+      document.getElementById("loginError").textContent = error ? error.message : "ส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลแล้ว กรุณาตรวจสอบกล่องจดหมาย";
     });
-    document.getElementById("loginForm").addEventListener("submit", async function(e) {
-      e.preventDefault();
-      const requestedUser = loginSelect.value.trim();
-      if (!requestedUser || !users.includes(requestedUser)) {
-        document.getElementById("loginError").textContent = "ไม่พบบัญชีผู้ใช้นี้ กรุณาตรวจสอบ Username หรือแจ้ง Admin ให้สร้างบัญชี";
-        return;
+    async function loadSupabaseWorkspace(user, profile) {
+      currentProfile = profile;
+      currentUser = profile.username;
+      users = [];
+      profiles = {};
+      const { data: profileRows, error: profileError } = await supabaseClient.from("profiles").select("id,username,display_name,job_title,role,active,email").eq("active", true);
+      if (profileError) throw profileError;
+      (profileRows || []).forEach(row => {
+        users.push(row.username);
+        profiles[row.username] = { displayName: row.display_name || row.username, jobTitle: row.job_title || "", email: row.email || "" };
+      });
+      const { data: projectRows, error: projectError } = await supabaseClient.from("projects").select("*").order("updated_at", { ascending: false });
+      if (projectError) throw projectError;
+      projects = (projectRows || []).map(row => ({
+        id: row.id, title: row.title, category: row.category || "", status: row.status,
+        progress: row.progress || 0, startDate: row.start_date || "", endDate: row.end_date || "",
+        due: row.end_date || "", description: row.description || "",
+        owners: (row.owners || []).map(id => (profileRows || []).find(p => p.id === id)?.username).filter(Boolean),
+        owner: (row.owners || []).map(id => (profileRows || []).find(p => p.id === id)?.username).find(Boolean) || "",
+        icon: "folder", tone: "green", priority: "ปกติ"
+      }));
+      const { data: activityRows, error: activityError } = await supabaseClient.from("project_activity").select("id,actor_id,action,created_at").order("created_at", { ascending: false }).limit(100);
+      if (!activityError && isAdminAccount(currentUser)) {
+        activity = (activityRows || []).map(row => ({
+          user: (profileRows || []).find(p => p.id === row.actor_id)?.username || "System",
+          text: esc(row.action), time: new Date(row.created_at).toLocaleString("th-TH"), tone: ""
+        }));
+      } else {
+        activity = [];
       }
-      const savedPasswordHash = passwordHashes[requestedUser];
-      if (savedPasswordHash) {
-        try {
-          if (await hashPassword(document.getElementById("loginPassword").value) !== savedPasswordHash) {
-            document.getElementById("loginError").textContent = "รหัสผ่านไม่ถูกต้อง";
-            return;
-          }
-        } catch (error) {
-          document.getElementById("loginError").textContent = "กรุณาเปิดเว็บผ่าน HTTPS เพื่อยืนยันรหัสผ่าน";
-          return;
-        }
-      }
-      currentUser = requestedUser;
-      try { localStorage.setItem("project-hub-session", currentUser); } catch (error) { /* session persistence may be unavailable */ }
+      currentView = firstAllowedView(currentUser);
+      currentFilter = "ทั้งหมด";
+      globalQuery = "";
+      document.getElementById("globalSearch").value = "";
       syncCurrentUserUI();
-      addActivity(currentUser, "เข้าสู่ระบบ");
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
-      document.getElementById("loginError").textContent = "";
-      currentView = firstAllowedView(currentUser); currentFilter = "ทั้งหมด"; globalQuery = "";
-      try {
-        localStorage.setItem("project-hub-view", currentView);
-        localStorage.setItem("project-hub-view-" + currentUser, currentView);
-        localStorage.setItem("project-hub-filter", currentFilter);
-        localStorage.removeItem("project-hub-search");
-      } catch (error) { /* continue with the default dashboard state */ }
-      document.getElementById("globalSearch").value = "";
       render();
+    }
+    async function handleSupabaseSession(session) {
+      if (!session?.user) return false;
+      const { data: profile, error } = await supabaseClient.from("profiles").select("id,username,display_name,job_title,role,active,email").eq("id", session.user.id).maybeSingle();
+      if (error) throw error;
+      if (!profile || !profile.active) {
+        await supabaseClient.auth.signOut();
+        throw new Error("บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าใช้งาน กรุณาติดต่อ Admin");
+      }
+      await loadSupabaseWorkspace(session.user, profile);
+      return true;
+    }
+    document.getElementById("loginForm").addEventListener("submit", async function(e) {
+      e.preventDefault();
+      const email = loginSelect.value.trim().toLowerCase();
+      const password = document.getElementById("loginPassword").value;
+      const errorBox = document.getElementById("loginError");
+      const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+      if (!supabaseClient) { errorBox.textContent = "โหลดระบบเชื่อมต่อไม่สำเร็จ กรุณารีเฟรชหน้าเว็บ"; return; }
+      submitButton.disabled = true;
+      errorBox.textContent = "กำลังตรวจสอบบัญชี...";
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        await handleSupabaseSession(data.session);
+        errorBox.textContent = "";
+      } catch (error) {
+        errorBox.textContent = error.message || "เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบอีเมลและรหัสผ่าน";
+      } finally {
+        submitButton.disabled = false;
+      }
     });
-    document.getElementById("logoutButton").addEventListener("click", function() {
-      addActivity(currentUser, "ออกจากระบบ");
-      try { localStorage.removeItem("project-hub-session"); } catch (error) { /* continue with logout */ }
+    document.getElementById("logoutButton").addEventListener("click", async function() {
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      currentProfile = null;
+      currentUser = "";
       document.getElementById("appShell").classList.add("hidden");
       document.getElementById("loginScreen").classList.remove("hidden");
       document.getElementById("loginPassword").value = "";
+      document.getElementById("loginUser").value = "";
     });
     document.querySelectorAll(".nav-item[data-view]").forEach(function(button) {
       button.addEventListener("click", function(event) {
@@ -1844,22 +1879,20 @@
       render();
     });
     document.getElementById("noticeButton").addEventListener("click", showNotificationModal);
-    try {
-      const savedUser = localStorage.getItem("project-hub-session");
-      if (users.includes(savedUser)) {
-        currentUser = savedUser;
-        const savedView = localStorage.getItem("project-hub-view-" + currentUser) || localStorage.getItem("project-hub-view");
-        currentView = canAccessView(currentUser, savedView) ? savedView : firstAllowedView(currentUser);
-        currentFilter = localStorage.getItem("project-hub-filter") || "ทั้งหมด";
-        globalQuery = localStorage.getItem("project-hub-search") || "";
-        document.getElementById("globalSearch").value = globalQuery;
-        syncCurrentUserUI();
-        document.getElementById("loginScreen").classList.add("hidden");
-        document.getElementById("appShell").classList.remove("hidden");
-        addActivity(currentUser, "เข้าใช้งานระบบต่อจากเซสชันเดิม");
+    async function initializeSupabase() {
+      render();
+      try {
+        if (!window.supabase?.createClient || !window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey) {
+          throw new Error("ไม่พบค่าตั้งค่า Supabase");
+        }
+        supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
+        const { data: { session } } = await supabaseClient.auth.getSession();
+        if (session) await handleSupabaseSession(session);
+      } catch (error) {
+        document.getElementById("loginError").textContent = "เชื่อมต่อระบบไม่สำเร็จ: " + (error.message || "กรุณาตรวจสอบการตั้งค่า");
       }
-    } catch (error) { /* show the login screen if storage is unavailable */ }
-    render();
+    }
+    initializeSupabase();
   </script>
 </body>
 </html>
