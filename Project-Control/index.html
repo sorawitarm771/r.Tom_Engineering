@@ -3500,6 +3500,92 @@
       }
     }
 
+
+    /* Compact, balanced mobile utility header */
+    @media screen and (max-width: 820px) {
+      .topbar {
+        display: grid !important;
+        grid-template-columns: minmax(0,auto) minmax(0,1fr) !important;
+        align-items: center !important;
+        gap: 10px !important;
+        min-height: 68px !important;
+        margin: 0 0 15px !important;
+        padding: 10px 0 !important;
+        border-bottom: 1px solid #dce4f0 !important;
+        background: rgba(247,249,255,.94) !important;
+      }
+      .breadcrumbs {
+        width: auto !important;
+        min-width: 0 !important;
+        max-width: 145px !important;
+        overflow: hidden !important;
+        color: #7a8aa3 !important;
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+        white-space: nowrap !important;
+        text-overflow: ellipsis !important;
+      }
+      .breadcrumbs strong { color: #1b2d49 !important; }
+      .top-actions {
+        display: grid !important;
+        grid-template-columns: minmax(0,1fr) 38px 38px !important;
+        align-items: center !important;
+        justify-self: stretch !important;
+        gap: 7px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+      }
+      .search-box {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: 0 !important;
+      }
+      .search-box input {
+        display: block !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        height: 40px !important;
+        padding: 0 10px 0 35px !important;
+        border: 1px solid #d9e2ef !important;
+        border-radius: 12px !important;
+        background: #fff !important;
+        font-size: 13px !important;
+        box-shadow: 0 2px 7px rgba(29,49,82,.04) !important;
+      }
+      .search-box svg { left: 11px !important; width: 16px !important; height: 16px !important; }
+      .top-actions .icon-button,
+      .top-actions .avatar {
+        display: grid !important;
+        width: 38px !important;
+        min-width: 38px !important;
+        height: 38px !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        place-items: center !important;
+        border-radius: 12px !important;
+      }
+      .top-actions .avatar { border-radius: 50% !important; overflow: hidden !important; }
+    }
+    @media screen and (max-width: 560px) {
+      .topbar {
+        grid-template-columns: minmax(82px,auto) minmax(0,1fr) !important;
+        gap: 7px !important;
+        min-height: 62px !important;
+        margin-bottom: 13px !important;
+        padding: 9px 0 !important;
+      }
+      .breadcrumbs { max-width: 112px !important; font-size: 12px !important; }
+      .top-actions { grid-template-columns: minmax(0,1fr) 35px 35px !important; gap: 5px !important; }
+      .search-box input { height: 37px !important; padding-left: 31px !important; font-size: 12px !important; }
+      .search-box svg { left: 9px !important; width: 15px !important; height: 15px !important; }
+      .top-actions .icon-button,
+      .top-actions .avatar { width: 35px !important; min-width: 35px !important; height: 35px !important; }
+      .top-actions .icon-button { border-radius: 11px !important; }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
