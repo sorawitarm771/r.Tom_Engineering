@@ -4524,9 +4524,7 @@
         clearAuthSession();
         currentProfile = null;
         currentUser = "";
-        document.body.classList.remove("authenticated");
-        document.getElementById("appShell").classList.add("hidden");
-        document.getElementById("loginScreen").classList.remove("hidden");
+        setAuthScreenVisibility(false);
         const lastUser = localStorage.getItem("project-hub-last-user");
         if (lastUser) loginSelect.value = lastUser;
         showLoginMessage("Session หมดอายุหรือไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่", true);
