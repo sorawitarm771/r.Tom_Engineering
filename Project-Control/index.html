@@ -2560,6 +2560,117 @@
       .search-box { flex-basis: 110px; }
     }
 
+  
+
+    /* READABLE CONTENT SCALE V2 — ALL VIEWS
+       Increase page-content typography consistently without changing icon sizes
+       or flattening the intended bold/regular hierarchy. */
+    :root {
+      --content-font: "Noto Sans Thai", "IBM Plex Sans Thai", Inter, "Segoe UI", Tahoma, sans-serif;
+      --copy-size: 17px;
+      --secondary-size: 15.5px;
+      --label-size: 16px;
+    }
+    html, body, button, input, select, textarea {
+      font-family: var(--content-font) !important;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+    }
+    body {
+      font-size: 17px !important;
+      line-height: 1.7 !important;
+      font-weight: 400 !important;
+    }
+    #pageContent {
+      font-size: var(--copy-size) !important;
+      line-height: 1.7 !important;
+    }
+    #pageContent p,
+    #pageContent li,
+    #pageContent td,
+    #pageContent th,
+    #pageContent dd,
+    #pageContent dt,
+    #pageContent .activity-copy,
+    #pageContent .empty-state,
+    #pageContent .detail-cell,
+    #pageContent .project-info,
+    #pageContent .member-card,
+    #pageContent .team-caption {
+      font-size: var(--copy-size) !important;
+      line-height: 1.7 !important;
+    }
+    #pageContent .page-heading h1 { font-size: clamp(28px, 2.2vw, 34px) !important; line-height: 1.35 !important; }
+    #pageContent .page-heading p,
+    #pageContent .panel-header p,
+    #pageContent .project-info span,
+    #pageContent .member-card span,
+    #pageContent .activity-time,
+    #pageContent .detail-cell span,
+    #pageContent .member-meta,
+    #pageContent .team-caption,
+    #pageContent .progress-label {
+      font-size: var(--secondary-size) !important;
+      line-height: 1.65 !important;
+    }
+    #pageContent .panel-header h2 { font-size: clamp(21px, 1.6vw, 24px) !important; line-height: 1.45 !important; }
+    #pageContent .project-info strong,
+    #pageContent .member-card strong,
+    #pageContent .detail-cell strong,
+    #pageContent .member-meta strong { font-size: 18px !important; line-height: 1.55 !important; }
+    #pageContent .field-label,
+    #pageContent .filter-chip,
+    #pageContent .status,
+    #pageContent .link-button,
+    #pageContent button {
+      font-size: var(--label-size) !important;
+      line-height: 1.5 !important;
+    }
+    #pageContent input,
+    #pageContent select,
+    #pageContent textarea {
+      min-height: 44px;
+      font-size: 16px !important;
+      line-height: 1.55 !important;
+    }
+    #pageContent textarea { min-height: 110px; }
+    .breadcrumbs { font-size: 16px !important; line-height: 1.6 !important; }
+    .search-box input { font-size: 16px !important; }
+    .nav-item { font-size: 16px !important; line-height: 1.5 !important; }
+    .mobile-nav .nav-item { font-size: 14px !important; line-height: 1.35 !important; }
+    .welcome-row h1 { line-height: 1.4 !important; }
+    .welcome-row p { font-size: 17px !important; line-height: 1.7 !important; }
+
+    @media screen and (min-width: 1051px) {
+      :root { --copy-size: 18px; --secondary-size: 16px; --label-size: 16px; }
+      #pageContent .metric-top { font-size: 17px !important; line-height: 1.6 !important; }
+      #pageContent .metric-value strong { font-size: 40px !important; }
+    }
+    @media screen and (min-width: 561px) and (max-width: 1050px) {
+      :root { --copy-size: 17px; --secondary-size: 15.5px; --label-size: 16px; }
+      #pageContent .page-heading h1 { font-size: 30px !important; }
+      #pageContent .metric-top { font-size: 16px !important; }
+      #pageContent .filter-chip, #pageContent .status { font-size: 15px !important; }
+      .mobile-nav .nav-item { font-size: 14px !important; }
+    }
+    @media screen and (max-width: 560px) {
+      :root { --copy-size: 16px; --secondary-size: 14.5px; --label-size: 15px; }
+      body, #pageContent { font-size: 16px !important; line-height: 1.7 !important; }
+      #pageContent .page-heading h1 { font-size: 27px !important; }
+      #pageContent .page-heading p,
+      #pageContent .panel-header p,
+      #pageContent .project-info span,
+      #pageContent .member-card span,
+      #pageContent .activity-time,
+      #pageContent .detail-cell span { font-size: 15px !important; }
+      #pageContent .project-info strong,
+      #pageContent .member-card strong,
+      #pageContent .detail-cell strong { font-size: 17px !important; }
+      #pageContent .filter-chip,
+      #pageContent .status { font-size: 14px !important; }
+      .mobile-nav .nav-item { font-size: 13px !important; }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
