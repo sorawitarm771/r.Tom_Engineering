@@ -1445,6 +1445,14 @@
       .mobile-nav .nav-item.active svg { color: #c8101e !important; }
     }
 
+
+    /* Keep all workspace navigation hidden until a valid session is active */
+    body:not(.authenticated) #appShell,
+    body:not(.authenticated) #appShell .mobile-nav,
+    body:not(.authenticated) .mobile-nav {
+      display: none !important;
+    }
+
   </style>
 </head>
 <body class="auth-loading">
@@ -2615,6 +2623,7 @@
       globalQuery = "";
       const search = document.getElementById("globalSearch");
       if (search) search.value = "";
+      document.body.classList.add("authenticated");
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
       syncCurrentUserUI();
@@ -2688,6 +2697,7 @@
     window.__projectControlLoginBound = true;
     document.getElementById("logoutButton").addEventListener("click", async function() {
       clearAuthSession();
+      document.body.classList.remove("authenticated");
       currentProfile = null;
       currentUser = "";
       document.getElementById("appShell").classList.add("hidden");
@@ -2764,6 +2774,8 @@
         }
         const lastUser = localStorage.getItem("project-hub-last-user");
         if (lastUser) loginSelect.value = lastUser;
+        document.body.classList.remove("authenticated");
+        document.getElementById("appShell").classList.add("hidden");
         document.getElementById("loginScreen").classList.remove("hidden");
         showLoginMessage("เข้าสู่ระบบด้วยบัญชี Supabase ขององค์กร", false);
         render();
@@ -2771,6 +2783,7 @@
         clearAuthSession();
         currentProfile = null;
         currentUser = "";
+        document.body.classList.remove("authenticated");
         document.getElementById("appShell").classList.add("hidden");
         document.getElementById("loginScreen").classList.remove("hidden");
         const lastUser = localStorage.getItem("project-hub-last-user");
