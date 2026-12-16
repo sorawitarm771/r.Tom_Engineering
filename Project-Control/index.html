@@ -1088,6 +1088,32 @@
     const SUPABASE_PROJECT_URL = "https://lvrtrepndcfukioywrmk.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_1a1Cjz3a8c9DEzT9Uz7xSw_0qMT21jB";
     const LOGIN_FUNCTION_URL = SUPABASE_PROJECT_URL + "/functions/v1/login_username";
+    const SESSION_STORAGE_KEY = "project-control-auth-session";
+    function persistAuthSession(session, user) {
+      try { localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ session, user })); return true; }
+      catch (error) { console.error("Could not persist auth session", error); return false; }
+    }
+    function clearAuthSession() {
+      supabaseSession = null;
+      try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (error) { /* ignore storage errors */ }
+    }
+    async function refreshAuthSession(refreshToken) {
+      const response = await fetch(SUPABASE_PROJECT_URL + "/auth/v1/token?grant_type=refresh_token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
+        body: JSON.stringify({ refresh_token: refreshToken })
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || !data.access_token || !data.refresh_token) throw new Error(data.msg || data.message || "Session หมดอายุ กรุณาเข้าสู่ระบบใหม่");
+      return data;
+    }
+    async function validateAuthSession(session) {
+      const response = await fetch(SUPABASE_PROJECT_URL + "/auth/v1/user", {
+        headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + session.access_token }
+      });
+      if (!response.ok) throw new Error("Session ไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่");
+      return await response.json();
+    }
     function isAdminAccount(userId) { if (currentProfile && String(userId || "") === String(currentUser || "")) return currentProfile.role === "admin"; return String(userId || "").trim().toLowerCase() === "admin"; }
     function canAccessView(userId, view) {
       return isAdminAccount(userId) || memberViews.includes(view);
@@ -1812,12 +1838,14 @@
           throw new Error(result.error || "Username หรือ Password ไม่ถูกต้อง");
         }
         supabaseSession = result.session;
-        await openLocalWorkspace(username, result.user);
         if (document.getElementById("rememberLogin")?.checked) {
+          persistAuthSession(result.session, result.user);
           localStorage.setItem("project-hub-last-user", username);
         } else {
+          clearAuthSession();
           localStorage.removeItem("project-hub-last-user");
         }
+        await openLocalWorkspace(username, result.user);
         document.getElementById("loginPassword").value = "";
         errorBox.textContent = "";
       } catch (error) {
@@ -1836,7 +1864,7 @@
     });
     window.__projectControlLoginBound = true;
     document.getElementById("logoutButton").addEventListener("click", async function() {
-      supabaseSession = null;
+      clearAuthSession();
       currentProfile = null;
       currentUser = "";
       document.getElementById("appShell").classList.add("hidden");
@@ -1894,12 +1922,36 @@
     async function initializeLocalAuth() {
       const button = document.getElementById("loginSubmit");
       try {
+        const saved = localStorage.getItem(SESSION_STORAGE_KEY);
+        if (saved) {
+          const stored = JSON.parse(saved);
+          let session = stored.session;
+          const cachedUser = stored.user;
+          if (!session || !session.refresh_token || !cachedUser?.username) throw new Error("ข้อมูล Session ไม่ครบ");
+          const expiresAt = Number(session.expires_at || 0);
+          if (!session.access_token || (expiresAt && expiresAt <= Math.floor(Date.now() / 1000) + 60)) {
+            session = await refreshAuthSession(session.refresh_token);
+          }
+          await validateAuthSession(session);
+          supabaseSession = session;
+          persistAuthSession(session, cachedUser);
+          await openLocalWorkspace(cachedUser.username, cachedUser);
+          showLoginMessage("", false);
+          return;
+        }
         const lastUser = localStorage.getItem("project-hub-last-user");
         if (lastUser) loginSelect.value = lastUser;
         showLoginMessage("เข้าสู่ระบบด้วยบัญชี Supabase ขององค์กร", false);
         render();
       } catch (error) {
-        showLoginMessage("เริ่มต้นระบบไม่สำเร็จ: " + (error.message || "กรุณารีเฟรชหน้าเว็บ"), true);
+        clearAuthSession();
+        currentProfile = null;
+        currentUser = "";
+        document.getElementById("appShell").classList.add("hidden");
+        document.getElementById("loginScreen").classList.remove("hidden");
+        const lastUser = localStorage.getItem("project-hub-last-user");
+        if (lastUser) loginSelect.value = lastUser;
+        showLoginMessage("Session หมดอายุหรือไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่", true);
       } finally {
         if (button) { button.disabled = false; button.textContent = "เข้าสู่ระบบ"; }
       }
