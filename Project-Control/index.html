@@ -1087,6 +1087,18 @@
     const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
     let currentProfile = null;
     let supabaseClient = null;
+    // Register the login-to-dashboard bridge before the rest of UI setup runs.
+    // Function declarations below are hoisted and are called only after page initialization.
+    window.__projectControlOpenSession = async function(session) {
+      if (!session?.user) throw new Error("ไม่พบ Session ผู้ใช้งาน");
+      if (!supabaseClient) {
+        if (!window.supabase?.createClient || !window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey) {
+          throw new Error("ระบบหลักยังเชื่อมต่อ Supabase ไม่สำเร็จ");
+        }
+        supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
+      }
+      await handleSupabaseSession(session);
+    };
     function isAdminAccount(userId) { if (currentProfile && String(userId || "") === String(currentUser || "")) return currentProfile.role === "admin"; return String(userId || "").trim().toLowerCase() === "admin"; }
     function canAccessView(userId, view) {
       return isAdminAccount(userId) || memberViews.includes(view);
