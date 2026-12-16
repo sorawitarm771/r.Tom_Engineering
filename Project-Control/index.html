@@ -3405,6 +3405,101 @@
       .panel-header { padding: 16px; }
     }
 
+
+    /* Login visual refresh: deep navy gradient with red light ribbons */
+    body.auth-loading:before {
+      background:
+        radial-gradient(ellipse at 8% 5%, rgba(17,111,213,.42), transparent 34%),
+        radial-gradient(ellipse at 92% 88%, rgba(220,20,65,.22), transparent 32%),
+        linear-gradient(132deg,#071a3a 0%,#102b55 48%,#11152f 100%) !important;
+      color: #f7f9ff !important;
+    }
+    .login-screen {
+      position: relative;
+      isolation: isolate;
+      min-height: 100vh;
+      min-height: 100svh;
+      width: 100%;
+      display: grid !important;
+      grid-template-columns: minmax(0,1fr) !important;
+      place-items: center !important;
+      overflow: hidden;
+      padding: clamp(18px,4vw,48px);
+      background:
+        radial-gradient(ellipse at 5% 0%,rgba(0,112,220,.42),transparent 38%),
+        radial-gradient(ellipse at 96% 95%,rgba(211,20,67,.24),transparent 35%),
+        linear-gradient(132deg,#061936 0%,#102b55 48%,#11152f 100%) !important;
+    }
+    .login-screen:before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: -24%;
+      right: -8%;
+      width: min(48vw,680px);
+      height: 150%;
+      transform: rotate(38deg);
+      background: linear-gradient(180deg,
+        transparent 0%,
+        rgba(196,14,51,.12) 22%,
+        rgba(255,35,73,.92) 49%,
+        rgba(211,12,57,.55) 62%,
+        rgba(72,13,47,.08) 100%);
+      filter: drop-shadow(0 0 42px rgba(244,28,73,.25));
+      pointer-events: none;
+    }
+    .login-screen:after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -12%;
+      bottom: -43%;
+      width: 72%;
+      height: 72%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse,rgba(244,37,83,.20),transparent 68%);
+      filter: blur(18px);
+      pointer-events: none;
+    }
+    .login-art { display: none !important; }
+    .login-panel {
+      position: relative;
+      z-index: 1;
+      display: grid !important;
+      width: 100%;
+      min-height: 0 !important;
+      place-items: center !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+    .login-card {
+      width: min(100%,460px) !important;
+      padding: clamp(28px,4vw,44px) !important;
+      border: 1px solid rgba(255,255,255,.72) !important;
+      border-radius: 24px !important;
+      background: rgba(255,255,255,.98) !important;
+      box-shadow: 0 28px 80px rgba(0,0,0,.30),0 8px 24px rgba(6,20,48,.16) !important;
+    }
+    .login-card h2 { color: #172944 !important; }
+    .login-card .field-label { color: #293c58 !important; }
+    .login-card .login-card-footer { color: #77849a !important; }
+    @media screen and (max-width:560px) {
+      .login-screen { padding: 20px 17px !important; }
+      .login-screen:before {
+        top: -7%;
+        right: -45%;
+        width: 86vw;
+        height: 115%;
+        opacity: .82;
+      }
+      .login-card {
+        width: 100% !important;
+        max-width: 440px !important;
+        padding: 28px 23px !important;
+        border-radius: 22px !important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
