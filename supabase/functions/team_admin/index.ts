@@ -62,6 +62,32 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ success: false, error: "Username ต้องมี 2–30 ตัว และใช้ a-z, 0-9, จุด, _ หรือ -" }, 400);
     }
 
+
+    if (action === "rename") {
+      const newUsername = cleanUsername(body.new_username);
+      if (!/^[a-z0-9][a-z0-9._-]{1,29}$/.test(newUsername)) return jsonResponse({ success: false, error: "Username ใหม่ต้องมี 2–30 ตัว และใช้ a-z, 0-9, จุด, _ หรือ -" }, 400);
+      if (newUsername === username) return jsonResponse({ success: true, username, new_username: newUsername });
+      const { data: targetProfile, error: targetError } = await adminClient.from("profiles").select("id, username, role").eq("username", username).maybeSingle();
+      if (targetError) throw targetError;
+      if (!targetProfile) return jsonResponse({ success: false, error: "ไม่พบสมาชิกที่ต้องการเปลี่ยน Username" }, 404);
+      if (targetProfile.role === "admin" && targetProfile.id !== authData.user.id) return jsonResponse({ success: false, error: "ไม่อนุญาตให้เปลี่ยน Username ของ Admin คนอื่น" }, 403);
+      const { data: duplicate, error: duplicateError } = await adminClient.from("profiles").select("id").eq("username", newUsername).maybeSingle();
+      if (duplicateError) throw duplicateError;
+      if (duplicate) return jsonResponse({ success: false, error: "Username นี้มีผู้ใช้งานแล้ว" }, 409);
+      const emailDomain = new URL(projectUrl).hostname;
+      const newEmail = newUsername + "@" + emailDomain;
+      const { error: authUpdateError } = await adminClient.auth.admin.updateUserById(targetProfile.id, { email: newEmail, email_confirm: true, user_metadata: { username: newUsername } });
+      if (authUpdateError) return jsonResponse({ success: false, error: "เปลี่ยน Username ในบัญชี Auth ไม่สำเร็จ: " + authUpdateError.message }, 400);
+      const { error: profileUpdateError } = await adminClient.from("profiles").update({ username: newUsername }).eq("id", targetProfile.id);
+      if (profileUpdateError) {
+        const oldEmail = username + "@" + emailDomain;
+        const { error: rollbackError } = await adminClient.auth.admin.updateUserById(targetProfile.id, { email: oldEmail, email_confirm: true, user_metadata: { username } });
+        if (rollbackError) console.error("Username rollback failed:", rollbackError);
+        return jsonResponse({ success: false, error: "บันทึก Username ใน Profile ไม่สำเร็จ: " + profileUpdateError.message }, 500);
+      }
+      return jsonResponse({ success: true, username, new_username: newUsername, user_id: targetProfile.id, message: "เปลี่ยน Username สำเร็จ" });
+    }
+
     if (action === "create") {
       const password = String(body.password || "");
       const displayName = String(body.display_name || username).trim().slice(0, 60) || username;
