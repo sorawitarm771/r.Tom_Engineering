@@ -1864,7 +1864,7 @@
       projectSyncSnapshot.clear();
       projects.forEach(p => projectSyncSnapshot.set(String(p.id), projectSnapshot(p)));
       try { localStorage.setItem('project-hub-projects', JSON.stringify(projects)); } catch (e) { console.warn('Could not cache shared projects', e); }
-      return { remoteCount: remoteProjects.length, migratedCount: localOnly.length };
+      return { remoteCount: remoteProjects.length, migratedCount: 0 };
     }
     async function loadSharedActivity() {
       const rows = await supabaseRequest('activity_logs?select=id,user_id,action,details,created_at&order=created_at.desc&limit=500', { method: 'GET' });
