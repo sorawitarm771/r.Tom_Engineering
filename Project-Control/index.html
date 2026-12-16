@@ -1260,9 +1260,22 @@
             realtimeRefreshTimer = setTimeout(async function() {
               try {
                 const rows = await supabaseRequest("projects?select=id,title,description,status,project_data,created_by,updated_at&order=updated_at.desc", { method: "GET" });
-                projects = (rows || []).map(row => row.project_data && typeof row.project_data === "object"
-                  ? { ...row.project_data, id: row.project_data.id ?? row.id }
-                  : { id: row.id, title: row.title, description: row.description || "", status: row.status || "วางแผน" });
+                const incoming = (rows || []).map(row => ({
+                  ...(row.project_data && typeof row.project_data === "object" ? row.project_data : { title: row.title, description: row.description || "", status: row.status || "วางแผน" }),
+                  id: row.project_data?.id ?? row.id,
+                  _createdBy: row.created_by || null,
+                  _remoteUpdatedAt: row.updated_at || null
+                }));
+                const incomingIds = new Set(incoming.map(p => String(p.id)));
+                const merged = new Map(incoming.map(p => [String(p.id), p]));
+                projects.forEach(local => {
+                  const key = String(local.id);
+                  const isDirty = projectSyncSnapshot.has(key) && projectSnapshot(local) !== projectSyncSnapshot.get(key);
+                  if (isDirty) merged.set(key, local);
+                });
+                projects = Array.from(merged.values()).sort((a,b) => Number(b.id || 0) - Number(a.id || 0));
+                projectSyncSnapshot.clear();
+                projects.forEach(p => { if (!incomingIds.has(String(p.id))) return; projectSyncSnapshot.set(String(p.id), projectSnapshot(p)); });
                 try { localStorage.setItem("project-hub-projects", JSON.stringify(projects)); } catch (e) { console.warn("Realtime cache update failed", e); }
                 render();
                 showToast("มีข้อมูลโครงการอัปเดตจากอุปกรณ์อื่น");
@@ -1863,14 +1876,24 @@
         closeModal(); render(); showToast(quoteFile && quoteFile.size ? "แนบไฟล์สำเร็จ: " + quoteFile.name : "เพิ่มโปรเจ็กต์ใหม่แล้ว");
       });
     }
-    function deleteProject(id) {
+    async function deleteProject(id) {
       if (!isAdminAccount(currentUser)) return;
       const project = projects.find(item => String(item.id) === String(id));
       if (!project) return;
       if (!window.confirm('ยืนยันลบโครงการ "' + project.title + '" หรือไม่?')) return;
-      projects = projects.filter(item => String(item.id) !== String(id));
-      addActivity(currentUser, 'ลบโครงการ <strong>' + esc(project.title) + '</strong>');
-      closeModal(); render(); showToast("ลบโครงการแล้ว");
+      try {
+        if (supabaseSession?.access_token) {
+          await supabaseRequest('projects?id=eq.' + encodeURIComponent(String(id)), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
+        }
+        projects = projects.filter(item => String(item.id) !== String(id));
+        projectSyncSnapshot.delete(String(id));
+        try { localStorage.setItem("project-hub-projects", JSON.stringify(projects)); } catch (e) { /* cache is optional */ }
+        addActivity(currentUser, 'ลบโครงการ <strong>' + esc(project.title) + '</strong>');
+        closeModal(); render(); showToast("ลบโครงการแล้ว");
+      } catch (error) {
+        console.error("Project delete failed", error);
+        showToast("ลบโครงการไม่สำเร็จ: " + (error.message || "ตรวจสอบสิทธิ์ฐานข้อมูล"));
+      }
     }
     function projectAttachmentCard(project, key, label, inputId) {
       const file = project[key];
