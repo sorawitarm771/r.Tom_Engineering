@@ -2671,6 +2671,120 @@
       .mobile-nav .nav-item { font-size: 13px !important; }
     }
 
+  
+
+    /* FINAL BOTTOM NAV FIX — iPhone + iPad
+       No text overlap, no mid-word wrapping, consistent tab sizing. */
+    .mobile-nav {
+      box-sizing: border-box !important;
+      align-items: stretch !important;
+      scrollbar-width: none !important;
+      -ms-overflow-style: none !important;
+      overscroll-behavior-x: contain;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+    }
+    .mobile-nav::-webkit-scrollbar { display: none !important; }
+    .mobile-nav .nav-item {
+      box-sizing: border-box !important;
+      min-width: 0 !important;
+      min-height: 62px !important;
+      flex-direction: column !important;
+      flex-shrink: 0 !important;
+      align-items: center !important;
+      justify-content: center !important;
+      gap: 5px !important;
+      text-align: center !important;
+      white-space: normal !important;
+      overflow: hidden !important;
+      overflow-wrap: normal !important;
+      word-break: keep-all !important;
+      line-height: 1.25 !important;
+      scroll-snap-align: center;
+    }
+    .mobile-nav .nav-label {
+      display: block;
+      max-width: 100%;
+      white-space: normal;
+      overflow-wrap: normal;
+      word-break: keep-all;
+      text-align: center;
+      line-height: 1.25;
+    }
+    .mobile-nav .nav-item svg {
+      display: block !important;
+      flex: 0 0 21px !important;
+      width: 21px !important;
+      height: 21px !important;
+    }
+    .mobile-nav .nav-count {
+      position: absolute;
+      top: 3px;
+      right: 8px;
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 10px;
+      font-size: 10px !important;
+      line-height: 17px !important;
+    }
+
+    /* iPhone: swipeable tabs with short labels and comfortable touch targets. */
+    @media screen and (max-width: 560px) {
+      .mobile-nav {
+        justify-content: flex-start !important;
+        gap: 5px !important;
+        width: 100% !important;
+        max-width: 100vw !important;
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        padding: 7px 9px calc(7px + env(safe-area-inset-bottom)) !important;
+        min-height: calc(68px + env(safe-area-inset-bottom));
+      }
+      .mobile-nav .nav-item {
+        position: relative;
+        flex: 0 0 70px !important;
+        width: 70px !important;
+        max-width: 70px !important;
+        min-height: 54px !important;
+        padding: 5px 3px !important;
+        font-size: 12px !important;
+        line-height: 1.25 !important;
+        white-space: normal !important;
+      }
+      .mobile-nav .nav-label { font-size: 12px !important; }
+      .mobile-nav .nav-item svg { width: 20px !important; height: 20px !important; flex-basis: 20px !important; }
+      .mobile-nav .nav-item.active { border-width: 1.5px !important; border-radius: 12px !important; }
+      .mobile-nav .nav-count { top: 1px; right: 2px; }
+      .main-area { padding-bottom: calc(92px + env(safe-area-inset-bottom)) !important; }
+    }
+
+    /* iPad: all eight tabs share the available width; long labels wrap only at spaces. */
+    @media screen and (min-width: 561px) and (max-width: 1050px) {
+      .mobile-nav {
+        justify-content: space-between !important;
+        gap: 4px !important;
+        overflow: hidden !important;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom)) !important;
+        min-height: calc(78px + env(safe-area-inset-bottom));
+      }
+      .mobile-nav .nav-item {
+        position: relative;
+        flex: 1 1 0 !important;
+        width: 0 !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        min-height: 62px !important;
+        padding: 6px 2px !important;
+        font-size: 13px !important;
+        line-height: 1.3 !important;
+      }
+      .mobile-nav .nav-label { font-size: 13px !important; }
+      .mobile-nav .nav-item svg { width: 21px !important; height: 21px !important; }
+      .mobile-nav .nav-count { top: 0; right: 0; }
+      .main-area { padding-bottom: calc(104px + env(safe-area-inset-bottom)) !important; }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -2722,13 +2836,13 @@
       <div id="pageContent" class="content-wrap"></div>
     </section>
         <nav class="mobile-nav" aria-label="Mobile navigation">
-      <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</button>
-      <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5h6l2 2h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><path d="M3 11h18"/></svg>Project</button>
-      <button class="nav-item" data-view="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/></svg>Koh Larn Monitor</button>
-      <button class="nav-item" data-view="quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h5"/></svg>Quotation</button>
-      <button class="nav-item" data-view="purchaseOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h4"/><path d="m14 16 2 2 4-4"/></svg>Purchase Order</button>
-      <button class="nav-item" data-view="documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h6M8 16.5h8"/></svg>Document</button>
-      <button class="nav-item" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/></svg>Activity Log</button>
+      <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="nav-label">Overview</span></button>
+      <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5h6l2 2h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><path d="M3 11h18"/></svg><span class="nav-label">Project</span></button>
+      <button class="nav-item" data-view="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/></svg><span class="nav-label">Monitor</span></button>
+      <button class="nav-item" data-view="quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h5"/></svg><span class="nav-label">Quote</span></button>
+      <button class="nav-item" data-view="purchaseOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h4"/><path d="m14 16 2 2 4-4"/></svg><span class="nav-label">PO</span></button>
+      <button class="nav-item" data-view="documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h6M8 16.5h8"/></svg><span class="nav-label">Docs</span></button>
+      <button class="nav-item" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/></svg><span class="nav-label">Activity</span></button>
       <button class="nav-item" data-view="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 19.5c.5-3.1 2.6-4.8 6.2-4.8s5.7 1.7 6.2 4.8M16 5.2a3.5 3.5 0 0 1 0 6.7m2.1 2.8c1.9.8 3 2.4 3.2 4.8"/></svg>Team</button>
     </nav>
   </div>
