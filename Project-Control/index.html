@@ -2188,6 +2188,225 @@
       .page-heading p { font-size: 16px !important; }
     }
 
+  
+
+    /* PROFESSIONAL COLOR IDENTITY — NAVY / CORAL
+       Color-system refresh only: retain the existing page structure and behavior. */
+    :root {
+      color-scheme: light;
+      --ink: #17263f;
+      --muted: #697b96;
+      --line: #dfe6f1;
+      --paper: #ffffff;
+      --canvas: #f1f4fb;
+      --green: #287a62;
+      --green-dark: #185744;
+      --mint: #e8f5ef;
+      --mint-strong: #d4eee2;
+      --lime: #e9c46a;
+      --amber: #d98b35;
+      --red: #e54858;
+      --blue: #477fae;
+      --shadow: 0 14px 34px rgba(24, 42, 72, .09);
+    }
+    html, body { background: var(--canvas) !important; color: var(--ink); }
+    body {
+      background:
+        radial-gradient(ellipse at 88% 4%, rgba(93,132,190,.10), transparent 34%),
+        linear-gradient(145deg, #f5f7fd 0%, #edf2fa 52%, #f7f8fc 100%) !important;
+    }
+    .app-shell, #appShell { background: transparent !important; }
+
+    /* Desktop navigation: deep engineering navy with a confident red active state. */
+    .sidebar {
+      color: #edf3ff !important;
+      border-right: 1px solid rgba(255,255,255,.08) !important;
+      background: linear-gradient(180deg, #14243f 0%, #1b3153 58%, #17263f 100%) !important;
+      box-shadow: 8px 0 28px rgba(18,34,60,.10);
+    }
+    .sidebar .brand { border-bottom: 1px solid rgba(220,232,255,.17); }
+    .sidebar .brand-mark { box-shadow: 0 7px 18px rgba(229,72,88,.22); }
+    .workspace-label { color: #9fb1cb !important; }
+    .sidebar .nav-item {
+      color: #c4d0e2 !important;
+      border: 1px solid transparent;
+      transition: background .18s ease, color .18s ease, transform .18s ease;
+    }
+    .sidebar .nav-item:hover {
+      color: #fff !important;
+      background: rgba(255,255,255,.09) !important;
+      transform: translateX(2px);
+    }
+    .sidebar .nav-item.active {
+      color: #fff !important;
+      border-color: rgba(255,255,255,.10) !important;
+      background: linear-gradient(105deg, #e54858 0%, #bd233f 100%) !important;
+      box-shadow: 0 8px 20px rgba(220,54,76,.23);
+    }
+    .sidebar .nav-count {
+      color: #1b2a43 !important;
+      background: #f3f6fc !important;
+      font-weight: 800;
+    }
+    .side-callout {
+      color: #f2f6ff !important;
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.08) !important;
+    }
+    .side-callout p { color: #b6c5d9 !important; }
+    .callout-icon { color: #ffd6a2 !important; background: rgba(241,170,80,.18) !important; }
+    .side-user { border-top-color: rgba(220,232,255,.18) !important; }
+    .side-user-info strong { color: #f5f8ff !important; }
+    .side-user-info span { color: #aabbd2 !important; }
+    .sidebar .icon-button {
+      color: #ffd1d5 !important;
+      border-color: rgba(255,255,255,.18) !important;
+      background: rgba(255,255,255,.08) !important;
+    }
+    .sidebar .icon-button:hover { background: rgba(229,72,88,.22) !important; }
+
+    /* Header and page canvas. */
+    .main-area { background: transparent !important; }
+    .topbar {
+      border-bottom-color: #dce4f0 !important;
+      background: rgba(247,249,254,.66);
+    }
+    .breadcrumbs { color: #8190a8 !important; }
+    .breadcrumbs strong { color: #263b5a !important; }
+    .search-box input {
+      color: #243754 !important;
+      border-color: #d7e0ed !important;
+      background: rgba(255,255,255,.94) !important;
+      box-shadow: 0 2px 7px rgba(29,49,80,.035);
+    }
+    .search-box input:focus {
+      border-color: #6e91c2 !important;
+      box-shadow: 0 0 0 3px rgba(88,126,181,.13) !important;
+    }
+    .notification, .top-actions .icon-button { color: #526985 !important; }
+
+    /* Hero: navy gradient, blue depth and coral highlights. */
+    .welcome-row {
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      padding: 28px 30px !important;
+      margin: 22px 0 20px;
+      border: 1px solid rgba(255,255,255,.16) !important;
+      border-radius: 20px !important;
+      color: #fff !important;
+      background:
+        radial-gradient(ellipse at 82% 20%, rgba(90,132,193,.30), transparent 36%),
+        linear-gradient(112deg, #14243f 0%, #203b62 64%, #2a426c 100%) !important;
+      box-shadow: 0 16px 34px rgba(22,43,75,.17) !important;
+    }
+    .welcome-row:after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      right: -34px;
+      top: -75px;
+      width: 245px;
+      height: 250px;
+      transform: rotate(34deg);
+      border-left: 24px solid rgba(229,72,88,.88);
+      border-right: 24px solid rgba(229,72,88,.30);
+      opacity: .82;
+      pointer-events: none;
+    }
+    .welcome-row h1 { color: #fff !important; }
+    .welcome-row p { color: #d5e0f0 !important; }
+    .welcome-kicker { color: #ff8588 !important; font-weight: 800 !important; }
+
+    /* Metric cards: restrained category colors and a little depth. */
+    .metric-card, .panel {
+      border-color: #dfe6f0 !important;
+      background: rgba(255,255,255,.97) !important;
+      box-shadow: 0 7px 20px rgba(27,47,78,.055) !important;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+    .metric-card:hover, .panel:hover {
+      border-color: #cbd8e9 !important;
+      box-shadow: 0 12px 26px rgba(27,47,78,.09) !important;
+    }
+    .metric-top { color: #5d6f8a !important; }
+    .metric-icon { color: #c92f49 !important; background: #fff0f1 !important; }
+    .metric-icon.warn { color: #b87824 !important; background: #fff4e5 !important; }
+    .metric-icon.blue { color: #3d75a8 !important; background: #eaf2fb !important; }
+    .metric-icon.pink { color: #c44d66 !important; background: #fff0f3 !important; }
+    .metric-change { color: #287a62 !important; }
+    .panel-header h2 { color: #1d2e49 !important; }
+    .panel-header p { color: #8997aa !important; }
+    .filter-chip { color: #61738d !important; border-color: #dfe6ef !important; }
+    .filter-chip.active {
+      color: #bd2944 !important;
+      border-color: #f2c4cc !important;
+      background: #fff0f2 !important;
+    }
+    .project-card {
+      border-color: #e0e7f1 !important;
+      background: #fff !important;
+    }
+    .project-card:hover {
+      border-color: #cbd8e9 !important;
+      box-shadow: 0 8px 20px rgba(28,48,80,.07);
+    }
+    .project-info strong, .member-card strong { color: #1d2e49 !important; }
+    .project-info span, .member-card span { color: #7c8ba2 !important; }
+    .status { border-radius: 999px; }
+    .member-card { border-color: #e1e8f2 !important; background: #fff !important; }
+    .field-label { color: #344965 !important; }
+    .field input, .field select, .field textarea,
+    input, select, textarea {
+      border-color: #dbe4ef;
+      background-color: #fff;
+    }
+    .outline-button {
+      color: #425a78 !important;
+      border-color: #d5dfeb !important;
+      background: #fff !important;
+    }
+    .solid-button, .primary-button, .add-button {
+      color: #fff !important;
+      border-color: #d52f49 !important;
+      background: linear-gradient(105deg, #ed4b5b, #c92343) !important;
+      box-shadow: 0 6px 15px rgba(207,43,69,.18);
+    }
+    .solid-button:hover, .primary-button:hover, .add-button:hover {
+      filter: brightness(.96);
+      box-shadow: 0 9px 20px rgba(207,43,69,.24);
+    }
+    .link-button { color: #c42e49 !important; }
+    .activity-copy { color: #42536c !important; }
+    .activity-time { color: #8a98ab !important; }
+
+    /* Tablet / phone bottom navigation stays light, with red active tab. */
+    .mobile-nav {
+      border-top-color: #dce4f0 !important;
+      background: rgba(255,255,255,.97) !important;
+      box-shadow: 0 -8px 26px rgba(24,43,73,.09) !important;
+    }
+    .mobile-nav .nav-item {
+      color: #64758f !important;
+      border-color: transparent !important;
+      background: transparent !important;
+    }
+    .mobile-nav .nav-item.active {
+      color: #c92343 !important;
+      border-color: #f5c8cf !important;
+      background: linear-gradient(180deg, #fff7f8, #ffedef) !important;
+      box-shadow: 0 3px 10px rgba(205,43,68,.08) !important;
+    }
+    .mobile-nav .nav-item.active svg { color: #c92343 !important; }
+
+    .modal, .modal-backdrop { color: #1d2e49; }
+    .modal { border-color: #dfe6f0 !important; box-shadow: 0 25px 80px rgba(16,33,59,.25) !important; }
+    .toast { box-shadow: 0 9px 24px rgba(18,36,63,.18); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar .nav-item, .metric-card, .panel { transition: none !important; }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
