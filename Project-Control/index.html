@@ -1453,6 +1453,56 @@
       display: none !important;
     }
 
+
+    /* Center member profile photo and identity on phone screens */
+    @media screen and (max-width: 560px) {
+      .team-grid .member-card {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 12px !important;
+        text-align: center !important;
+      }
+      .team-grid .member-top {
+        display: flex !important;
+        flex: 0 0 auto !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        gap: 10px !important;
+        text-align: center !important;
+      }
+      .team-grid .member-top .avatar {
+        display: grid !important;
+        width: 84px !important;
+        height: 84px !important;
+        flex: 0 0 84px !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border-radius: 50% !important;
+      }
+      .team-grid .member-top .avatar-photo {
+        display: block !important;
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+      }
+      .team-grid .member-top > div {
+        width: 100% !important;
+        min-width: 0 !important;
+        text-align: center !important;
+      }
+      .team-grid .member-actions {
+        width: 100% !important;
+        justify-content: center !important;
+      }
+    }
+
   </style>
 </head>
 <body class="auth-loading">
