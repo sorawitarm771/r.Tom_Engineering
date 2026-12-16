@@ -1087,18 +1087,6 @@
     const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
     let currentProfile = null;
     let supabaseClient = null;
-    // Register the login-to-dashboard bridge before the rest of UI setup runs.
-    // Function declarations below are hoisted and are called only after page initialization.
-    window.__projectControlOpenSession = async function(session) {
-      if (!session?.user) throw new Error("ไม่พบ Session ผู้ใช้งาน");
-      if (!supabaseClient) {
-        if (!window.supabase?.createClient || !window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey) {
-          throw new Error("ระบบหลักยังเชื่อมต่อ Supabase ไม่สำเร็จ");
-        }
-        supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
-      }
-      await handleSupabaseSession(session);
-    };
     function isAdminAccount(userId) { if (currentProfile && String(userId || "") === String(currentUser || "")) return currentProfile.role === "admin"; return String(userId || "").trim().toLowerCase() === "admin"; }
     function canAccessView(userId, view) {
       return isAdminAccount(userId) || memberViews.includes(view);
@@ -1832,27 +1820,6 @@
       await loadSupabaseWorkspace(session.user, profile);
       return true;
     }
-    // Allow the standalone mobile login handler to hand its authenticated session to the main app.
-    window.__projectControlOpenSession = async function(session) {
-      if (!supabaseClient) {
-        if (!window.supabase?.createClient || !window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey) {
-          throw new Error("ระบบหลักยังเชื่อมต่อ Supabase ไม่สำเร็จ");
-        }
-        supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
-      }
-      try {
-        await handleSupabaseSession(session);
-      } catch (error) {
-        const box = document.getElementById("loginError");
-        if (box) {
-          box.textContent = "ยืนยันตัวตนสำเร็จ แต่เปิด Dashboard ไม่สำเร็จ: " + (error.message || "ไม่ทราบสาเหตุ");
-          box.style.display = "block";
-          box.style.visibility = "visible";
-          box.style.color = "#b42318";
-        }
-        throw error;
-      }
-    };
     async function performLogin() {
       const email = loginSelect.value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
