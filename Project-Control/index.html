@@ -1191,12 +1191,17 @@
         ? 'profiles?select=id,username,display_name,role,profile_data&order=username.asc'
         : 'profiles?select=id,username,display_name,role,profile_data&id=eq.' + encodeURIComponent(currentAuthUserId);
       const rows = await supabaseRequest(query, { method: 'GET' });
-      (rows || []).forEach(row => {
+      const cloudRows = (rows || []).filter(row => String(row.username || '').trim());
+      if (admin) {
+        // For administrators, Supabase is the source of truth. Replace the cached
+        // member list instead of only appending cloud users to stale localStorage.
+        users = cloudRows.map(row => String(row.username).trim());
+      }
+      cloudRows.forEach(row => {
         const username = String(row.username || '').trim();
-        if (!username) return;
         const extra = row.profile_data && typeof row.profile_data === 'object' ? row.profile_data : {};
         profiles[username] = { ...(profiles[username] || {}), ...extra, displayName: row.display_name || extra.displayName || username, role: row.role || 'employee', authId: row.id };
-        if (!users.includes(username)) users.push(username);
+        if (!admin && !users.includes(username)) users.push(username);
       });
       try { localStorage.setItem('project-hub-profiles', JSON.stringify(profiles)); localStorage.setItem('project-hub-users', JSON.stringify(users)); } catch (e) { /* cloud data remains available in memory */ }
     }
