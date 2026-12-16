@@ -153,3 +153,12 @@ with check (public.current_user_role() = 'admin');
 
 -- IMPORTANT: Create the first Admin profile manually after creating the first Auth user.
 -- Never allow client-side signup to choose the role.
+
+-- Explicit Data API grants. RLS policies above remain the row-level security boundary.
+grant usage on schema public to anon, authenticated;
+grant select on public.public_project_summaries to anon, authenticated;
+grant select, update on public.profiles to authenticated;
+grant insert, update, delete, select on public.profiles to authenticated;
+grant select, insert, update, delete on public.projects to authenticated;
+grant select, insert on public.project_activity to authenticated;
+grant usage, select on sequence public.project_activity_id_seq to authenticated;
