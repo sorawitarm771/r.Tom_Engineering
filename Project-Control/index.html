@@ -1503,6 +1503,49 @@
       }
     }
 
+
+    /* Force uploaded team photos into a true square circle on phones */
+    @media screen and (max-width: 560px) {
+      .team-grid .member-top .avatar,
+      .team-grid .member-card .avatar {
+        position: relative !important;
+        display: block !important;
+        box-sizing: border-box !important;
+        width: 88px !important;
+        min-width: 88px !important;
+        max-width: 88px !important;
+        height: 88px !important;
+        min-height: 88px !important;
+        max-height: 88px !important;
+        aspect-ratio: 1 / 1 !important;
+        flex: 0 0 88px !important;
+        align-self: center !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+        border-radius: 50% !important;
+        line-height: 0 !important;
+      }
+      .team-grid .member-top .avatar-photo,
+      .team-grid .member-card .avatar-photo {
+        position: absolute !important;
+        inset: 0 !important;
+        display: block !important;
+        box-sizing: border-box !important;
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        border: 0 !important;
+        border-radius: 50% !important;
+        object-fit: cover !important;
+        object-position: center !important;
+      }
+    }
+
   </style>
 </head>
 <body class="auth-loading">
