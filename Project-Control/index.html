@@ -1926,7 +1926,7 @@
       const adminManagingOther = isAdminAccount(currentUser) && userId !== currentUser;
       const passwordHint = adminManagingOther ? (passwordHashes[userId] ? "Admin สามารถกำหนดรหัสผ่านใหม่ให้บัญชีนี้ได้" : "บัญชีนี้ยังไม่มีรหัสผ่าน") : (passwordHashes[userId] ? "กรอกรหัสผ่านปัจจุบันก่อนเปลี่ยนรหัส" : "ยังไม่ได้ตั้งรหัสผ่าน สามารถตั้งรหัสใหม่ได้เลย");
       const passwordFields = canManagePassword ? '<div class="field full"><span class="field-label">จัดการรหัสผ่าน</span>' + (!adminManagingOther && passwordHashes[userId] ? '<input name="currentPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านปัจจุบัน">' : '<div class="profile-hint">' + passwordHint + '</div>') + (adminManagingOther ? '<button type="button" class="outline-button" id="resetMemberPassword">รีเซ็ตรหัสผ่าน</button>' : '') + '</div><label class="field"><span class="field-label">รหัสผ่านใหม่</span><input name="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัวอักษร"></label><label class="field"><span class="field-label">ยืนยันรหัสผ่านใหม่</span><input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง"></label><p class="profile-error full" id="profileError" aria-live="polite"></p>' : '';
-      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">แก้ไขข้อมูลสมาชิก</h2><p>เปลี่ยนชื่อ รูปโปรไฟล์ และข้อมูลส่วนตัวได้</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="profileForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชี</span><div class="profile-id">' + esc(userId) + '</div></div><div class="field full"><span class="field-label">รูปโปรไฟล์</span><div class="profile-photo-row"><div class="profile-photo-preview" id="profilePhotoPreview">' + photoPreview + '</div><div class="profile-photo-actions"><label class="outline-button file-picker-button" for="profilePhotoInput">อัปโหลดรูป</label><input class="hidden" id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"><button class="outline-button" type="button" id="removeProfilePhoto">ลบรูป</button><p class="profile-photo-help">รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 8 MB</p></div></div><p class="profile-photo-error" id="profilePhotoError" aria-live="polite"></p></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(profile.displayName || userId) + '" placeholder="ชื่อ-นามสกุล"></label><label class="field"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" value="' + esc(profile.jobTitle || "") + '" placeholder="เช่น วิศวกรโครงการ"></label><label class="field"><span class="field-label">เบอร์โทรศัพท์</span><input name="phone" type="tel" maxlength="30" value="' + esc(profile.phone || "") + '" placeholder="เบอร์ติดต่อ"></label>' + passwordFields + '<p class="profile-error full" id="profileSaveError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">บันทึกข้อมูล</button></div></form></section></div>';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">แก้ไขข้อมูลสมาชิก</h2><p>เปลี่ยนชื่อ รูปโปรไฟล์ และข้อมูลส่วนตัวได้</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="profileForm" class="modal-body"><div class="form-grid"><label class="field full"><span class="field-label">รหัสบัญชี (Username)</span>' + (adminManagingOther ? '<input name="accountUsername" required minlength="2" maxlength="30" pattern="[a-zA-Z0-9._-]+" value="' + esc(userId) + '" placeholder="Username ใหม่">' : '<div class="profile-id">' + esc(userId) + '</div>') + '</label><div class="field full"><span class="field-label">รูปโปรไฟล์</span><div class="profile-photo-row"><div class="profile-photo-preview" id="profilePhotoPreview">' + photoPreview + '</div><div class="profile-photo-actions"><label class="outline-button file-picker-button" for="profilePhotoInput">อัปโหลดรูป</label><input class="hidden" id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"><button class="outline-button" type="button" id="removeProfilePhoto">ลบรูป</button><p class="profile-photo-help">รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 8 MB</p></div></div><p class="profile-photo-error" id="profilePhotoError" aria-live="polite"></p></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(profile.displayName || userId) + '" placeholder="ชื่อ-นามสกุล"></label><label class="field"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" value="' + esc(profile.jobTitle || "") + '" placeholder="เช่น วิศวกรโครงการ"></label><label class="field"><span class="field-label">เบอร์โทรศัพท์</span><input name="phone" type="tel" maxlength="30" value="' + esc(profile.phone || "") + '" placeholder="เบอร์ติดต่อ"></label>' + passwordFields + '<p class="profile-error full" id="profileSaveError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">บันทึกข้อมูล</button></div></form></section></div>';
       document.getElementById("closeModal").addEventListener("click", closeModal);
       document.getElementById("cancelModal").addEventListener("click", closeModal);
       document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
@@ -1965,6 +1965,8 @@
         const newPassword = String(data.get("newPassword") || "");
         const confirmPassword = String(data.get("confirmPassword") || "");
         const currentPassword = String(data.get("currentPassword") || "");
+        const requestedUsername = adminManagingOther ? String(data.get("accountUsername") || userId).trim().toLowerCase() : userId;
+        if (adminManagingOther && !/^[a-z0-9][a-z0-9._-]{1,29}$/.test(requestedUsername)) { document.getElementById("profileSaveError").textContent = "Username ต้องมี 2–30 ตัว และใช้ a-z, 0-9, จุด, _ หรือ -"; return; }
         const errorBox = document.getElementById("profileError");
         if (newPassword || confirmPassword || currentPassword) {
           if (newPassword.length < 8) { errorBox.textContent = "รหัสผ่านใหม่ต้องมีอย่างน้อย 8 ตัวอักษร"; return; }
@@ -1975,17 +1977,34 @@
             localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
           } catch (error) { errorBox.textContent = "เบราว์เซอร์นี้ไม่สามารถบันทึกรหัสผ่านได้ กรุณาเปิดผ่าน HTTPS"; return; }
         }
+
+        if (adminManagingOther && requestedUsername !== userId) {
+          try { await callTeamAdminFunction({ action: "rename", username: userId, new_username: requestedUsername }); }
+          catch (renameError) { document.getElementById("profileSaveError").textContent = renameError.message || "เปลี่ยน Username ไม่สำเร็จ"; return; }
+        }
         const previousProfile = profiles[userId];
         profiles[userId] = { ...(previousProfile || {}), displayName: data.get("displayName").trim(), jobTitle: data.get("jobTitle").trim(), phone: data.get("phone").trim(), photo: pendingPhoto };
+        if (adminManagingOther && requestedUsername !== userId) {
+          users = users.map(name => name === userId ? requestedUsername : name);
+          profiles[requestedUsername] = { ...(profiles[userId] || {}), authId: profiles[userId]?.authId };
+          delete profiles[userId];
+          projects.forEach(project => {
+            if (Array.isArray(project.owners)) project.owners = project.owners.map(owner => owner === userId ? requestedUsername : owner);
+            if (project.owner === userId) project.owner = requestedUsername;
+          });
+        }
         try {
           localStorage.setItem("project-hub-profiles", JSON.stringify(profiles));
-          await saveSharedProfile(userId, profiles[userId]);
+          await saveSharedProfile(requestedUsername, profiles[requestedUsername] || profiles[userId]);
         } catch (error) {
           if (previousProfile) profiles[userId] = previousProfile; else delete profiles[userId];
           document.getElementById("profileSaveError").textContent = error.message || "บันทึกข้อมูลโปรไฟล์ลงฐานข้อมูลกลางไม่สำเร็จ";
           return;
         }
         if (currentUser === userId) syncCurrentUserUI();
+        if (adminManagingOther && requestedUsername !== userId) {
+          try { localStorage.setItem("project-hub-users", JSON.stringify(users)); localStorage.setItem("project-hub-profiles", JSON.stringify(profiles)); saveData(); } catch (e) { /* cloud data already saved */ }
+        }
         const selected = loginSelect.value;
         loginSelect.innerHTML = users.map(u => '<option value="' + u + '">' + esc(displayName(u)) + '</option>').join("");
         loginSelect.value = selected;
