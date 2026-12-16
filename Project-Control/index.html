@@ -1429,7 +1429,7 @@
           .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, function() {
             clearTimeout(realtimeRefreshTimer);
             realtimeRefreshTimer = setTimeout(async function() {
-              try { await loadSharedProfiles(); syncCurrentUserUI(); render(); showToast("ข้อมูลสมาชิกอัปเดตจากอุปกรณ์อื่น"); }
+              try { await loadSharedProfiles(); syncCurrentUserUI(); render(); showToast("อัปเดตข้อมูลสมาชิกเรียบร้อย"); }
               catch (error) { console.error("Profile realtime refresh failed", error); }
             }, 300);
           })
