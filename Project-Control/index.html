@@ -1009,9 +1009,9 @@
         <h2>เข้าสู่ระบบเพื่อดู Project</h2>
         <form id="loginForm" novalidate>
           <label class="field"><span class="field-label">อีเมลสำหรับเข้าสู่ระบบ</span><input id="loginUser" type="email" placeholder="name@company.com" autocomplete="username" required></label>
-          <label class="field"><span class="field-label">รหัสผ่าน <button class="text-button" type="button" id="forgotPassword">ลืมรหัสผ่าน?</button></span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password"><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
+          <label class="field"><span class="field-label">รหัสผ่าน <button class="text-button" type="button" id="forgotPassword">ลืมรหัสผ่าน?</button></span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
           <div class="login-options"><label class="check-label"><input type="checkbox" checked> จดจำฉันไว้</label><span>ปลอดภัยสำหรับทีม</span></div>
-          <button class="primary-button" id="loginSubmit" type="button">เข้าสู่ระบบ</button>
+          <button class="primary-button" id="loginSubmit" type="submit">เข้าสู่ระบบ</button>
           <p id="loginError" class="login-error" aria-live="polite"></p>
         </form>
         <div class="login-card-footer">MR.TOM ENGINEERING COMPANY LIMITED</div>
@@ -1054,7 +1054,7 @@
   <div id="modalRoot"></div>
   <div id="toastRoot" aria-live="polite"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
   <script src="./supabase-config.js"></script>
   <script>
     const defaultUsers = ["Admin", ...Array.from({ length: 10 }, (_, i) => "MrTom" + (i + 1))];
@@ -1845,10 +1845,11 @@
         submitButton.textContent = "เข้าสู่ระบบ";
       }
     }
-    document.getElementById("loginSubmit").addEventListener("click", performLogin);
     document.getElementById("loginForm").addEventListener("submit", function(e) {
       e.preventDefault();
-      performLogin();
+      if (this.dataset.submitting === "true") return;
+      this.dataset.submitting = "true";
+      performLogin().finally(() => { this.dataset.submitting = "false"; });
     });
     document.getElementById("logoutButton").addEventListener("click", async function() {
       if (supabaseClient) await supabaseClient.auth.signOut();
@@ -1897,19 +1898,52 @@
       render();
     });
     document.getElementById("noticeButton").addEventListener("click", showNotificationModal);
+    function showLoginMessage(message, isError) {
+      const box = document.getElementById("loginError");
+      if (!box) return;
+      box.textContent = message || "";
+      box.style.display = message ? "block" : "";
+      box.style.visibility = "visible";
+      box.style.opacity = "1";
+      box.style.color = isError === false ? "#18794e" : "#b42318";
+    }
+    function loadSupabaseSdk() {
+      if (window.supabase?.createClient) return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/@supabase/supabase-js@2";
+        script.onload = () => window.supabase?.createClient ? resolve() : reject(new Error("โหลด Supabase SDK ไม่สำเร็จ"));
+        script.onerror = () => reject(new Error("โหลดไลบรารี Supabase ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ตหรือส่วนขยายบล็อก"));
+        document.head.appendChild(script);
+      });
+    }
     async function initializeSupabase() {
-      render();
+      const button = document.getElementById("loginSubmit");
+      if (button) { button.disabled = true; button.textContent = "กำลังเชื่อมต่อ..."; }
       try {
-        if (!window.supabase?.createClient || !window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey) {
-          throw new Error("ไม่พบค่าตั้งค่า Supabase");
+        await loadSupabaseSdk();
+        if (!window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey) {
+          throw new Error("ไม่พบ Project URL หรือ Publishable Key ใน supabase-config.js");
         }
         supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
-        const { data: { session } } = await supabaseClient.auth.getSession();
-        if (session) await handleSupabaseSession(session);
+        const { data, error } = await supabaseClient.auth.getSession();
+        if (error) throw error;
+        if (data?.session) await handleSupabaseSession(data.session);
+        else showLoginMessage("พร้อมเข้าสู่ระบบ กรุณากรอกอีเมลและรหัสผ่าน", false);
+        render();
       } catch (error) {
-        document.getElementById("loginError").textContent = "เชื่อมต่อระบบไม่สำเร็จ: " + (error.message || "กรุณาตรวจสอบการตั้งค่า");
+        console.error("Project Control initialization failed:", error);
+        showLoginMessage("ระบบเริ่มต้นไม่สำเร็จ: " + (error.message || "กรุณารีเฟรชหน้าเว็บ"), true);
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "เข้าสู่ระบบ"; }
       }
     }
+    window.addEventListener("error", function(event) {
+      console.error("Project Control script error:", event.error || event.message);
+      if (document.getElementById("loginScreen") && !document.getElementById("loginScreen").classList.contains("hidden")) {
+        showLoginMessage("หน้าเว็บพบข้อผิดพลาดของสคริปต์ กรุณารีเฟรชหน้าเว็บ หากยังพบปัญหาให้ส่งภาพนี้ให้ผู้ดูแล", true);
+      }
+    });
     initializeSupabase();
   </script>
 </body>
