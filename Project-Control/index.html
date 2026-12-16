@@ -3012,6 +3012,146 @@
       .main-area { padding-bottom: calc(98px + env(safe-area-inset-bottom)) !important; }
     }
 
+  
+
+    /* LOGIN PAGE V2 — high-specificity overrides to replace the previous dark cover */
+    html body #loginScreen.login-screen {
+      display: grid !important;
+      grid-template-columns: 1fr !important;
+      place-items: center !important;
+      min-height: 100vh !important;
+      min-height: 100svh !important;
+      padding: clamp(22px, 5vw, 72px) !important;
+      overflow: auto !important;
+      background-color: #eaf0f8 !important;
+      background-image:
+        radial-gradient(ellipse at 8% 15%, rgba(47, 111, 190, .22) 0%, transparent 35%),
+        radial-gradient(ellipse at 92% 82%, rgba(219, 42, 68, .16) 0%, transparent 32%),
+        radial-gradient(ellipse at 76% 8%, rgba(110, 145, 207, .18) 0%, transparent 28%),
+        linear-gradient(135deg, #f5f8fc 0%, #e7edf6 52%, #f2f4f8 100%) !important;
+    }
+    html body #loginScreen .login-art { display: none !important; }
+    html body #loginScreen .login-panel {
+      display: grid !important;
+      place-items: center !important;
+      width: 100% !important;
+      min-height: 0 !important;
+      padding: 0 !important;
+      background: transparent !important;
+    }
+    html body #loginScreen .login-card {
+      box-sizing: border-box !important;
+      position: relative !important;
+      width: min(100%, 540px) !important;
+      margin: 0 auto !important;
+      padding: clamp(32px, 5vw, 54px) !important;
+      border: 1px solid #dce4ef !important;
+      border-top: 1px solid #dce4ef !important;
+      border-radius: 24px !important;
+      background: rgba(255,255,255,.97) !important;
+      box-shadow: 0 26px 70px rgba(35, 57, 91, .16), 0 5px 16px rgba(35,57,91,.06) !important;
+      overflow: hidden !important;
+    }
+    html body #loginScreen .login-card::before,
+    html body #loginScreen .login-card::after {
+      content: none !important;
+      display: none !important;
+      border: 0 !important;
+      background: none !important;
+    }
+    html body #loginScreen .login-card h2 {
+      margin: 0 0 30px !important;
+      color: #1c2d49 !important;
+      font-size: clamp(27px, 3vw, 33px) !important;
+      font-weight: 750 !important;
+      line-height: 1.4 !important;
+      letter-spacing: -.5px !important;
+    }
+    html body #loginScreen .field { margin: 0 0 23px !important; }
+    html body #loginScreen .field-label {
+      margin-bottom: 9px !important;
+      color: #263a58 !important;
+      font-size: 16px !important;
+      font-weight: 700 !important;
+    }
+    html body #loginScreen .field input {
+      box-sizing: border-box !important;
+      width: 100% !important;
+      min-height: 58px !important;
+      padding: 15px 17px !important;
+      border: 1px solid #d5deeb !important;
+      border-radius: 13px !important;
+      background: #fff !important;
+      color: #1d2e49 !important;
+      font-size: 17px !important;
+      box-shadow: inset 0 1px 2px rgba(25,45,75,.025) !important;
+    }
+    html body #loginScreen .field input:focus {
+      border-color: #4779b5 !important;
+      box-shadow: 0 0 0 4px rgba(71,121,181,.13) !important;
+      outline: none !important;
+    }
+    html body #loginScreen .field input::placeholder { color: #98a6b8 !important; opacity: 1 !important; }
+    html body #loginScreen .password-wrap input { padding-right: 54px !important; }
+    html body #loginScreen .password-toggle { right: 14px !important; color: #70819a !important; }
+    html body #loginScreen .login-options {
+      display: flex !important;
+      justify-content: flex-start !important;
+      margin: 2px 0 26px !important;
+      color: #52627b !important;
+      font-size: 16px !important;
+    }
+    html body #loginScreen .check-label {
+      display: inline-flex !important;
+      align-items: center !important;
+      gap: 10px !important;
+      color: #52627b !important;
+      font-size: 16px !important;
+      cursor: pointer !important;
+    }
+    html body #loginScreen .check-label input {
+      width: 18px !important;
+      height: 18px !important;
+      margin: 0 !important;
+      accent-color: #c8102e !important;
+    }
+    html body #loginScreen .primary-button {
+      min-height: 58px !important;
+      border: 0 !important;
+      border-radius: 13px !important;
+      background: linear-gradient(105deg, #e93650 0%, #bd1535 100%) !important;
+      box-shadow: 0 10px 22px rgba(189,21,53,.20) !important;
+      color: #fff !important;
+      font-size: 18px !important;
+      font-weight: 750 !important;
+    }
+    html body #loginScreen .primary-button:hover {
+      filter: brightness(1.06) !important;
+      transform: translateY(-1px) !important;
+    }
+    html body #loginScreen .login-card-footer {
+      margin-top: 27px !important;
+      padding-top: 19px !important;
+      border-top: 1px solid #e8edf4 !important;
+      color: #748197 !important;
+      font-size: 12px !important;
+      font-weight: 750 !important;
+      letter-spacing: .7px !important;
+      text-align: center !important;
+    }
+    @media (max-width: 560px) {
+      html body #loginScreen.login-screen { padding: 18px !important; }
+      html body #loginScreen .login-card {
+        width: 100% !important;
+        padding: 28px 22px !important;
+        border-radius: 20px !important;
+      }
+      html body #loginScreen .login-card h2 { margin-bottom: 25px !important; font-size: 25px !important; }
+      html body #loginScreen .field input { min-height: 55px !important; font-size: 16px !important; }
+      html body #loginScreen .primary-button { min-height: 55px !important; font-size: 17px !important; }
+      html body #loginScreen .login-card-footer { font-size: 10px !important; }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
