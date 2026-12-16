@@ -1008,7 +1008,7 @@
       <div class="login-card">
         <h2>เข้าสู่ระบบเพื่อดู Project</h2>
         <form id="loginForm">
-          <label class="field"><span class="field-label">บัญชีผู้ใช้</span><select id="loginUser" aria-label="บัญชีผู้ใช้"></select></label>
+          <label class="field"><span class="field-label">Username</span><input id="loginUser" type="text" placeholder="กรอกชื่อบัญชีผู้ใช้" autocomplete="username" required></label>
           <label class="field"><span class="field-label">รหัสผ่าน <button class="text-button" type="button" id="forgotPassword">ลืมรหัสผ่าน?</button></span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password"><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
           <div class="login-options"><label class="check-label"><input type="checkbox" checked> จดจำฉันไว้</label><span>ปลอดภัยสำหรับทีม</span></div>
           <button class="primary-button" type="submit">เข้าสู่ระบบ</button>
@@ -1390,8 +1390,8 @@
       return "MrTom" + (highest + 1);
     }
     function refreshLoginOptions(selectedUser) {
-      loginSelect.innerHTML = users.map(user => '<option value="' + esc(user) + '">' + esc(displayName(user)) + '</option>').join("");
-      loginSelect.value = users.includes(selectedUser) ? selectedUser : "Admin";
+      // Username is entered manually; preserve the text field instead of rebuilding a dropdown.
+      if (typeof selectedUser === "string" && selectedUser) loginSelect.value = selectedUser;
     }
     function showAddMemberModal() {
       if (!isAdminAccount(currentUser)) return;
@@ -1744,7 +1744,7 @@
     }
 
     const loginSelect = document.getElementById("loginUser");
-    loginSelect.innerHTML = users.map(u => '<option value="' + u + '">' + esc(displayName(u)) + '</option>').join("");
+    loginSelect.value = "";
     document.getElementById("togglePassword").addEventListener("click", function() {
       const field = document.getElementById("loginPassword");
       const show = field.type === "password";
@@ -1765,7 +1765,11 @@
     });
     document.getElementById("loginForm").addEventListener("submit", async function(e) {
       e.preventDefault();
-      const requestedUser = loginSelect.value;
+      const requestedUser = loginSelect.value.trim();
+      if (!requestedUser || !users.includes(requestedUser)) {
+        document.getElementById("loginError").textContent = "ไม่พบบัญชีผู้ใช้นี้ กรุณาตรวจสอบ Username หรือแจ้ง Admin ให้สร้างบัญชี";
+        return;
+      }
       const savedPasswordHash = passwordHashes[requestedUser];
       if (savedPasswordHash) {
         try {
