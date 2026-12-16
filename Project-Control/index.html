@@ -1009,8 +1009,8 @@
         <h2>เข้าสู่ระบบเพื่อดู Project</h2>
         <form id="loginForm" novalidate>
           <label class="field"><span class="field-label">ชื่อผู้ใช้</span><input id="loginUser" type="text" placeholder="กรอกชื่อผู้ใช้" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-          <label class="field"><span class="field-label">รหัสผ่าน <button class="text-button" type="button" id="forgotPassword">ลืมรหัสผ่าน?</button></span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
-          <div class="login-options"><label class="check-label"><input type="checkbox" checked> จดจำฉันไว้</label><span>ปลอดภัยสำหรับทีม</span></div>
+          <label class="field"><span class="field-label">รหัสผ่าน</span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
+          <div class="login-options"><label class="check-label"><input type="checkbox" id="rememberLogin" checked> จดจำฉันไว้ในเบราว์เซอร์นี้</label><span>โหมดใช้งานภายในเครื่อง</span></div><p class="login-hint">เริ่มต้นใช้งาน: Username <strong>Admin</strong> / Password <strong>Admin</strong></p>
           <button class="primary-button" id="loginSubmit" type="submit">เข้าสู่ระบบ</button>
           <p id="loginError" class="login-error" aria-live="polite"></p>
         </form>
@@ -1054,8 +1054,6 @@
   <div id="modalRoot"></div>
   <div id="toastRoot" aria-live="polite"></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2';"></script>
-  <script src="./supabase-config.js"></script>
   <script>
     const defaultUsers = ["Admin", ...Array.from({ length: 10 }, (_, i) => "MrTom" + (i + 1))];
     let users = loadData("project-hub-users", defaultUsers);
@@ -1400,24 +1398,29 @@
     function showAddMemberModal() {
       if (!isAdminAccount(currentUser)) return;
       const newId = nextMemberId();
-      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มสมาชิกทีม</h2><p>สร้างบัญชีใหม่สำหรับใช้งานระบบ</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="addMemberForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชีใหม่</span><div class="profile-id">' + esc(newId) + '</div></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(newId) + '"></label><label class="field full"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" placeholder="เช่น วิศวกรโครงการ"></label><p class="profile-error full" id="addMemberError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">เพิ่มสมาชิก</button></div></form></section></div>';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มสมาชิกทีม</h2><p>สร้างบัญชีใหม่สำหรับใช้งานระบบ</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="addMemberForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชีใหม่</span><div class="profile-id">' + esc(newId) + '</div></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(newId) + '"></label><label class="field full"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" placeholder="เช่น วิศวกรโครงการ"></label><label class="field full"><span class="field-label">ตั้งรหัสผ่าน</span><input name="newPassword" type="password" minlength="1" required placeholder="กำหนดรหัสผ่านให้สมาชิก"></label><p class="profile-error full" id="addMemberError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">เพิ่มสมาชิก</button></div></form></section></div>';
       document.getElementById("closeModal").addEventListener("click", closeModal);
       document.getElementById("cancelModal").addEventListener("click", closeModal);
       document.getElementById("modalBackdrop").addEventListener("click", function(event) { if (event.target.id === "modalBackdrop") closeModal(); });
-      document.getElementById("addMemberForm").addEventListener("submit", function(event) {
+      document.getElementById("addMemberForm").addEventListener("submit", async function(event) {
         event.preventDefault();
         if (users.includes(newId)) { document.getElementById("addMemberError").textContent = "รหัสบัญชีนี้มีอยู่แล้ว"; return; }
         const data = new FormData(event.currentTarget);
+        const newPassword = String(data.get("newPassword") || "");
+        if (!newPassword) { document.getElementById("addMemberError").textContent = "กรุณากำหนดรหัสผ่าน"; return; }
         users.push(newId);
+        passwordHashes[newId] = await hashPassword(newPassword);
         profiles[newId] = { displayName: String(data.get("displayName") || newId).trim() || newId, jobTitle: String(data.get("jobTitle") || "").trim(), phone: "", photo: "" };
         if (!saveUsers()) {
           users = users.filter(user => user !== newId);
           delete profiles[newId];
+          delete passwordHashes[newId];
           document.getElementById("addMemberError").textContent = "บันทึกบัญชีไม่ได้ในเบราว์เซอร์นี้";
           return;
         }
         try {
           localStorage.setItem("project-hub-profiles", JSON.stringify(profiles));
+          localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
           localStorage.setItem("project-hub-next-member-number", String(Number(newId.replace("MrTom", "")) + 1));
         } catch (error) { /* account remains available in this browser session */ }
         refreshLoginOptions(loginSelect.value);
@@ -1756,110 +1759,47 @@
       this.setAttribute("aria-label", show ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน");
     });
     window.__projectControlEyeBound = true;
-    document.getElementById("forgotPassword").addEventListener("click", async function() {
-      const username = loginSelect.value.trim();
-      const box = document.getElementById("loginError");
-      if (!username) { box.textContent = "กรุณากรอกชื่อผู้ใช้ก่อนขอรีเซ็ตรหัสผ่าน"; return; }
-      if (!supabaseClient) { box.textContent = "ระบบเชื่อมต่อยังไม่พร้อม"; return; }
-      this.disabled = true;
-      try {
-        const { data, error } = await supabaseClient.functions.invoke("username-login", { body: { action: "reset", username, redirectTo: window.location.origin + window.location.pathname } });
-        if (error) throw error;
-        box.textContent = data?.message || "หากพบชื่อผู้ใช้นี้ ระบบจะส่งลิงก์รีเซ็ตรหัสผ่านไปยังอีเมลที่ลงทะเบียนไว้";
-      } catch (error) {
-        box.textContent = error.message || "ส่งคำขอรีเซ็ตรหัสผ่านไม่สำเร็จ";
-      } finally { this.disabled = false; }
-    });
-    async function loadSupabaseWorkspace(user, profile) {
-      const loginStatus = document.getElementById("loginError");
-      const stage = message => { if (loginStatus) { loginStatus.textContent = message; loginStatus.style.display = "block"; loginStatus.style.color = "#18794e"; } };
-      stage("เข้าสู่ระบบแล้ว · กำลังโหลดโปรไฟล์...");
-      currentProfile = profile;
-      currentUser = profile.username;
-      users = [];
-      profiles = {};
-      const { data: profileRows, error: profileError } = await supabaseClient.from("profiles").select("id,username,display_name,job_title,role,active,email").eq("active", true);
-      if (profileError) throw new Error("โหลดรายชื่อผู้ใช้ไม่สำเร็จ: " + profileError.message);
-      (profileRows || []).forEach(row => {
-        users.push(row.username);
-        profiles[row.username] = { displayName: row.display_name || row.username, jobTitle: row.job_title || "", email: row.email || "" };
-      });
-      stage("โหลดโปรไฟล์สำเร็จ · กำลังโหลดโครงการ...");
-      const { data: projectRows, error: projectError } = await supabaseClient.from("projects").select("*").order("updated_at", { ascending: false });
-      if (projectError) throw new Error("โหลดข้อมูลโครงการไม่สำเร็จ: " + projectError.message);
-      projects = (projectRows || []).map(row => ({
-        id: row.id, title: row.title, category: row.category || "", status: row.status,
-        progress: row.progress || 0, startDate: row.start_date || "", endDate: row.end_date || "",
-        due: row.end_date || "", description: row.description || "",
-        owners: (row.owners || []).map(id => (profileRows || []).find(p => p.id === id)?.username).filter(Boolean),
-        owner: (row.owners || []).map(id => (profileRows || []).find(p => p.id === id)?.username).find(Boolean) || "",
-        icon: "folder", tone: "green", priority: "ปกติ"
-      }));
-      stage("โหลดโครงการสำเร็จ · กำลังเปิด Dashboard...");
-      const { data: activityRows, error: activityError } = await supabaseClient.from("project_activity").select("id,actor_id,action,created_at").order("created_at", { ascending: false }).limit(100);
-      if (!activityError && isAdminAccount(currentUser)) {
-        activity = (activityRows || []).map(row => ({
-          user: (profileRows || []).find(p => p.id === row.actor_id)?.username || "System",
-          text: esc(row.action), time: new Date(row.created_at).toLocaleString("th-TH"), tone: ""
-        }));
-      } else {
-        activity = [];
-        if (activityError) console.warn("Activity log unavailable:", activityError.message);
-      }
+    async function openLocalWorkspace(username) {
+      currentProfile = { role: username.toLowerCase() === "admin" ? "admin" : "member" };
+      currentUser = username;
       currentView = firstAllowedView(currentUser);
       currentFilter = "ทั้งหมด";
       globalQuery = "";
       const search = document.getElementById("globalSearch");
       if (search) search.value = "";
-      syncCurrentUserUI();
       document.getElementById("loginScreen").classList.add("hidden");
       document.getElementById("appShell").classList.remove("hidden");
+      syncCurrentUserUI();
       render();
-    }
-    async function handleSupabaseSession(session) {
-      if (!session?.user) return false;
-      const { data: profile, error } = await supabaseClient.from("profiles").select("id,username,display_name,job_title,role,active,email").eq("id", session.user.id).maybeSingle();
-      if (error) throw error;
-      if (!profile || !profile.active) {
-        await supabaseClient.auth.signOut();
-        throw new Error("บัญชีนี้ยังไม่ได้รับสิทธิ์เข้าใช้งาน กรุณาติดต่อ Admin");
-      }
-      await loadSupabaseWorkspace(session.user, profile);
-      return true;
     }
     async function performLogin() {
       const username = loginSelect.value.trim();
       const password = document.getElementById("loginPassword").value;
       const errorBox = document.getElementById("loginError");
       const submitButton = document.getElementById("loginSubmit");
-      if (!username || !/^[a-zA-Z0-9._-]{2,40}$/.test(username)) {
-        errorBox.textContent = "กรุณากรอกชื่อผู้ใช้ (ใช้ตัวอักษรภาษาอังกฤษ ตัวเลข จุด ขีดกลาง หรือขีดล่าง)";
+      if (!username || !users.includes(username)) {
+        errorBox.textContent = "ไม่พบชื่อผู้ใช้นี้ กรุณาตรวจสอบ Username";
         loginSelect.focus(); return;
       }
       if (!password) {
         errorBox.textContent = "กรุณากรอกรหัสผ่าน";
         document.getElementById("loginPassword").focus(); return;
       }
-      if (!supabaseClient) {
-        errorBox.textContent = "ระบบกำลังเชื่อมต่อ กรุณารอสักครู่แล้วลองใหม่";
-        return;
-      }
       submitButton.disabled = true;
       submitButton.textContent = "กำลังเข้าสู่ระบบ...";
-      errorBox.textContent = "กำลังตรวจสอบชื่อผู้ใช้...";
       try {
-        const { data, error } = await supabaseClient.functions.invoke("username-login", {
-          body: { action: "login", username, password }
-        });
-        if (error) throw error;
-        if (!data?.session) throw new Error(data?.error || "ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
-        const { error: sessionError } = await supabaseClient.auth.setSession(data.session);
-        if (sessionError) throw sessionError;
-        await handleSupabaseSession(data.session);
+        const savedHash = passwordHashes[username];
+        const enteredHash = await hashPassword(password);
+        if (!savedHash || enteredHash !== savedHash) throw new Error("ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง");
+        await openLocalWorkspace(username);
+        if (document.getElementById("rememberLogin")?.checked) {
+          localStorage.setItem("project-hub-last-user", username);
+        } else {
+          localStorage.removeItem("project-hub-last-user");
+        }
         errorBox.textContent = "";
       } catch (error) {
-        console.error("Project Control username login failed:", error);
-        errorBox.textContent = error.message || "เข้าสู่ระบบไม่สำเร็จ กรุณาตรวจสอบชื่อผู้ใช้และรหัสผ่าน";
+        errorBox.textContent = error.message || "เข้าสู่ระบบไม่สำเร็จ";
       } finally {
         submitButton.disabled = false;
         submitButton.textContent = "เข้าสู่ระบบ";
@@ -1872,8 +1812,7 @@
       performLogin().finally(() => { this.dataset.submitting = "false"; });
     });
     window.__projectControlLoginBound = true;
-    document.getElementById("logoutButton").addEventListener("click", async function() {
-      if (supabaseClient) await supabaseClient.auth.signOut();
+    document.getElementById("logoutButton").addEventListener("click", function() {
       currentProfile = null;
       currentUser = "";
       document.getElementById("appShell").classList.add("hidden");
@@ -1938,23 +1877,19 @@
         document.head.appendChild(script);
       });
     }
-    async function initializeSupabase() {
+    async function initializeLocalAuth() {
       const button = document.getElementById("loginSubmit");
-      if (button) { button.disabled = true; button.textContent = "กำลังเชื่อมต่อ..."; }
       try {
-        await loadSupabaseSdk();
-        if (!window.SUPABASE_CONFIG?.url || !window.SUPABASE_CONFIG?.publishableKey) {
-          throw new Error("ไม่พบ Project URL หรือ Publishable Key ใน supabase-config.js");
+        if (!passwordHashes.Admin) {
+          passwordHashes.Admin = await hashPassword("Admin");
+          localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
         }
-        supabaseClient = window.supabase.createClient(window.SUPABASE_CONFIG.url, window.SUPABASE_CONFIG.publishableKey);
-        const { data, error } = await supabaseClient.auth.getSession();
-        if (error) throw error;
-        if (data?.session) await handleSupabaseSession(data.session);
-        else showLoginMessage("พร้อมเข้าสู่ระบบ กรุณากรอกชื่อผู้ใช้และรหัสผ่าน", false);
+        const lastUser = localStorage.getItem("project-hub-last-user");
+        if (lastUser && users.includes(lastUser)) loginSelect.value = lastUser;
+        showLoginMessage("ระบบพร้อมใช้งานแบบ Local Storage · เริ่มต้น Admin / Admin", false);
         render();
       } catch (error) {
-        console.error("Project Control initialization failed:", error);
-        showLoginMessage("ระบบเริ่มต้นไม่สำเร็จ: " + (error.message || "กรุณารีเฟรชหน้าเว็บ"), true);
+        showLoginMessage("เริ่มต้นระบบไม่สำเร็จ: " + (error.message || "กรุณารีเฟรชหน้าเว็บ"), true);
       } finally {
         if (button) { button.disabled = false; button.textContent = "เข้าสู่ระบบ"; }
       }
@@ -1965,7 +1900,7 @@
         showLoginMessage("หน้าเว็บพบข้อผิดพลาดของสคริปต์ กรุณารีเฟรชหน้าเว็บ หากยังพบปัญหาให้ส่งภาพนี้ให้ผู้ดูแล", true);
       }
     });
-    initializeSupabase();
+    initializeLocalAuth();
   </script>
 </body>
 </html>
