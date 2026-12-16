@@ -1184,19 +1184,42 @@
       if (!response.ok) throw new Error(data?.message || data?.details || data?.hint || 'Supabase ตอบกลับข้อผิดพลาด ' + response.status);
       return data;
     }
+    const projectSyncSnapshot = new Map();
+    function cleanProjectForStorage(project) {
+      const copy = { ...project };
+      delete copy._createdBy;
+      delete copy._remoteUpdatedAt;
+      if (copy.quotationAttachment) { copy.quotationAttachment = { ...copy.quotationAttachment }; delete copy.quotationAttachment.signedUrl; }
+      if (copy.poAttachment) { copy.poAttachment = { ...copy.poAttachment }; delete copy.poAttachment.signedUrl; }
+      return copy;
+    }
+    function projectSnapshot(project) { return JSON.stringify(cleanProjectForStorage(project)); }
     async function loadSharedProjects() {
       const remoteRows = await supabaseRequest('projects?select=id,title,description,status,project_data,created_by,updated_at&order=updated_at.desc', { method: 'GET' });
-      const remoteProjects = (remoteRows || []).map(row => row.project_data && typeof row.project_data === 'object' ? { ...row.project_data, id: row.project_data.id ?? row.id } : { id: row.id, title: row.title, description: row.description || '', status: row.status || 'วางแผน' });
+      const remoteProjects = (remoteRows || []).map(row => ({
+        ...(row.project_data && typeof row.project_data === 'object' ? row.project_data : { title: row.title, description: row.description || '', status: row.status || 'วางแผน' }),
+        id: row.project_data?.id ?? row.id,
+        _createdBy: row.created_by || null,
+        _remoteUpdatedAt: row.updated_at || null
+      }));
       const remoteIds = new Set(remoteProjects.map(p => String(p.id)));
       const localOnly = projects.filter(p => !remoteIds.has(String(p.id)));
       if (localOnly.length) {
-        const rows = localOnly.map(p => ({ id: Number(p.id), title: String(p.title || 'ไม่ระบุชื่อโครงการ'), description: String(p.description || ''), status: String(p.status || 'วางแผน'), project_data: p, created_by: currentAuthUserId, updated_at: new Date().toISOString() }));
-        await supabaseRequest('projects?on_conflict=id', { method: 'POST', headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(rows) });
+        const rows = localOnly.filter(p => Number.isFinite(Number(p.id))).map(p => ({
+          id: Number(p.id), title: String(p.title || 'ไม่ระบุชื่อโครงการ'),
+          description: String(p.description || ''), status: String(p.status || 'วางแผน'),
+          project_data: cleanProjectForStorage(p), created_by: currentAuthUserId,
+          updated_at: new Date().toISOString()
+        }));
+        if (rows.length) await supabaseRequest('projects?on_conflict=id', { method: 'POST', headers: { 'Prefer': 'resolution=ignore-duplicates,return=minimal' }, body: JSON.stringify(rows) });
+        localOnly.forEach(p => { p._createdBy = currentAuthUserId; });
       }
       const merged = new Map();
       remoteProjects.forEach(p => merged.set(String(p.id), p));
       localOnly.forEach(p => { if (!merged.has(String(p.id))) merged.set(String(p.id), p); });
       projects = Array.from(merged.values()).sort((a,b) => Number(b.id || 0) - Number(a.id || 0));
+      projectSyncSnapshot.clear();
+      projects.forEach(p => projectSyncSnapshot.set(String(p.id), projectSnapshot(p)));
       try { localStorage.setItem('project-hub-projects', JSON.stringify(projects)); } catch (e) { console.warn('Could not cache shared projects', e); }
       return { remoteCount: remoteProjects.length, migratedCount: localOnly.length };
     }
@@ -1260,14 +1283,31 @@
       if (!supabaseSession?.access_token) return;
       clearTimeout(projectSyncTimer);
       projectSyncTimer = setTimeout(async function() {
-        if (projectSyncBusy) return;
+        if (projectSyncBusy) { scheduleProjectSync(); return; }
         projectSyncBusy = true;
         try {
-          const rows = projects.map(p => ({ id: Number(p.id), title: String(p.title || 'ไม่ระบุชื่อโครงการ'), description: String(p.description || ''), status: String(p.status || 'วางแผน'), project_data: p, created_by: supabaseSession.user?.id || null, updated_at: new Date().toISOString() }));
-          if (rows.length) await supabaseRequest('projects?on_conflict=id', { method: 'POST', headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify(rows) });
-          showToast('ซิงก์ข้อมูลโครงการกับฐานข้อมูลกลางแล้ว');
-        } catch (error) { console.error('Project sync failed', error); showToast('ซิงก์ไม่สำเร็จ: ' + (error.message || 'ตรวจสอบสิทธิ์ฐานข้อมูล')); }
-        finally { projectSyncBusy = false; }
+          const dirty = projects.filter(p => Number.isFinite(Number(p.id)) && projectSnapshot(p) !== projectSyncSnapshot.get(String(p.id)));
+          for (const p of dirty) {
+            const row = {
+              id: Number(p.id), title: String(p.title || 'ไม่ระบุชื่อโครงการ'),
+              description: String(p.description || ''), status: String(p.status || 'วางแผน'),
+              project_data: cleanProjectForStorage(p),
+              created_by: p._createdBy || currentAuthUserId,
+              updated_at: new Date().toISOString()
+            };
+            await supabaseRequest('projects?on_conflict=id', {
+              method: 'POST',
+              headers: { 'Prefer': 'resolution=merge-duplicates,return=minimal' },
+              body: JSON.stringify(row)
+            });
+            p._createdBy = row.created_by;
+            projectSyncSnapshot.set(String(p.id), projectSnapshot(p));
+          }
+          if (dirty.length) showToast('บันทึกข้อมูลโครงการลงฐานข้อมูลกลางแล้ว');
+        } catch (error) {
+          console.error('Project sync failed', error);
+          showToast('บันทึกฐานข้อมูลไม่สำเร็จ: ' + (error.message || 'ตรวจสอบสิทธิ์'));
+        } finally { projectSyncBusy = false; }
       }, 700);
     }
     function saveData() {
@@ -1369,9 +1409,17 @@
       return "";
     }
     function addActivity(user, text) {
-      activity.unshift({ user: user, text: text, time: new Date().toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }), timestamp: new Date().toISOString(), tone: isAdminAccount(user) ? "green" : "blue" });
+      const entry = { user: user, text: text, time: new Date().toLocaleString("th-TH", { dateStyle: "medium", timeStyle: "short" }), timestamp: new Date().toISOString(), tone: isAdminAccount(user) ? "green" : "blue" };
+      activity.unshift(entry);
       activity = activity.slice(0, 500);
       saveData();
+      if (supabaseSession?.access_token && currentAuthUserId) {
+        supabaseRequest('activity_logs', {
+          method: 'POST',
+          headers: { 'Prefer': 'return=minimal' },
+          body: JSON.stringify({ user_id: currentAuthUserId, action: String(text).replace(/<[^>]*>/g, ''), details: { user: user, text: text, time: entry.time, timestamp: entry.timestamp, tone: entry.tone } })
+        }).catch(error => { console.error('Activity log save failed', error); showToast('บันทึก Activity Log ไม่สำเร็จ: ' + (error.message || 'ตรวจสอบสิทธิ์')); });
+      }
     }
     function projectOwners(project) {
       const owners = Array.isArray(project.owners) ? project.owners : (project.owner ? [project.owner] : []);
