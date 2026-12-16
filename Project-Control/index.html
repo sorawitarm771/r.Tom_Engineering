@@ -3152,6 +3152,37 @@
       html body #loginScreen .login-card-footer { font-size: 10px !important; }
     }
 
+  
+    /* AUTH / MOBILE NAV SEPARATION + MOBILE LOGOUT */
+    #loginScreen:not(.hidden) ~ #appShell {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    body.authenticated #loginScreen {
+      display: none !important;
+    }
+    body:not(.authenticated) #appShell,
+    body:not(.authenticated) #appShell .mobile-nav,
+    body:not(.authenticated) .mobile-nav {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+    .mobile-logout-item {
+      color: #c92343 !important;
+      border-color: #f2cbd2 !important;
+      background: #fff5f6 !important;
+    }
+    .mobile-logout-item svg { color: #c92343 !important; }
+    .mobile-logout-item .nav-label { color: #c92343 !important; }
+    @media screen and (max-width: 1050px) {
+      .mobile-logout-item {
+        border: 1px solid #f0c5cd !important;
+        border-radius: 12px !important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -3211,7 +3242,8 @@
       <button class="nav-item" data-view="documents"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 3.5h8l4 4V20H6A2 2 0 0 1 4 18V5.5A2 2 0 0 1 6 3.5Z"/><path d="M14 3.5v5h5M8 13h6M8 16.5h8"/></svg><span class="nav-label">Document</span></button>
       <button class="nav-item" data-view="activity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19V5m0 14h16M7 15l3-4 3 2 5-7"/></svg><span class="nav-label">Activity Log</span></button>
       <button class="nav-item" data-view="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="9" cy="8" r="3.5"/><path d="M2.8 19.5c.5-3.1 2.6-4.8 6.2-4.8s5.7 1.7 6.2 4.8M16 5.2a3.5 3.5 0 0 1 0 6.7m2.1 2.8c1.9.8 3 2.4 3.2 4.8"/></svg>Team</button>
-    </nav>
+          <button class="nav-item mobile-logout-item" id="mobileLogoutButton" type="button" aria-label="ออกจากระบบ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg><span class="nav-label">Logout</span></button>
+</nav>
   </div>
 
   <div id="modalRoot"></div>
@@ -4379,7 +4411,7 @@
       performLogin().finally(() => { this.dataset.submitting = "false"; });
     });
     window.__projectControlLoginBound = true;
-    document.getElementById("logoutButton").addEventListener("click", async function() {
+    async function performLogout() {
       clearAuthSession();
       document.body.classList.remove("authenticated");
       currentProfile = null;
@@ -4388,7 +4420,11 @@
       document.getElementById("loginScreen").classList.remove("hidden");
       document.getElementById("loginPassword").value = "";
       document.getElementById("loginUser").value = "";
-    });
+      document.getElementById("loginError").textContent = "";
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    document.getElementById("logoutButton").addEventListener("click", performLogout);
+    document.getElementById("mobileLogoutButton").addEventListener("click", performLogout);
     document.querySelectorAll(".nav-item[data-view]").forEach(function(button) {
       button.addEventListener("click", function(event) {
         event.preventDefault();
