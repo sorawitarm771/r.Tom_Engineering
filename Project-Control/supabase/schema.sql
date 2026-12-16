@@ -162,3 +162,8 @@ grant insert, update, delete, select on public.profiles to authenticated;
 grant select, insert, update, delete on public.projects to authenticated;
 grant select, insert on public.project_activity to authenticated;
 grant usage, select on sequence public.project_activity_id_seq to authenticated;
+
+
+-- Email is the Supabase Auth sign-in identifier for each profile.
+alter table public.profiles add column if not exists email text;
+create unique index if not exists profiles_email_lower_idx on public.profiles (lower(email)) where email is not null;
