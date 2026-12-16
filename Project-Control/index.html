@@ -1949,6 +1949,62 @@
     initializeSupabase();
   </script>
   <script>
+    // Capture-phase handlers run before application handlers and remain available if app initialization fails.
+    (function () {
+      document.addEventListener("click", function (event) {
+        const eye = event.target.closest("#togglePassword");
+        if (!eye) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const field = document.getElementById("loginPassword");
+        if (!field) return;
+        field.type = field.type === "password" ? "text" : "password";
+        eye.setAttribute("aria-label", field.type === "password" ? "แสดงรหัสผ่าน" : "ซ่อนรหัสผ่าน");
+      }, true);
+      document.addEventListener("submit", async function (event) {
+        if (!event.target || event.target.id !== "loginForm") return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const button = document.getElementById("loginSubmit");
+        const message = document.getElementById("loginError");
+        const email = (document.getElementById("loginUser")?.value || "").trim().toLowerCase();
+        const password = document.getElementById("loginPassword")?.value || "";
+        const say = (text, ok) => {
+          if (!message) return;
+          message.textContent = text;
+          message.style.display = "block";
+          message.style.color = ok ? "#18794e" : "#b42318";
+        };
+        if (!email || !password) { say("กรุณากรอกอีเมลและรหัสผ่าน", false); return; }
+        if (button) { button.disabled = true; button.textContent = "กำลังเข้าสู่ระบบ..."; }
+        try {
+          if (!window.supabase?.createClient) {
+            await new Promise((resolve, reject) => {
+              const s = document.createElement("script");
+              s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
+              s.onload = resolve;
+              s.onerror = () => reject(new Error("ไม่สามารถโหลด Supabase SDK ได้"));
+              document.head.appendChild(s);
+            });
+          }
+          const cfg = window.SUPABASE_CONFIG;
+          if (!cfg?.url || !cfg?.publishableKey || !window.supabase?.createClient) throw new Error("ไม่พบการตั้งค่า Supabase");
+          const client = window.supabase.createClient(cfg.url, cfg.publishableKey);
+          const { data, error } = await client.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          if (!data?.session) throw new Error("ไม่พบ Session หลังเข้าสู่ระบบ");
+          say("ยืนยันตัวตนสำเร็จ กำลังเปิดระบบ...", true);
+          window.location.reload();
+        } catch (error) {
+          console.error("Project Control capture login:", error);
+          say(error.message || "เข้าสู่ระบบไม่สำเร็จ", false);
+        } finally {
+          if (button) { button.disabled = false; button.textContent = "เข้าสู่ระบบ"; }
+        }
+      }, true);
+    })();
+  </script>
+  <script>
     // Independent login safety net: keeps the login controls responsive if the main app script stops early.
     (function () {
       const eye = document.getElementById("togglePassword");
