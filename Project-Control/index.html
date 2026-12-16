@@ -3586,6 +3586,44 @@
       .top-actions .icon-button { border-radius: 11px !important; }
     }
 
+
+    /* Darker login palette refinement */
+    body.auth-loading:before {
+      background: linear-gradient(135deg,#020817 0%,#071b3a 55%,#090d22 100%) !important;
+      color:#fff !important;
+    }
+    html body #loginScreen.login-screen {
+      background-color:#06142d !important;
+      background-image:
+        radial-gradient(ellipse at 8% 8%,rgba(0,82,174,.20),transparent 36%),
+        radial-gradient(ellipse at 92% 88%,rgba(132,8,43,.20),transparent 34%),
+        linear-gradient(132deg,#020817 0%,#071b3a 52%,#090d22 100%) !important;
+    }
+    html body #loginScreen.login-screen:before {
+      top:-28%;
+      right:-12%;
+      width:min(38vw,540px);
+      height:160%;
+      opacity:.66;
+      background:linear-gradient(180deg,
+        transparent 0%,
+        rgba(126,5,36,.18) 24%,
+        rgba(220,15,54,.78) 48%,
+        rgba(145,5,44,.56) 65%,
+        rgba(30,5,28,.04) 100%) !important;
+      filter:drop-shadow(0 0 34px rgba(225,12,55,.20));
+    }
+    html body #loginScreen.login-screen:after {
+      background:radial-gradient(ellipse,rgba(188,12,55,.14),transparent 70%) !important;
+    }
+    @media screen and (max-width:560px) {
+      html body #loginScreen.login-screen:before {
+        width:68vw;
+        right:-34%;
+        opacity:.58;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
