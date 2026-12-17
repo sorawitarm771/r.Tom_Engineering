@@ -5461,7 +5461,8 @@
           try { quotationAttachment = await uploadProjectFile(quoteFile, projectId, "quotation"); }
           catch (uploadError) { error.textContent = uploadError.message || "อัปโหลดไฟล์ไม่สำเร็จ"; return; }
         }
-        if (quotationAttachment) { quotationAttachment.uploadedAt = new Date().toISOString(); quotationAttachment.uploadedBy = currentUser; }\n        const project = { id: projectId, title: String(data.get("title") || "").trim(), category: String(data.get("category") || "").trim(), owners: owners, owner: owners[0] || "", startDate: startDate, endDate: endDate, due: endDate ? formatDateValue(endDate) : "", status: data.get("status"), progress: 0, description: String(data.get("description") || "").trim(), quotationAttachment: quotationAttachment, quotationHistory: quotationAttachment ? [quotationAttachment] : [], poHistory: [], icon: "folder", tone: "green", priority: "ปกติ" };
+        if (quotationAttachment) { quotationAttachment.uploadedAt = new Date().toISOString(); quotationAttachment.uploadedBy = currentUser; }
+        const project = { id: projectId, title: String(data.get("title") || "").trim(), category: String(data.get("category") || "").trim(), owners: owners, owner: owners[0] || "", startDate: startDate, endDate: endDate, due: endDate ? formatDateValue(endDate) : "", status: data.get("status"), progress: 0, description: String(data.get("description") || "").trim(), quotationAttachment: quotationAttachment, quotationHistory: quotationAttachment ? [quotationAttachment] : [], poHistory: [], icon: "folder", tone: "green", priority: "ปกติ" };
         projects.unshift(project);
         if (!saveData()) { projects.shift(); error.textContent = "บันทึกไม่ได้ พื้นที่จัดเก็บในเบราว์เซอร์อาจไม่เพียงพอสำหรับไฟล์นี้"; return; }
         addActivity(currentUser, 'สร้างโปรเจ็กต์ <strong>' + esc(project.title) + '</strong>');
@@ -5559,7 +5560,9 @@
         p.endDate = endDate;
         p.description = description;
         p.due = endDate ? formatDateValue(endDate) : (startDate ? "" : (p.due || ""));
-        if (pendingAttachmentFiles.quotationAttachment && nextQuotation) { nextQuotation.uploadedAt = new Date().toISOString(); nextQuotation.uploadedBy = currentUser; p.quotationHistory = projectDocumentHistory(p,"quotation"); p.quotationHistory.push(nextQuotation); }\n        if (pendingAttachmentFiles.poAttachment && nextPo) { nextPo.uploadedAt = new Date().toISOString(); nextPo.uploadedBy = currentUser; p.poHistory = projectDocumentHistory(p,"po"); p.poHistory.push(nextPo); }\n        p.quotationAttachment = nextQuotation;
+        if (pendingAttachmentFiles.quotationAttachment && nextQuotation) { nextQuotation.uploadedAt = new Date().toISOString(); nextQuotation.uploadedBy = currentUser; p.quotationHistory = projectDocumentHistory(p,"quotation"); p.quotationHistory.push(nextQuotation); }
+        if (pendingAttachmentFiles.poAttachment && nextPo) { nextPo.uploadedAt = new Date().toISOString(); nextPo.uploadedBy = currentUser; p.poHistory = projectDocumentHistory(p,"po"); p.poHistory.push(nextPo); }
+        p.quotationAttachment = nextQuotation;
         p.poAttachment = nextPo;
         if (p.status === "Completed") p.progress = 100;
         if (p.status !== "Completed" && p.progress === 100) p.progress = 85;
@@ -5761,7 +5764,9 @@
         try { localStorage.setItem("project-hub-filter", currentFilter); } catch (error) { /* keep filter for this session */ }
         render(); return;
       }
-      const linkedUpload=e.target.closest("#linkedDocUpload"); if(linkedUpload){uploadLinkedProjectDocument(linkedUpload.dataset.docType).catch(error=>showToast(error.message));return;}\n      const linkedDownload=e.target.closest("[data-project-doc-download]"); if(linkedDownload){downloadLinkedProjectDocument(linkedDownload.dataset.projectDocDownload,linkedDownload.dataset.projectDocType,Number(linkedDownload.dataset.projectDocIndex)).catch(error=>showToast(error.message));return;}\n      if (e.target.closest("#newProjectButton")) { showNewProjectModal(); return; }
+      const linkedUpload=e.target.closest("#linkedDocUpload"); if(linkedUpload){uploadLinkedProjectDocument(linkedUpload.dataset.docType).catch(error=>showToast(error.message));return;}
+      const linkedDownload=e.target.closest("[data-project-doc-download]"); if(linkedDownload){downloadLinkedProjectDocument(linkedDownload.dataset.projectDocDownload,linkedDownload.dataset.projectDocType,Number(linkedDownload.dataset.projectDocIndex)).catch(error=>showToast(error.message));return;}
+      if (e.target.closest("#newProjectButton")) { showNewProjectModal(); return; }
       if (e.target.closest("#activityJump")) { setView("activity"); return; }
       const menu = e.target.closest("[data-project-menu]");
       if (menu) { e.stopPropagation(); showProjectDetail(menu.dataset.projectMenu); return; }
