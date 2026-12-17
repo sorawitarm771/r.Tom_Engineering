@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     const CLIENT_ID = Deno.env.get("GOOGLE_CLIENT_ID")!;
     const CLIENT_SECRET = Deno.env.get("GOOGLE_CLIENT_SECRET")!;
     const ALLOWED_USER_ID = Deno.env.get("GOOGLE_DRIVE_ALLOWED_USER_ID")!;
-    const REDIRECT_URI = Deno.env.get("GOOGLE_OAUTH_REDIRECT_URI") ?? "";
+    const REDIRECT_URI = Deno.env.get("GOOGLE_OAUTH_REDIRECT_URI") ?? "postmessage";
 
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SERVICE_ROLE_KEY ||
         !CLIENT_ID || !CLIENT_SECRET || !ALLOWED_USER_ID) {
