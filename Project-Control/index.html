@@ -5732,7 +5732,9 @@ body:not(.auth-loading) {
     }
     function startTeamProfilesAutoRefresh() {
       if (teamProfilesPollTimer) clearInterval(teamProfilesPollTimer);
-      teamProfilesPollTimer = setInterval(() => refreshTeamProfilesFromCloud(true), 15000);
+      teamProfilesPollTimer = setInterval(() => {
+        if (!document.hidden) refreshTeamProfilesFromCloud(false);
+      }, 60000);
       if (!window.__teamProfilesFocusBound) {
         window.__teamProfilesFocusBound = true;
         window.addEventListener("focus", () => refreshTeamProfilesFromCloud(true));
@@ -7553,16 +7555,15 @@ body:not(.auth-loading) {
       showGlobalSearchResults(unique, "");
     }
     document.getElementById("globalSearch").addEventListener("input", function(e) {
-      // Global search is independent from each page's local data filters.
-      // Never assign globalQuery or call render() here, otherwise typing can hide page records.
+      // Keep global search independent from page filters and invalidate older requests immediately.
       const searchText = e.target.value;
+      globalFileSearchRequest++;
       clearTimeout(globalFileSearchTimer);
-      if (!searchText.trim()) {
-        globalFileSearchRequest++;
+      if (searchText.trim().length < 3) {
         hideGlobalSearchResults();
         return;
       }
-      globalFileSearchTimer = setTimeout(function(){ runGlobalFileSearch(searchText); }, 450);
+      globalFileSearchTimer = setTimeout(function(){ runGlobalFileSearch(searchText); }, 650);
     });
     document.addEventListener("click", function(e) {
       const result = e.target.closest("[data-global-result-type]");
