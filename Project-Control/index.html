@@ -4134,10 +4134,14 @@
     .doc-folder-card{display:flex;align-items:center;gap:13px;padding:13px;text-align:left;color:#26354d}
     .doc-folder-card:hover,.doc-file-row:hover{border-color:#bdcde1;box-shadow:0 5px 18px rgba(25,48,80,.06)}
     .doc-folder-open{display:flex;align-items:center;gap:11px;min-width:0;flex:1;padding:3px;border:0;background:transparent;text-align:left;cursor:pointer;color:inherit}
-    .doc-folder-actions{display:flex;gap:5px;flex-shrink:0}
-    .doc-folder-action{padding:6px 8px;border:1px solid #e4e9f0;border-radius:7px;background:#fff;color:#59677b;font-size:12px;font-weight:700;cursor:pointer}
-    .doc-folder-action:hover{background:#f5f8fc;border-color:#bdcde1}
-    .doc-folder-action.danger{color:#b42318}
+    .doc-folder-actions{position:relative;flex-shrink:0}
+    .doc-folder-menu-trigger{width:32px;height:32px;display:grid;place-items:center;border:1px solid transparent;border-radius:8px;background:transparent;color:#68778b;font-size:22px;line-height:1;cursor:pointer}
+    .doc-folder-menu-trigger:hover,.doc-folder-menu-trigger[aria-expanded="true"]{background:#f2f5f9;border-color:#e4e9f0}
+    .doc-folder-menu{position:absolute;z-index:20;top:36px;right:0;min-width:135px;padding:5px;border:1px solid #e4e9f0;border-radius:9px;background:#fff;box-shadow:0 8px 24px rgba(25,48,80,.14)}
+    .doc-folder-menu[hidden]{display:none}
+    .doc-folder-menu button{display:block;width:100%;padding:9px 10px;border:0;border-radius:6px;background:#fff;color:#34445a;text-align:left;font-size:13px;cursor:pointer}
+    .doc-folder-menu button:hover{background:#f4f7fb}
+    .doc-folder-menu button.danger{color:#b42318}
     .doc-folder-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#eef3fb;color:#5276a8;font-size:21px;flex:0 0 40px}
     .doc-folder-meta{min-width:0;flex:1}.doc-folder-meta strong,.doc-folder-meta span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .doc-folder-meta span{font-size:12px;color:#8b96a6;margin-top:3px}
@@ -4887,7 +4891,7 @@
         const files=rows.filter(function(row){return row.id!==null && row.name!==".folder";});
         folderBox.innerHTML=folders.length?folders.map(function(row){
           const folderPath=(documentCurrentPath?documentCurrentPath+"/":"")+row.name;
-          return '<div class="doc-folder-card"><button class="doc-folder-open" type="button" data-doc-open="' + esc(row.name) + '"><span class="doc-folder-icon">📁</span><span class="doc-folder-meta"><strong>' + esc(row.name) + '</strong><span>Folder</span></span></button><span class="doc-folder-actions"><button class="doc-folder-action" type="button" data-doc-rename="' + esc(folderPath) + '">Rename</button><button class="doc-folder-action danger" type="button" data-doc-folder-delete="' + esc(folderPath) + '">Delete</button></span></div>';
+          return '<div class="doc-folder-card"><button class="doc-folder-open" type="button" data-doc-open="' + esc(row.name) + '"><span class="doc-folder-icon">📁</span><span class="doc-folder-meta"><strong>' + esc(row.name) + '</strong><span>Folder</span></span></button><span class="doc-folder-actions"><button class="doc-folder-menu-trigger" type="button" aria-label="Folder options" aria-expanded="false" data-doc-folder-menu="' + esc(folderPath) + '">⋮</button><span class="doc-folder-menu" hidden><button type="button" data-doc-rename="' + esc(folderPath) + '">Rename</button><button type="button" class="danger" data-doc-folder-delete="' + esc(folderPath) + '">Delete</button></span></span></div>';
         }).join(""):'<div class="doc-empty">No folders yet. Create a folder to get started.</div>';
         fileBox.innerHTML=files.length?files.map(function(row){
           const path=(documentCurrentPath?documentCurrentPath+"/":"")+row.name, size=Number(row.metadata&&row.metadata.size||0), displayName=row.name.replace(/^[0-9a-f]{8}-[0-9a-f-]{27}__/i,"");
@@ -5622,7 +5626,19 @@
       if (e.target.closest("#docNewFolder")) { createDocumentFolder().catch(function(error){showToast(error.message);}); return; }
       if (e.target.closest("#docUploadButton")) { document.getElementById("docFileInput").click(); return; }
       if (e.target.closest("#docDropZone")) { document.getElementById("docFileInput").click(); return; }
-      const docRename=e.target.closest("[data-doc-rename]"); if(docRename){renameDocumentFolder(docRename.dataset.docRename).catch(function(error){showToast(error.message);});return;}
+      const folderMenuButton=e.target.closest("[data-doc-folder-menu]");
+      if(folderMenuButton){
+        const menu=folderMenuButton.parentElement.querySelector(".doc-folder-menu");
+        const willOpen=menu.hidden;
+        document.querySelectorAll(".doc-folder-menu").forEach(function(item){item.hidden=true;});
+        document.querySelectorAll("[data-doc-folder-menu]").forEach(function(button){button.setAttribute("aria-expanded","false");});
+        menu.hidden=!willOpen;folderMenuButton.setAttribute("aria-expanded",String(willOpen));return;
+      }
+      if(!e.target.closest(".doc-folder-menu")){
+        document.querySelectorAll(".doc-folder-menu").forEach(function(item){item.hidden=true;});
+        document.querySelectorAll("[data-doc-folder-menu]").forEach(function(button){button.setAttribute("aria-expanded","false");});
+      }
+      const docRename=e.target.closest("[data-doc-rename]"); if(docRename){docRename.closest(".doc-folder-menu").hidden=true;renameDocumentFolder(docRename.dataset.docRename).catch(function(error){showToast(error.message);});return;}
       const docFolderDelete=e.target.closest("[data-doc-folder-delete]"); if(docFolderDelete){deleteDocumentFolder(docFolderDelete.dataset.docFolderDelete).catch(function(error){showToast(error.message);});return;}
       const docOpen=e.target.closest("[data-doc-open]"); if(docOpen){documentCurrentPath+=(documentCurrentPath?"/":"")+docOpen.dataset.docOpen;render();loadDocumentFolder();return;}
       const docPath=e.target.closest("[data-doc-path]"); if(docPath){documentCurrentPath=docPath.dataset.docPath||"";render();loadDocumentFolder();return;}
