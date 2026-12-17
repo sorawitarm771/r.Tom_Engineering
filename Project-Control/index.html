@@ -4314,7 +4314,7 @@
       const safeProjectId = String(projectId).replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 48) || "project";
       const safeDocumentType = String(documentType || "file").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 24) || "file";
       const path = "projects/" + safeProjectId + "/" + safeDocumentType + "/" + crypto.randomUUID() + extension;
-      const url = SUPABASE_PROJECT_URL + "/storage/v1/object/project-files/" + path.split("/").map(encodeURIComponent).join("/");
+      const url = SUPABASE_PROJECT_URL + "/storage/v1/object/project-files/" + encodeDocumentStoragePath(path);
       const response = await fetch(url, {
         method: "POST",
         headers: {
@@ -4920,6 +4920,12 @@
         document.getElementById("docItemCount").textContent=folders.length+" folders · "+files.length+" files";
       } catch(error) { folderBox.innerHTML='<div class="doc-empty">Unable to load folders.</div>'; fileBox.innerHTML='<div class="doc-empty">' + esc(error.message) + '</div>'; document.getElementById("docItemCount").textContent="Storage unavailable"; }
     }
+    function normalizeDocumentName(value) {
+      return String(value==null?"":value).normalize("NFC").trim();
+    }
+    function encodeDocumentStoragePath(path) {
+      return String(path).split("/").map(function(segment){return encodeURIComponent(segment.normalize("NFC"));}).join("/");
+    }
     function formatFileSize(bytes) { if(bytes<1024)return bytes+" B"; if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB"; return (bytes/1048576).toFixed(1)+" MB"; }
     function showDocumentDialog(options) {
       return new Promise(function(resolve){
@@ -4951,7 +4957,7 @@
     }
     async function createDocumentFolder() {
       const name=await showDocumentDialog({title:"Create new folder",message:"Add a folder to your Document Library.",label:"Folder name",placeholder:"e.g. MCC",icon:"📁"}); if(name===null)return;
-      const clean=name.trim(); if(!clean || clean==="." || clean===".." || /[\\/]/.test(clean)){showToast("Enter a valid folder name.");return;}
+      const clean=normalizeDocumentName(name); if(!clean || clean==="." || clean===".." || /[\\/\\\\\\u0000-\\u001F\\u007F]/.test(clean)){showToast("Enter a valid folder name. Thai and English names are supported.");return;}
       const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+clean+"/.folder";
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"text/plain","x-upsert":"false"}),body:"folder"});
       const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||"Could not create folder.");
@@ -5084,7 +5090,7 @@
       const objects=await listDocumentTree(folderPath);
       const confirmed=await showDocumentDialog({type:"confirm",title:"Delete folder?",message:"This will permanently delete this folder and all "+objects.length+" item(s) inside it. This action cannot be undone.",confirmText:"Delete folder",danger:true,icon:"!"}); if(!confirmed)return;
       for(const objectPath of objects){
-        const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+("documents/"+objectPath).split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:docStorageHeaders()});
+        const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+encodeDocumentStoragePath("documents/"+objectPath),{method:"DELETE",headers:docStorageHeaders()});
         const data=await response.json().catch(function(){return {};});
         if(!response.ok)throw new Error(data.message||data.error||("Could not delete "+objectPath));
       }
