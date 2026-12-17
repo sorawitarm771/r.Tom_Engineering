@@ -5067,6 +5067,61 @@ body:has(#modalRoot .project-detail-modal),
     .kl-hmi-embed-frame{display:block;width:100%;height:100%;border:0;background:#e4e7eb}
     @media(max-width:760px){.kl-hmi-embed{height:calc(100vh - 148px);min-height:520px;border-radius:5px}}
 
+
+/* Team profile editor follows the Add New Project modal layout */
+#modalRoot .team-profile-modal{
+  display:flex!important;flex-direction:column!important;
+  width:min(92vw,720px)!important;max-width:720px!important;
+  max-height:min(92vh,900px)!important;max-height:min(92dvh,900px)!important;
+  min-height:0!important;overflow:hidden!important;
+  border:1px solid #dfe6f0!important;border-radius:23px!important;
+  background:#fff!important;box-shadow:0 24px 75px rgba(7,20,43,.28)!important;
+}
+#modalRoot .team-profile-modal > .modal-head{
+  flex:0 0 auto!important;padding:20px 24px 16px!important;
+  border-bottom:1px solid #e8edf3!important;background:#fff!important;
+}
+#modalRoot .team-profile-modal > .modal-head h2{margin:0 0 4px!important;color:#1b2d49!important;font-size:20px!important;line-height:1.4!important}
+#modalRoot .team-profile-modal > .modal-head p{margin:0!important;color:#8793a3!important;font-size:13px!important}
+#modalRoot .team-profile-modal > #profileForm{
+  display:flex!important;flex:1 1 auto!important;flex-direction:column!important;
+  min-height:0!important;padding:20px 24px 0!important;overflow:hidden!important;
+}
+#modalRoot .team-profile-modal #profileForm .form-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:16px!important;min-height:0!important;overflow-y:auto!important;
+  overflow-x:hidden!important;padding:0 2px 18px 0!important;
+  -webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;
+}
+#modalRoot .team-profile-modal #profileForm .field.full{grid-column:1/-1!important}
+#modalRoot .team-profile-modal #profileForm .field{min-width:0!important}
+#modalRoot .team-profile-modal #profileForm input:not([type=file]),
+#modalRoot .team-profile-modal #profileForm select{
+  box-sizing:border-box!important;width:100%!important;min-height:50px!important;
+  border:1px solid #dce3ec!important;border-radius:12px!important;
+  background:#fff!important;padding:12px 14px!important;color:#29384d!important;
+  font-size:15px!important;
+}
+#modalRoot .team-profile-modal #profileForm .profile-photo-row{
+  display:flex!important;align-items:center!important;gap:16px!important;
+  padding:14px!important;border:1px solid #e5eaf1!important;border-radius:15px!important;
+  background:#f9fbfd!important;
+}
+#modalRoot .team-profile-modal #profileForm .modal-actions{
+  display:flex!important;flex:0 0 auto!important;justify-content:flex-end!important;
+  gap:10px!important;margin:0 -24px!important;padding:14px 24px!important;
+  border-top:1px solid #e8edf3!important;background:#fff!important;
+}
+@media(max-width:640px){
+ #modalRoot .team-profile-modal{width:calc(100vw - 20px)!important;max-height:92dvh!important;border-radius:20px!important}
+ #modalRoot .team-profile-modal > .modal-head{padding:17px 18px 13px!important}
+ #modalRoot .team-profile-modal > #profileForm{padding:16px 16px 0!important}
+ #modalRoot .team-profile-modal #profileForm .form-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
+ #modalRoot .team-profile-modal #profileForm .field.full{grid-column:1!important}
+ #modalRoot .team-profile-modal #profileForm .modal-actions{margin:0 -16px!important;padding:12px 16px!important}
+ #modalRoot .team-profile-modal #profileForm .profile-photo-row{flex-wrap:wrap!important}
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6618,7 +6673,7 @@ body:has(#modalRoot .project-detail-modal),
       const adminManagingOther = isAdminAccount(currentUser) && userId !== currentUser;
       const passwordHint = adminManagingOther ? (passwordHashes[userId] ? "Admin สามารถกำหนดรหัสผ่านใหม่ให้บัญชีนี้ได้" : "บัญชีนี้ยังไม่มีรหัสผ่าน") : (passwordHashes[userId] ? "กรอกรหัสผ่านปัจจุบันก่อนเปลี่ยนรหัส" : "ยังไม่ได้ตั้งรหัสผ่าน สามารถตั้งรหัสใหม่ได้เลย");
       const passwordFields = canManagePassword ? '<div class="field full"><span class="field-label">จัดการรหัสผ่าน</span>' + (!adminManagingOther && passwordHashes[userId] ? '<input name="currentPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่านปัจจุบัน">' : '<div class="profile-hint">' + passwordHint + '</div>') + (adminManagingOther ? '<button type="button" class="outline-button" id="resetMemberPassword">รีเซ็ตรหัสผ่าน</button>' : '') + '</div><label class="field"><span class="field-label">รหัสผ่านใหม่</span><input name="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="อย่างน้อย 8 ตัวอักษร"></label><label class="field"><span class="field-label">ยืนยันรหัสผ่านใหม่</span><input name="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="กรอกรหัสผ่านอีกครั้ง"></label><p class="profile-error full" id="profileError" aria-live="polite"></p>' : '';
-      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">แก้ไขข้อมูลสมาชิก</h2><p>เปลี่ยนชื่อ รูปโปรไฟล์ และข้อมูลส่วนตัวได้</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="profileForm" class="modal-body"><div class="form-grid"><label class="field full"><span class="field-label">รหัสบัญชี (Username)</span>' + (adminManagingOther ? '<input name="accountUsername" required minlength="2" maxlength="30" pattern="[a-zA-Z0-9._-]+" value="' + esc(userId) + '" placeholder="Username ใหม่">' : '<div class="profile-id">' + esc(userId) + '</div>') + '</label><div class="field full"><span class="field-label">รูปโปรไฟล์</span><div class="profile-photo-row"><div class="profile-photo-preview" id="profilePhotoPreview">' + photoPreview + '</div><div class="profile-photo-actions"><label class="outline-button file-picker-button" for="profilePhotoInput">อัปโหลดรูป</label><input class="hidden" id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"><button class="outline-button" type="button" id="removeProfilePhoto">ลบรูป</button><p class="profile-photo-help">รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 8 MB</p></div></div><p class="profile-photo-error" id="profilePhotoError" aria-live="polite"></p></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(profile.displayName || userId) + '" placeholder="ชื่อ-นามสกุล"></label><label class="field"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" value="' + esc(profile.jobTitle || "") + '" placeholder="เช่น วิศวกรโครงการ"></label><label class="field"><span class="field-label">เบอร์โทรศัพท์</span><input name="phone" type="tel" maxlength="30" value="' + esc(profile.phone || "") + '" placeholder="เบอร์ติดต่อ"></label>' + passwordFields + '<p class="profile-error full" id="profileSaveError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">บันทึกข้อมูล</button></div></form></section></div>';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal new-project-modal team-profile-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">แก้ไขข้อมูลสมาชิก</h2><p>เปลี่ยนชื่อ รูปโปรไฟล์ และข้อมูลส่วนตัวได้</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="profileForm" class="modal-body"><div class="form-grid"><label class="field full"><span class="field-label">รหัสบัญชี (Username)</span>' + (adminManagingOther ? '<input name="accountUsername" required minlength="2" maxlength="30" pattern="[a-zA-Z0-9._-]+" value="' + esc(userId) + '" placeholder="Username ใหม่">' : '<div class="profile-id">' + esc(userId) + '</div>') + '</label><div class="field full"><span class="field-label">รูปโปรไฟล์</span><div class="profile-photo-row"><div class="profile-photo-preview" id="profilePhotoPreview">' + photoPreview + '</div><div class="profile-photo-actions"><label class="outline-button file-picker-button" for="profilePhotoInput">อัปโหลดรูป</label><input class="hidden" id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp"><button class="outline-button" type="button" id="removeProfilePhoto">ลบรูป</button><p class="profile-photo-help">รองรับ JPG, PNG หรือ WebP ขนาดไม่เกิน 8 MB</p></div></div><p class="profile-photo-error" id="profilePhotoError" aria-live="polite"></p></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(profile.displayName || userId) + '" placeholder="ชื่อ-นามสกุล"></label><label class="field"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" value="' + esc(profile.jobTitle || "") + '" placeholder="เช่น วิศวกรโครงการ"></label><label class="field"><span class="field-label">เบอร์โทรศัพท์</span><input name="phone" type="tel" maxlength="30" value="' + esc(profile.phone || "") + '" placeholder="เบอร์ติดต่อ"></label>' + passwordFields + '<p class="profile-error full" id="profileSaveError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">ยกเลิก</button><button type="submit" class="solid-button">บันทึกข้อมูล</button></div></form></section></div>';
       document.getElementById("closeModal").addEventListener("click", closeModal);
       document.getElementById("cancelModal").addEventListener("click", closeModal);
       document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
