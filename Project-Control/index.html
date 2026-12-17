@@ -6238,7 +6238,7 @@ body:has(#modalRoot .project-detail-modal),
     }
     function readDroppedEntry(entry) {
       return new Promise(function(resolve,reject){
-        if(entry.isFile){entry.file(function(file){file.__docRelativePath=entry.fullPath.replace(/^\\//,"");resolve([file]);},reject);return;}
+        if(entry.isFile){entry.file(function(file){file.__docRelativePath=entry.fullPath.replace(/^\//,"");resolve([file]);},reject);return;}
         if(entry.isDirectory){
           const reader=entry.createReader(),all=[];
           function readBatch(){
@@ -6268,7 +6268,7 @@ body:has(#modalRoot .project-detail-modal),
       try{
         for(let index=0;index<selectedFiles.length;index++){
           const file=selectedFiles[index];
-          const relativePath=String(file.__docRelativePath||file.webkitRelativePath||file.name||"").replace(/^\\//,"");
+          const relativePath=String(file.__docRelativePath||file.webkitRelativePath||file.name||"").replace(/^\//,"");
           const pathParts=relativePath.split("/").filter(Boolean),fileName=pathParts.pop()||file.name;
           const folderPath=pathParts.join("/");
           const targetFolder=folderPath?await ensureDocumentFolderPath(folderPath):(googleDriveAccessToken?await googleDriveParentId():"");
