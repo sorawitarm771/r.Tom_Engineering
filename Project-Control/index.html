@@ -4181,7 +4181,33 @@
     @keyframes docDialogFade{from{opacity:0}to{opacity:1}}
     @keyframes docDialogRise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
     @media(max-width:520px){.doc-dialog-backdrop{padding:16px}.doc-dialog-head{padding:19px 18px 12px}.doc-dialog-subtitle{margin:3px 18px 16px}.doc-dialog-field{margin:0 18px 18px}.doc-dialog-actions{padding:14px 18px 18px}}
-  </style>
+  
+/* Professional Project Update Modal */
+#modalRoot .project-detail-modal{width:min(900px,calc(100vw - 32px))!important;max-width:900px!important;border:1px solid #e5eaf1!important;border-radius:22px!important;box-shadow:0 28px 80px rgba(15,35,60,.22)!important;overflow:hidden!important}
+#modalRoot .project-detail-modal .modal-head{padding:24px 28px!important;background:linear-gradient(135deg,#f8fafc 0%,#fff 72%)!important;border-bottom:1px solid #e8edf3!important;align-items:center!important}
+#modalRoot .project-detail-modal .modal-head h2{font-size:22px!important;font-weight:800!important;letter-spacing:-.3px!important;color:#172b45!important}
+#modalRoot .project-detail-modal .modal-head p{margin-top:6px!important;color:#738197!important;font-size:13px!important}
+#modalRoot .project-detail-body{padding:24px 28px 22px!important;background:#fff!important;gap:20px!important}
+#modalRoot .project-detail-body .detail-grid{gap:14px!important}
+#modalRoot .project-detail-body .detail-cell{background:#f8fafc!important;border:1px solid #e6ebf2!important;border-radius:15px!important;padding:17px!important;gap:10px!important;overflow:visible!important}
+#modalRoot .project-detail-body .detail-cell>span{color:#42536a!important;font-size:13px!important;font-weight:750!important}
+#modalRoot .project-detail-body .owner-hint{color:#8793a4!important;font-size:12px!important;line-height:1.5!important}
+#modalRoot .project-detail-body .owner-select-row select,#modalRoot .project-detail-body .detail-date-input,#modalRoot .project-detail-body .detail-status-select{background:#fff!important;border:1px solid #dce3ec!important;border-radius:11px!important;color:#26364b!important;box-shadow:0 1px 2px rgba(20,35,55,.03)!important}
+#modalRoot .project-detail-body .owner-select-row select:focus,#modalRoot .project-detail-body .detail-date-input:focus,#modalRoot .project-detail-body .detail-status-select:focus,#modalRoot .project-detail-body .detail-description-input:focus{outline:none!important;border-color:#d7354e!important;box-shadow:0 0 0 3px rgba(215,53,78,.10)!important}
+#modalRoot .project-detail-body .project-documents,#modalRoot .project-detail-body .project-description-block{padding:19px!important;border:1px solid #e6ebf2!important;border-radius:16px!important;background:#fff!important}
+#modalRoot .project-detail-body .documents-heading h3,#modalRoot .project-detail-body .project-description-block h3{color:#26384f!important;font-size:15px!important;font-weight:800!important;margin:0 0 5px!important}
+#modalRoot .project-detail-body .documents-heading p{color:#8793a4!important;font-size:12px!important;margin:0 0 14px!important}
+#modalRoot .project-detail-body .project-attachment-grid{gap:12px!important}
+#modalRoot .project-detail-body .project-attachment-card{border:1px solid #e6ebf2!important;border-radius:13px!important;background:#f9fbfd!important;padding:14px!important;min-width:0!important}
+#modalRoot .project-detail-body .project-attachment-info strong{color:#293b52!important;font-weight:750!important}
+#modalRoot .project-detail-body .project-attachment-info small{color:#8290a2!important;overflow-wrap:anywhere!important}
+#modalRoot .project-detail-body .detail-description-input{width:100%!important;min-height:112px!important;resize:vertical!important;border:1px solid #dce3ec!important;border-radius:12px!important;padding:14px!important;background:#fbfcfe!important;color:#26364b!important;line-height:1.65!important}
+#modalRoot .project-detail-body .project-detail-actions{position:sticky!important;bottom:-22px!important;z-index:3!important;margin:2px -28px -22px!important;padding:16px 28px!important;background:rgba(255,255,255,.96)!important;backdrop-filter:blur(12px)!important;border-top:1px solid #e8edf3!important;gap:10px!important}
+#modalRoot .project-detail-body .project-detail-actions button{min-height:46px!important;border-radius:11px!important;font-weight:750!important;padding:10px 18px!important}
+#modalRoot .project-detail-body .project-detail-actions .solid-button{box-shadow:0 5px 14px rgba(215,53,78,.18)!important}
+@media(max-width:600px){#modalRoot .project-detail-modal{width:calc(100vw - 16px)!important;border-radius:17px!important}#modalRoot .project-detail-modal .modal-head{padding:18px 17px!important}#modalRoot .project-detail-body{padding:16px 14px 18px!important;gap:15px!important}#modalRoot .project-detail-body .project-documents,#modalRoot .project-detail-body .project-description-block{padding:14px!important}#modalRoot .project-detail-body .project-detail-actions{bottom:-18px!important;margin:0 -14px -18px!important;padding:12px 14px!important;display:grid!important;grid-template-columns:1fr 1fr!important}#modalRoot .project-detail-body .project-detail-actions #deleteProject{grid-column:1/-1}#modalRoot .project-detail-body .project-detail-actions #saveDetail{grid-column:2;grid-row:2}#modalRoot .project-detail-body .project-detail-actions #closeDetail{grid-column:1;grid-row:2}}
+
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
