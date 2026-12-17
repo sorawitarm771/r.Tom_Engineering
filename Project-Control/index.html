@@ -4718,6 +4718,27 @@ body:has(#modalRoot .project-detail-modal),
     }
     .owner-add-button { width:100%; }
 
+
+    /* Warm red gradient workspace background — cards remain clean white */
+    body:not(.auth-loading) {
+      background:
+        radial-gradient(ellipse at 88% 5%, rgba(239, 68, 68, .12) 0%, rgba(239, 68, 68, 0) 34%),
+        radial-gradient(ellipse at 8% 92%, rgba(190, 24, 52, .08) 0%, rgba(190, 24, 52, 0) 38%),
+        linear-gradient(135deg, #fff7f7 0%, #f9eeee 48%, #f3e7eb 100%) !important;
+    }
+    .app-shell { background:transparent !important; }
+    .main-area {
+      background:
+        radial-gradient(ellipse at 92% 0%, rgba(225, 29, 72, .075) 0%, transparent 36%),
+        linear-gradient(145deg, rgba(255,250,250,.88) 0%, rgba(248,238,241,.94) 100%) !important;
+    }
+    .topbar {
+      background:rgba(255,250,250,.82) !important;
+      border-bottom-color:rgba(190,24,52,.12) !important;
+      backdrop-filter:blur(12px);
+    }
+    .content-wrap { position:relative; }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
