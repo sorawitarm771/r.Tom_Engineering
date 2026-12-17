@@ -5753,6 +5753,7 @@ body:has(#modalRoot .project-detail-modal),
     const GOOGLE_DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email openid";
     let googleDriveAccessToken = "", googleDriveTokenExpiresAt = 0, googleDriveRootFolderId = "", googleDriveTokenClient = null, googleDriveScriptPromise = null;
     let googleDriveSilentAuthAttempted = false, googleDriveSilentAuthPromise = null;
+    let googleDriveRestoreRetryTimer = null, googleDriveRestoreRetryCount = 0;
     function loadGoogleIdentityServices() {
       if(window.google&&google.accounts&&google.accounts.oauth2)return Promise.resolve();
       if(googleDriveScriptPromise)return googleDriveScriptPromise;
@@ -5815,18 +5816,36 @@ body:has(#modalRoot .project-detail-modal),
       if(googleDriveSilentAuthAttempted)return false;
       googleDriveSilentAuthAttempted=true;
       googleDriveSilentAuthPromise=(async function(){
+        let restored=false;
         try{
+          if(!supabaseSession?.access_token)throw new Error("Supabase session is not ready yet.");
           const data=await googleDriveAuthRequest("refresh");
-          if(!data.connected||!data.access_token)return false;
+          if(!data.connected||!data.access_token)throw new Error("No saved Google Drive refresh token is available.");
           await acceptGoogleDriveToken(data);
+          googleDriveRestoreRetryCount=0;
+          restored=true;
           return true;
         }catch(error){
           googleDriveAccessToken="";googleDriveTokenExpiresAt=0;
           console.warn("Google Drive session restore:",error);
           return false;
-        }finally{googleDriveSilentAuthPromise=null;}
+        }finally{
+          googleDriveSilentAuthPromise=null;
+          if(!restored)googleDriveSilentAuthAttempted=false;
+        }
       })();
       return googleDriveSilentAuthPromise;
+    }
+    function scheduleGoogleDriveRestoreRetry() {
+      if(googleDriveAccessToken || googleDriveRestoreRetryTimer || googleDriveRestoreRetryCount>=6)return;
+      googleDriveRestoreRetryCount++;
+      googleDriveRestoreRetryTimer=setTimeout(async function(){
+        googleDriveRestoreRetryTimer=null;
+        if(currentView!=="documents" || !supabaseSession?.access_token)return;
+        const restored=await restoreGoogleDriveSession();
+        if(restored){render();return;}
+        scheduleGoogleDriveRestoreRetry();
+      },Math.min(15000,2000*googleDriveRestoreRetryCount));
     }
     async function connectGoogleDrive() {
       const button=document.getElementById("docConnectGoogleDrive");if(button){button.disabled=true;button.textContent="Connecting...";}
@@ -5902,9 +5921,10 @@ body:has(#modalRoot .project-detail-modal),
     }
     async function loadDocumentFolder() {
       const folderBox=document.getElementById("docFolderGrid"), fileBox=document.getElementById("docFileList");
-      if(!googleDriveAccessToken && !googleDriveSilentAuthAttempted){
+      if(!googleDriveAccessToken){
         const restored=await restoreGoogleDriveSession();
         if(restored){render();return;}
+        scheduleGoogleDriveRestoreRetry();
       }
       if (!folderBox || !fileBox) return;
       folderBox.innerHTML='<div class="doc-loading">Loading folders...</div>'; fileBox.innerHTML='<div class="doc-loading">Loading files...</div>';
