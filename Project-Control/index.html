@@ -5314,6 +5314,11 @@ body:has(#modalRoot .project-detail-modal),
   -webkit-backdrop-filter: none !important;
 }
 
+
+/* Hide global project search on Koh Larn Monitor, Activity Log, and Team */
+.topbar.no-global-search .search-box { display: none !important; }
+.topbar.no-global-search .top-actions { margin-left: auto !important; }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6773,6 +6778,7 @@ body:has(#modalRoot .project-detail-modal),
       document.querySelectorAll("[data-admin-only]").forEach(function(button) { button.classList.toggle("hidden", !isAdminAccount(currentUser)); });
       const titles = { overview: "Overview", projects: "Project", projectSheet: "Project Sheet", quotation: "Quotation", purchaseOrder: "Purchase Order", documents: "Document", activity: "Activity Log", team: "Team", monitor: "Koh Larn Monitor", "no-access": "No Access" };
       document.querySelector(".topbar")?.classList.toggle("overview-no-search", currentView === "overview");
+      document.querySelector(".topbar")?.classList.toggle("no-global-search", ["monitor", "activity", "team"].includes(currentView));
       document.getElementById("breadcrumbCurrent").textContent = titles[currentView] || "ภาพรวม";
       document.getElementById("projectNavCount").textContent = projects.length;
       document.getElementById("teamNavCount").textContent = users.length;
