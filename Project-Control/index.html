@@ -4145,6 +4145,12 @@
     .doc-file-actions{display:flex;gap:6px}.doc-icon-button{border:1px solid #e4e9f0;border-radius:8px;background:#fff;padding:7px 9px;color:#59677b;cursor:pointer}
     .doc-empty,.doc-loading{padding:30px;text-align:center;color:#8995a5;border:1px dashed #dce3ec;border-radius:13px;background:#fff}
     .doc-notice{margin-top:12px;color:#8290a3;font-size:12px}.doc-hidden-input{display:none}
+    .doc-drop-zone{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:138px;margin:8px 0 20px;padding:22px;border:2px dashed #cbd6e5;border-radius:14px;background:#f8faff;color:#66758a;text-align:center;transition:border-color .15s,background .15s,transform .15s}
+    .doc-drop-zone strong{color:#344761;font-size:15px}.doc-drop-zone span{font-size:13px}
+    .doc-drop-zone .doc-drop-icon{font-size:27px;color:#5479ad}
+    .doc-drop-zone.is-dragover{border-color:#c8102e;background:#fff2f4;transform:scale(1.005)}
+    .doc-drop-zone.is-uploading{opacity:.65;pointer-events:none}
+
     @media(max-width:600px){.doc-file-row{align-items:flex-start}.doc-file-actions{flex-direction:column}.doc-folder-grid{grid-template-columns:1fr}}
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -4851,6 +4857,7 @@
       return '<div class="page-heading"><h1>Document Library</h1><p>Organize and manage company documents in folders.</p></div>' +
         '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>Shared document storage</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
         '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docNewFolder">＋ New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">↑ Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
+        '<div id="docDropZone" class="doc-drop-zone" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon">⇧</span><strong>Drag and drop files here</strong><span>or click Upload Files to browse · Maximum 50 MB per file</span></div>' +
         '<div id="docFolderGrid" class="doc-folder-grid"><div class="doc-loading">Loading folders...</div></div><div class="doc-section-title">Files</div><div id="docFileList" class="doc-file-list"><div class="doc-loading">Loading files...</div></div>' +
         '<p class="doc-notice">Files are stored securely in the existing Supabase Storage bucket.</p></div></section>';
     }
@@ -5488,6 +5495,7 @@
       if (e.target.closest("[data-clear-log]")) { clearActivityLog(); return; }
       if (e.target.closest("#docNewFolder")) { createDocumentFolder().catch(function(error){showToast(error.message);}); return; }
       if (e.target.closest("#docUploadButton")) { document.getElementById("docFileInput").click(); return; }
+      if (e.target.closest("#docDropZone")) { document.getElementById("docFileInput").click(); return; }
       const docOpen=e.target.closest("[data-doc-open]"); if(docOpen){documentCurrentPath+=(documentCurrentPath?"/":"")+docOpen.dataset.docOpen;render();loadDocumentFolder();return;}
       const docPath=e.target.closest("[data-doc-path]"); if(docPath){documentCurrentPath=docPath.dataset.docPath||"";render();loadDocumentFolder();return;}
       const docDownload=e.target.closest("[data-doc-download]"); if(docDownload){downloadDocumentFile(docDownload.dataset.docDownload,docDownload.dataset.docFilename).catch(function(error){showToast(error.message);});return;}
@@ -5515,6 +5523,26 @@
       if (e.key === "Escape") closeModal();
     });
     document.addEventListener("change",function(e){if(e.target && e.target.id==="docFileInput" && e.target.files && e.target.files.length){uploadDocumentFiles(e.target.files).catch(function(error){showToast(error.message);}).finally(function(){e.target.value="";});}});
+    document.addEventListener("dragover",function(e){
+      const zone=e.target.closest && e.target.closest("#docDropZone");
+      if(zone){e.preventDefault();zone.classList.add("is-dragover");}
+    });
+    document.addEventListener("dragleave",function(e){
+      const zone=e.target.closest && e.target.closest("#docDropZone");
+      if(zone && !zone.contains(e.relatedTarget))zone.classList.remove("is-dragover");
+    });
+    document.addEventListener("drop",function(e){
+      const zone=e.target.closest && e.target.closest("#docDropZone");
+      if(!zone)return;
+      e.preventDefault();zone.classList.remove("is-dragover");
+      const files=e.dataTransfer && e.dataTransfer.files;
+      if(!files || !files.length)return;
+      zone.classList.add("is-uploading");
+      uploadDocumentFiles(files).catch(function(error){showToast(error.message);}).finally(function(){
+        const currentZone=document.getElementById("docDropZone");
+        if(currentZone)currentZone.classList.remove("is-uploading");
+      });
+    });
     document.getElementById("globalSearch").addEventListener("input", function(e) {
       globalQuery = e.target.value;
       try { localStorage.setItem("project-hub-search", globalQuery); } catch (error) { /* keep search for this session */ }
