@@ -4122,6 +4122,30 @@
       .main-area { --topbar-gutter: 14px; }
     }
 
+    /* Document library */
+    .doc-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:18px 0}
+    .doc-breadcrumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:#7d899b;font-size:14px}
+    .doc-breadcrumb button{border:0;background:none;color:#315b91;font-weight:700;padding:4px;cursor:pointer}
+    .doc-actions{display:flex;gap:9px;flex-wrap:wrap}
+    .doc-button{display:inline-flex;align-items:center;gap:8px;border:1px solid #dfe5ed;border-radius:10px;padding:10px 14px;background:#fff;color:#26354d;font-weight:700;cursor:pointer}
+    .doc-button.primary{background:#c8102e;border-color:#c8102e;color:#fff}
+    .doc-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px}
+    .doc-folder-card,.doc-file-row{border:1px solid #e4e9f0;border-radius:13px;background:#fff}
+    .doc-folder-card{display:flex;align-items:center;gap:13px;padding:16px;text-align:left;cursor:pointer;color:#26354d}
+    .doc-folder-card:hover,.doc-file-row:hover{border-color:#bdcde1;box-shadow:0 5px 18px rgba(25,48,80,.06)}
+    .doc-folder-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#eef3fb;color:#5276a8;font-size:22px;flex:0 0 44px}
+    .doc-folder-meta{min-width:0;flex:1}.doc-folder-meta strong,.doc-folder-meta span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .doc-folder-meta span{font-size:12px;color:#8b96a6;margin-top:3px}
+    .doc-section-title{font-size:16px;font-weight:800;color:#25344c;margin:20px 0 11px}
+    .doc-file-list{display:grid;gap:8px}
+    .doc-file-row{display:flex;align-items:center;gap:12px;padding:12px 14px}
+    .doc-file-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:10px;background:#f3f5f8;color:#66758a;flex:0 0 38px}
+    .doc-file-info{min-width:0;flex:1}.doc-file-info strong,.doc-file-info span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .doc-file-info span{font-size:12px;color:#8b96a6;margin-top:3px}
+    .doc-file-actions{display:flex;gap:6px}.doc-icon-button{border:1px solid #e4e9f0;border-radius:8px;background:#fff;padding:7px 9px;color:#59677b;cursor:pointer}
+    .doc-empty,.doc-loading{padding:30px;text-align:center;color:#8995a5;border:1px dashed #dce3ec;border-radius:13px;background:#fff}
+    .doc-notice{margin-top:12px;color:#8290a3;font-size:12px}.doc-hidden-input{display:none}
+    @media(max-width:600px){.doc-file-row{align-items:flex-start}.doc-file-actions{flex-direction:column}.doc-folder-grid{grid-template-columns:1fr}}
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4820,8 +4844,71 @@
     function renderPurchaseOrder() {
       return '<div class="page-heading"><h1>Purchase Order</h1></div>';
     }
+    let documentCurrentPath = "";
     function renderDocuments() {
-      return '<div class="page-heading"><h1>Document</h1></div>';
+      const parts = documentCurrentPath ? documentCurrentPath.split("/") : [];
+      const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).join("/")) + '">' + esc(part) + '</button>';})).join("");
+      return '<div class="page-heading"><h1>Document Library</h1><p>Organize and manage company documents in folders.</p></div>' +
+        '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>Shared document storage</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
+        '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docNewFolder">＋ New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">↑ Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
+        '<div id="docFolderGrid" class="doc-folder-grid"><div class="doc-loading">Loading folders...</div></div><div class="doc-section-title">Files</div><div id="docFileList" class="doc-file-list"><div class="doc-loading">Loading files...</div></div>' +
+        '<p class="doc-notice">Files are stored securely in the existing Supabase Storage bucket.</p></div></section>';
+    }
+    function docStorageHeaders(extra) {
+      if (!supabaseSession || !supabaseSession.access_token) throw new Error("Please sign in again.");
+      return Object.assign({apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+supabaseSession.access_token},extra||{});
+    }
+    async function docStorageList(prefix) {
+      const base = "documents/" + (prefix ? prefix + "/" : "");
+      const response = await fetch(SUPABASE_PROJECT_URL + "/storage/v1/object/list/project-files",{method:"POST",headers:docStorageHeaders({"Content-Type":"application/json"}),body:JSON.stringify({prefix:base,limit:1000,offset:0,sortBy:{column:"name",order:"asc"}})});
+      const data = await response.json().catch(function(){return [];});
+      if (!response.ok) throw new Error(data.message || data.error || "Unable to load files. Check Storage permissions.");
+      return Array.isArray(data) ? data : [];
+    }
+    async function loadDocumentFolder() {
+      const folderBox=document.getElementById("docFolderGrid"), fileBox=document.getElementById("docFileList");
+      if (!folderBox || !fileBox) return;
+      folderBox.innerHTML='<div class="doc-loading">Loading folders...</div>'; fileBox.innerHTML='<div class="doc-loading">Loading files...</div>';
+      try {
+        const rows=await docStorageList(documentCurrentPath);
+        const folders=rows.filter(function(row){return row.id===null || (row.metadata===null && !row.name.includes("."));});
+        const files=rows.filter(function(row){return row.id!==null && row.name!==".folder";});
+        folderBox.innerHTML=folders.length?folders.map(function(row){return '<button class="doc-folder-card" type="button" data-doc-open="' + esc(row.name) + '"><span class="doc-folder-icon">📁</span><span class="doc-folder-meta"><strong>' + esc(row.name) + '</strong><span>Folder</span></span></button>';}).join(""):'<div class="doc-empty">No folders yet. Create a folder to get started.</div>';
+        fileBox.innerHTML=files.length?files.map(function(row){
+          const path=(documentCurrentPath?documentCurrentPath+"/":"")+row.name, size=Number(row.metadata&&row.metadata.size||0);
+          return '<div class="doc-file-row"><span class="doc-file-icon">▤</span><span class="doc-file-info"><strong title="' + esc(row.name) + '">' + esc(row.name) + '</strong><span>' + (size?formatFileSize(size):"File") + '</span></span><span class="doc-file-actions"><button class="doc-icon-button" type="button" data-doc-download="' + esc(path) + '">Download</button><button class="doc-icon-button" type="button" data-doc-delete="' + esc(path) + '">Delete</button></span></div>';
+        }).join(""):'<div class="doc-empty">No files in this folder.</div>';
+        document.getElementById("docItemCount").textContent=folders.length+" folders · "+files.length+" files";
+      } catch(error) { folderBox.innerHTML='<div class="doc-empty">Unable to load folders.</div>'; fileBox.innerHTML='<div class="doc-empty">' + esc(error.message) + '</div>'; document.getElementById("docItemCount").textContent="Storage unavailable"; }
+    }
+    function formatFileSize(bytes) { if(bytes<1024)return bytes+" B"; if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB"; return (bytes/1048576).toFixed(1)+" MB"; }
+    async function createDocumentFolder() {
+      const name=prompt("Enter folder name:"); if(name===null)return;
+      const clean=name.trim(); if(!clean || clean==="." || clean===".." || /[\\/]/.test(clean)){showToast("Enter a valid folder name.");return;}
+      const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+clean+"/.folder";
+      const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"text/plain","x-upsert":"false"}),body:"folder"});
+      const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||"Could not create folder.");
+      showToast("Folder created."); await loadDocumentFolder();
+    }
+    async function uploadDocumentFiles(files) {
+      for(const file of Array.from(files||[])){
+        if(file.size>50*1024*1024)throw new Error(file.name+" exceeds the 50 MB limit.");
+        const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+crypto.randomUUID()+"__"+file.name;
+        const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":file.type||"application/octet-stream","x-upsert":"false"}),body:file});
+        const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||("Upload failed: "+file.name));
+      }
+      showToast("Upload completed."); await loadDocumentFolder();
+    }
+    async function downloadDocumentFile(path) {
+      const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/sign/project-files/documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"application/json"}),body:JSON.stringify({expiresIn:3600})});
+      const data=await response.json().catch(function(){return {};}); if(!response.ok||!data.signedURL)throw new Error(data.message||data.error||"Could not create download link.");
+      const url=data.signedURL.startsWith("http")?data.signedURL:SUPABASE_PROJECT_URL+data.signedURL; window.open(url,"_blank","noopener");
+    }
+    async function deleteDocumentFile(path) {
+      if(!confirm("Delete this file? This cannot be undone."))return;
+      const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:docStorageHeaders()});
+      const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||"Could not delete file.");
+      showToast("File deleted."); await loadDocumentFolder();
     }
     function renderMonitor() {
       return '<div class="page-heading"><h1>Koh Larn Monitor</h1></div>';
@@ -4934,6 +5021,7 @@
         button.classList.toggle("active", button.dataset.view === currentView);
       });
       document.getElementById("pageContent").innerHTML = currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
+      if(currentView==="documents") loadDocumentFolder();
     }
     function setView(view) {
       if (!canAccessView(currentUser, view)) { showToast("เมนูนี้สำหรับ Admin"); return; }
@@ -5397,6 +5485,12 @@
     document.addEventListener("click", function(e) {
       if (e.target.closest("#editOwnProfile")) { showProfileModal(currentUser); return; }
       if (e.target.closest("[data-clear-log]")) { clearActivityLog(); return; }
+      if (e.target.closest("#docNewFolder")) { createDocumentFolder().catch(function(error){showToast(error.message);}); return; }
+      if (e.target.closest("#docUploadButton")) { document.getElementById("docFileInput").click(); return; }
+      const docOpen=e.target.closest("[data-doc-open]"); if(docOpen){documentCurrentPath+=(documentCurrentPath?"/":"")+docOpen.dataset.docOpen;render();loadDocumentFolder();return;}
+      const docPath=e.target.closest("[data-doc-path]"); if(docPath){documentCurrentPath=docPath.dataset.docPath||"";render();loadDocumentFolder();return;}
+      const docDownload=e.target.closest("[data-doc-download]"); if(docDownload){downloadDocumentFile(docDownload.dataset.docDownload).catch(function(error){showToast(error.message);});return;}
+      const docDelete=e.target.closest("[data-doc-delete]"); if(docDelete){deleteDocumentFile(docDelete.dataset.docDelete).catch(function(error){showToast(error.message);});return;}
       if (e.target.closest("[data-add-member]")) { showAddMemberModal(); return; }
       const deleteMemberButton = e.target.closest("[data-delete-member]");
       if (deleteMemberButton) { deleteMember(deleteMemberButton.dataset.deleteMember); return; }
@@ -5419,6 +5513,7 @@
       if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-project-id]")) { e.preventDefault(); showProjectDetail(e.target.dataset.projectId); }
       if (e.key === "Escape") closeModal();
     });
+    document.addEventListener("change",function(e){if(e.target && e.target.id==="docFileInput" && e.target.files && e.target.files.length){uploadDocumentFiles(e.target.files).catch(function(error){showToast(error.message);}).finally(function(){e.target.value="";});}});
     document.getElementById("globalSearch").addEventListener("input", function(e) {
       globalQuery = e.target.value;
       try { localStorage.setItem("project-hub-search", globalQuery); } catch (error) { /* keep search for this session */ }
