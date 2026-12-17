@@ -4,7 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://sorawitarm771.github.io",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type, x-requested-with",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Content-Type": "application/json",
 };
@@ -23,7 +23,7 @@ Deno.serve(async (req) => {
     const CLIENT_ID = Deno.env.get("GOOGLE_CLIENT_ID")!;
     const CLIENT_SECRET = Deno.env.get("GOOGLE_CLIENT_SECRET")!;
     const ALLOWED_USER_ID = Deno.env.get("GOOGLE_DRIVE_ALLOWED_USER_ID")!;
-    const REDIRECT_URI = Deno.env.get("GOOGLE_OAUTH_REDIRECT_URI") ?? "postmessage";
+    const REDIRECT_URI = Deno.env.get("GOOGLE_OAUTH_REDIRECT_URI") ?? "https://sorawitarm771.github.io";
 
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SERVICE_ROLE_KEY ||
         !CLIENT_ID || !CLIENT_SECRET || !ALLOWED_USER_ID) {
@@ -48,6 +48,7 @@ Deno.serve(async (req) => {
     const action = String(body.action || "");
 
     if (action === "exchange_code") {
+      if (req.headers.get("X-Requested-With") !== "XmlHttpRequest") return json({ error: "Invalid authorization request." }, 400);
       const code = String(body.code || "");
       if (!code) return json({ error: "Authorization code is required." }, 400);
 
