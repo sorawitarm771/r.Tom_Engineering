@@ -4705,6 +4705,19 @@ body:has(#modalRoot .project-detail-modal),
     .topbar.overview-no-search .search-box { display:none !important; }
 
 
+
+    /* Center button labels and remove decorative leading symbols */
+    #docNewFolder, #docUploadButton, [data-add-member], .owner-add-button {
+      display:inline-flex !important;
+      align-items:center !important;
+      justify-content:center !important;
+      text-align:center !important;
+      gap:0 !important;
+      padding-left:18px !important;
+      padding-right:18px !important;
+    }
+    .owner-add-button { width:100%; }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5298,7 +5311,7 @@ body:has(#modalRoot .project-detail-modal),
         const options = '<option value="">เลือกผู้รับผิดชอบ</option>' + users.map(user => '<option value="' + esc(user) + '"' + (selected === user ? " selected" : "") + '>' + esc(accountLabel(user)) + '</option>').join("");
         return '<div class="owner-select-row"><select name="' + fieldName + '">' + options + '</select><button class="owner-remove-button' + (index === 0 ? ' hidden' : '') + '" type="button" aria-label="ลบผู้รับผิดชอบ"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>';
       }).join("");
-      return '<div class="owner-select-list" id="' + idPrefix + '">' + rows + '</div><button class="owner-add-button" type="button" id="' + idPrefix + 'Add">＋ เพิ่มผู้รับผิดชอบ</button>';
+      return '<div class="owner-select-list" id="' + idPrefix + '">' + rows + '</div><button class="owner-add-button" type="button" id="' + idPrefix + 'Add">เพิ่มผู้รับผิดชอบ</button>';
     }
     function refreshOwnerSelectRows(container) {
       const selects = Array.from(container.querySelectorAll("select"));
@@ -5461,7 +5474,7 @@ body:has(#modalRoot .project-detail-modal),
       const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).join("/")) + '">' + esc(decodeDocumentFolderSegment(part)) + '</button>';})).join("");
       return pageHeadingMarkup("Document Library", "จัดระเบียบและจัดการเอกสารของบริษัทภายในโฟลเดอร์") +
         '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>พื้นที่จัดเก็บเอกสารส่วนกลาง</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
-        '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docNewFolder">＋ New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">↑ Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
+        '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docNewFolder">New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
         '<div id="docDropZone" class="doc-drop-zone" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon">⇧</span><strong>Drag and drop files here</strong><span>or click Upload Files to browse · Resumable upload · Supabase Free limit: 50 MB per file</span></div>' +
         '<div id="docFolderGrid" class="doc-folder-grid"><div class="doc-loading">Loading folders...</div></div><div class="doc-section-title">Files</div><div id="docFileList" class="doc-file-list"><div class="doc-loading">Loading files...</div></div>' +
         '<p class="doc-notice">Files are stored securely in the existing Supabase Storage bucket.</p></div></section>';
@@ -5710,7 +5723,7 @@ body:has(#modalRoot .project-detail-modal),
     }
     function renderTeam() {
       const isAdmin = isAdminAccount(currentUser);
-      const addMemberAction = isAdmin ? '<button class="solid-button" type="button" data-add-member>＋ เพิ่มสมาชิก</button>' : "";
+      const addMemberAction = isAdmin ? '<button class="solid-button" type="button" data-add-member>เพิ่มสมาชิก</button>' : "";
       const cards = users.map(function(user, i) {
         const role = isAdminAccount(user) ? "ผู้ดูแลระบบ" : "สมาชิกทีม";
         const tint = ["", "a2", "a3", "a4", "a5"][i % 5];
