@@ -4793,6 +4793,55 @@ body:has(#modalRoot .project-detail-modal),
       .topbar > .search-box { flex:0 1 190px !important; width:min(190px,38vw) !important; margin-left:12px !important; }
     }
 
+
+    /* Enlarge supporting details and secondary information across all pages */
+    .content-wrap .project-meta,
+    .content-wrap .project-subtitle,
+    .content-wrap .member-top span,
+    .content-wrap .member-meta,
+    .content-wrap .document-version-info > p,
+    .content-wrap .document-overview-card small,
+    .content-wrap .activity-copy,
+    .content-wrap .activity-copy span,
+    .content-wrap .activity-time,
+    .content-wrap .project-info small,
+    .content-wrap .member-card small,
+    .content-wrap .page-description,
+    .content-wrap .panel-header p,
+    .content-wrap .document-library-heading p,
+    .content-wrap .metric-label,
+    .content-wrap .document-overview-label,
+    .content-wrap .muted {
+      font-size:16px !important;
+      line-height:1.7 !important;
+    }
+    .content-wrap .metric-top { font-size:16px !important; }
+    .content-wrap .log-user-id { font-size:14px !important; }
+    .content-wrap .standard-page-badge,
+    .content-wrap .document-page-type { font-size:14px !important; }
+    @media(max-width:700px) {
+      .content-wrap .project-meta,
+      .content-wrap .project-subtitle,
+      .content-wrap .member-top span,
+      .content-wrap .member-meta,
+      .content-wrap .document-version-info > p,
+      .content-wrap .document-overview-card small,
+      .content-wrap .activity-copy,
+      .content-wrap .activity-copy span,
+      .content-wrap .activity-time,
+      .content-wrap .project-info small,
+      .content-wrap .member-card small,
+      .content-wrap .page-description,
+      .content-wrap .panel-header p,
+      .content-wrap .document-library-heading p,
+      .content-wrap .metric-label,
+      .content-wrap .document-overview-label,
+      .content-wrap .muted {
+        font-size:14px !important;
+        line-height:1.65 !important;
+      }
+    }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
