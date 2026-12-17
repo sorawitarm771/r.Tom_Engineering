@@ -5079,10 +5079,10 @@ body:has(#modalRoot .project-detail-modal),
       if (!response.ok) throw new Error(result.message || result.error || "อัปโหลดไฟล์ไม่สำเร็จ");
       return { name: file.name, type: file.type || "application/octet-stream", path: path, size: file.size };
     }
-    async function getProjectFileUrl(file) {
+    async function getProjectFileUrl(file, forceDownload) {
       if (!file) return "";
       if (file.data) return file.data;
-      if (!file.path || !supabaseSession?.access_token) return "";
+      if (!file.path || !supabaseSession?.access_token) throw new Error("ไม่พบไฟล์หรือเซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่");
       const url = SUPABASE_PROJECT_URL + "/storage/v1/object/sign/project-files/" + file.path.split("/").map(encodeURIComponent).join("/");
       const response = await fetch(url, {
         method: "POST",
@@ -5091,7 +5091,7 @@ body:has(#modalRoot .project-detail-modal),
           "Authorization": "Bearer " + supabaseSession.access_token,
           "Content-Type": "application/json"
         },
-        body: JSON.stringify({ expiresIn: 3600 })
+        body: JSON.stringify({ expiresIn: 3600, ...(forceDownload ? { download: String(file.name || "download").replace(/[\\r\\n"]/g, "_") } : {}) })
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || !result.signedURL) throw new Error(result.message || result.error || "สร้างลิงก์ดาวน์โหลดไม่สำเร็จ");
@@ -5671,7 +5671,11 @@ body:has(#modalRoot .project-detail-modal),
     async function downloadLinkedProjectDocument(projectId,type,index){
       const project=projects.find(item=>String(item.id)===String(projectId));if(!project)return;
       const file=projectDocumentHistory(project,type)[index];if(!file)return;
-      const url=await getProjectFileUrl(file);if(!url)throw new Error("ไม่สามารถสร้างลิงก์ดาวน์โหลดได้");window.open(url,"_blank","noopener");
+      const url=await getProjectFileUrl(file,true);if(!url)throw new Error("ไม่สามารถสร้างลิงก์ดาวน์โหลดได้");
+      const link=document.createElement("a");
+      link.href=url;link.target="_blank";link.rel="noopener";
+      link.download=String(file.name||"download").replace(/[\\r\\n"]/g,"_");
+      document.body.appendChild(link);link.click();link.remove();
     }
     async function deleteLinkedProjectDocument(projectId,type,index){
       if(!isAdminAccount(currentUser)){showToast("เฉพาะผู้ดูแลระบบเท่านั้นที่ลบเอกสารได้");return;}
