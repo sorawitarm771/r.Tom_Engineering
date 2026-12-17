@@ -4946,6 +4946,83 @@ body:has(#modalRoot .project-detail-modal),
     .monitor-pin-key.utility{font-size:13px;color:#718096}
     .monitor-pin-error{min-height:20px;margin:13px 0 0!important;color:#c52f4c!important;font-weight:650}
     @media(max-width:600px){.monitor-pin-wrap{margin:24px 8px;padding:25px 18px}}
+
+    /* File Manager refresh — presentation only; storage and Drive handlers remain unchanged */
+    .doc-workspace{padding:26px 28px 24px;border:1px solid #e6ebe7;border-radius:20px;background:#fff;box-shadow:0 12px 34px rgba(24,45,34,.045)}
+    .doc-workspace-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:22px;border-bottom:1px solid #edf0ed}
+    .doc-title-kicker{margin-bottom:7px;color:#84938a;font-size:11px;font-weight:800;letter-spacing:1.5px}
+    .doc-workspace-head h2{margin:0;color:#23362c;font-size:25px;letter-spacing:-.5px}
+    .doc-workspace-head p{margin:6px 0 0;color:#829087;font-size:14px}
+    .doc-head-status{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+    .doc-storage-indicator,.doc-count-pill{display:inline-flex;align-items:center;gap:8px;min-height:34px;padding:7px 11px;border:1px solid #e8ede8;border-radius:999px;background:#f8faf8;color:#637269;font-size:12px;font-weight:750;white-space:nowrap}
+    .doc-storage-indicator i{width:8px;height:8px;border-radius:50%;background:#a7b1aa}
+    .doc-storage-indicator.is-connected{color:#28734e;border-color:#d8eadf;background:#eff8f1}
+    .doc-storage-indicator.is-connected i{background:#38a169;box-shadow:0 0 0 3px rgba(56,161,105,.12)}
+    .doc-count-pill{color:#53645a;background:#f3f6f3}
+    .doc-toolbar-redesign{margin:18px 0 16px}
+    .doc-breadcrumb{min-height:38px;gap:9px;color:#a0aaa3;font-size:13px}
+    .doc-breadcrumb button{padding:5px 7px;border-radius:7px;color:#386c51}
+    .doc-breadcrumb button:hover{background:#eff6f0}
+    .doc-crumb-separator{color:#bdc5bf}
+    .doc-actions{gap:8px}
+    .doc-button{min-height:40px;padding:9px 14px;border-color:#e1e8e2;border-radius:10px;color:#3d4d43;font-size:13px;transition:all .16s ease}
+    .doc-button:hover{border-color:#b9d2c0;background:#f8fbf8;transform:translateY(-1px)}
+    .doc-button.primary{border-color:#246d50;background:#246d50;color:#fff;box-shadow:0 4px 10px rgba(36,109,80,.12)}
+    .doc-button.primary:hover{background:#174a37}
+    .doc-connect-button{color:#376a50}
+    .doc-connect-button.is-connected{color:#9d3b42;border-color:#f0d9da;background:#fffafa}
+    .doc-connect-button.is-connected:hover{border-color:#e7bfc2;background:#fff4f4}
+    .doc-button-symbol{font-size:17px;line-height:1}
+    .doc-drop-zone-redesign{min-height:174px;margin:0 0 25px;padding:25px;border:1.5px dashed #cbd9ce;border-radius:15px;background:linear-gradient(135deg,#f8fbf8,#f5f9f5);color:#6e7f73;gap:8px}
+    .doc-drop-zone-redesign:hover{border-color:#85ae91;background:#f3f9f4}
+    .doc-drop-zone-redesign .doc-drop-icon{width:48px;height:48px;display:grid;place-items:center;margin-bottom:2px;border-radius:14px;background:#e8f3e9;color:#34734e}
+    .doc-drop-zone-redesign .doc-drop-icon svg{width:27px;height:27px}
+    .doc-drop-zone-redesign strong{color:#304b39;font-size:15px}
+    .doc-drop-zone-redesign span:not(.doc-drop-icon){font-size:13px}
+    .doc-drop-zone-redesign small{margin-top:2px;color:#9aa69d;font-size:11px}
+    .doc-content-section{margin-top:2px}
+    .doc-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px}
+    .doc-section-heading h3{margin:0;color:#2c3d32;font-size:16px}
+    .doc-section-heading p{margin:3px 0 0;color:#96a198;font-size:12px}
+    .doc-section-caption{color:#a1aaa3;font-size:10px;font-weight:800;letter-spacing:1.1px}
+    .doc-folder-grid{grid-template-columns:repeat(auto-fill,minmax(235px,1fr));gap:11px}
+    .doc-folder-card{min-height:74px;padding:12px;border-color:#e9eee9;border-radius:12px;transition:all .16s ease}
+    .doc-folder-card:hover,.doc-file-row:hover{border-color:#c7ddcc;background:#fcfefc;box-shadow:0 5px 16px rgba(36,78,51,.055)}
+    .doc-folder-icon{width:42px;height:42px;border-radius:12px;background:#edf5ed;color:#4b805c}
+    .doc-folder-meta strong{color:#35473b;font-size:13px}
+    .doc-folder-meta span{color:#9aa59d;font-size:11px}
+    .doc-section-title{margin:0}
+    .doc-files-section{margin-top:25px}
+    .doc-file-list{gap:8px}
+    .doc-file-row{min-height:64px;padding:10px 13px;border-color:#e9eee9;border-radius:11px;transition:all .16s ease}
+    .doc-file-icon{width:39px;height:39px;border-radius:11px;background:#f0f3f5;color:#667b70}
+    .doc-file-info strong{color:#39483e;font-size:13px}
+    .doc-file-info span{color:#9aa59d;font-size:11px}
+    .doc-file-actions{gap:7px}
+    .doc-icon-button{min-height:32px;padding:6px 10px;border-color:#e4eae5;border-radius:8px;color:#53665a;font-size:11px;font-weight:700}
+    .doc-icon-button:hover{border-color:#b9d2c0;background:#f5faf5;color:#246d50}
+    .doc-empty,.doc-loading{padding:28px 15px;border-color:#e5ebe5;border-radius:12px;background:#fbfcfb;color:#9aa49c;font-size:13px}
+    .doc-notice{display:flex;align-items:center;gap:9px;margin-top:20px;padding:12px 14px;border:1px solid #edf0ed;border-radius:10px;background:#fafbfa;color:#859188;font-size:11px;line-height:1.55}
+    .doc-notice-mark{width:18px;height:18px;display:grid;place-items:center;flex:0 0 18px;border-radius:50%;background:#edf2ed;color:#6b806f;font-size:11px;font-weight:800}
+    @media(max-width:760px){
+      .doc-workspace{padding:19px 16px;border-radius:15px}
+      .doc-workspace-head{flex-direction:column}
+      .doc-head-status{justify-content:flex-start}
+      .doc-toolbar-redesign{align-items:flex-start}
+      .doc-actions{width:100%}
+      .doc-actions .doc-button{flex:1 1 auto}
+      .doc-drop-zone-redesign{min-height:155px}
+      .doc-folder-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:480px){
+      .doc-workspace-head h2{font-size:22px}
+      .doc-actions{display:grid;grid-template-columns:1fr 1fr}
+      .doc-actions #docConnectGoogleDrive{grid-column:1/-1}
+      .doc-actions #docUploadButton{grid-column:1/-1}
+      .doc-file-row{align-items:flex-start;flex-wrap:wrap}
+      .doc-file-actions{width:100%;padding-left:51px;flex-direction:row}
+    }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5900,13 +5977,21 @@ body:has(#modalRoot .project-detail-modal),
     }
     function renderDocuments() {
       const parts = googleDriveAccessToken ? googleDriveFolderNames : (documentCurrentPath ? documentCurrentPath.split("/") : []);
-      const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).map(function(_,i){return i;}).join("/")) + '">' + esc(googleDriveAccessToken?part:decodeDocumentFolderSegment(part)) + '</button>';})).join("");
-      return pageHeadingMarkup("Document Library", "จัดระเบียบและจัดการเอกสารของบริษัทภายในโฟลเดอร์") +
-        '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>พื้นที่จัดเก็บเอกสารส่วนกลาง</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
-        '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions">'+(googleDriveAccessToken?'':'<button class="doc-button" type="button" id="docConnectGoogleDrive">Connect Google Drive</button>')+'<button class="doc-button" type="button" id="docNewFolder">New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
-        '<div id="docDropZone" class="doc-drop-zone" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon">⇧</span><strong>Drag and drop files here</strong><span>or click Upload Files to browse · Resumable upload · Supabase Free limit: 50 MB per file</span></div>' +
-        '<div id="docFolderGrid" class="doc-folder-grid"><div class="doc-loading">Loading folders...</div></div><div class="doc-section-title">Files</div><div id="docFileList" class="doc-file-list"><div class="doc-loading">Loading files...</div></div>' +
-        '<p class="doc-notice">'+(googleDriveAccessToken?"Google Drive connected. Existing Supabase files remain unchanged.":"Connect Google Drive to authorize this app. Existing files remain in Supabase and will not be moved or deleted.")+'</p></div></section>';
+      const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span class="doc-crumb-separator">/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).map(function(_,i){return i;}).join("/")) + '">' + esc(googleDriveAccessToken?part:decodeDocumentFolderSegment(part)) + '</button>';})).join("");
+      const connected = Boolean(googleDriveAccessToken);
+      return pageHeadingMarkup("Document Library", "จัดเก็บ ค้นหา และจัดการเอกสารของบริษัทจากพื้นที่เดียว") +
+        '<section class="doc-workspace">' +
+          '<div class="doc-workspace-head"><div><div class="doc-title-kicker">DOCUMENT MANAGEMENT</div><h2>File Manager</h2><p>พื้นที่จัดเก็บเอกสารส่วนกลางของ Mr.Tom Engineering</p></div><div class="doc-head-status"><span class="doc-storage-indicator '+(connected?'is-connected':'')+'"><i></i>'+(connected?'Google Drive Connected':'Cloud Storage')+'</span><span class="doc-count-pill" id="docItemCount">Loading...</span></div></div>' +
+          '<div class="doc-toolbar doc-toolbar-redesign"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions">' +
+            '<button class="doc-button doc-connect-button '+(connected?'is-connected':'')+'" type="button" id="docConnectGoogleDrive">'+(connected?'Disconnect Google Drive':'Connect Google Drive')+'</button>' +
+            '<button class="doc-button" type="button" id="docNewFolder"><span class="doc-button-symbol">＋</span>New Folder</button>' +
+            '<button class="doc-button primary" type="button" id="docUploadButton"><span class="doc-button-symbol">↑</span>Upload Files</button>' +
+            '<input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
+          '<div id="docDropZone" class="doc-drop-zone doc-drop-zone-redesign" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M24 31V7m0 0L14 17M24 7l10 10"/><path d="M8 29v10a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3V29"/></svg></span><strong>Drag and drop files here</strong><span>or click Upload Files to browse your device</span><small>Secure cloud storage · Multiple files supported · Resumable upload</small></div>' +
+          '<section class="doc-content-section"><div class="doc-section-heading"><div><h3>Folders</h3><p>Browse your document folders</p></div><span class="doc-section-caption">FOLDER LIBRARY</span></div><div id="docFolderGrid" class="doc-folder-grid"><div class="doc-loading">Loading folders...</div></div></section>' +
+          '<section class="doc-content-section doc-files-section"><div class="doc-section-heading"><div><h3>Files</h3><p>Documents stored in this location</p></div><span class="doc-section-caption">FILE LIBRARY</span></div><div id="docFileList" class="doc-file-list"><div class="doc-loading">Loading files...</div></div></section>' +
+          '<div class="doc-notice"><span class="doc-notice-mark">i</span><span>'+(connected?"Google Drive is connected. Existing Supabase files remain unchanged.":"Connect Google Drive to authorize this app. Existing Supabase files remain in place and will not be moved or deleted.")+'</span></div>' +
+        '</section>';
     }
     function docStorageHeaders(extra) {
       if (!supabaseSession || !supabaseSession.access_token) throw new Error("Please sign in again.");
