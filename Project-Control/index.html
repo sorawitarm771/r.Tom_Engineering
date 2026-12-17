@@ -5284,6 +5284,26 @@ body:has(#modalRoot .project-detail-modal),
       border-color:#d84a5c!important;
       box-shadow:0 0 0 3px rgba(216,74,92,.09)!important;
     }
+
+/* Visible dropdown indicators in the New Project form */
+#modalRoot .new-project-modal select[name="status"],
+#modalRoot .new-project-modal .owner-select-row select {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  padding-right: 48px !important;
+  background-color: #fff !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%231c2b43' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 16px center !important;
+  background-size: 18px 18px !important;
+  cursor: pointer;
+}
+#modalRoot .new-project-modal select[name="status"]:focus,
+#modalRoot .new-project-modal .owner-select-row select:focus {
+  border-color: #9aa9bd !important;
+  box-shadow: 0 0 0 3px rgba(28,43,67,.08) !important;
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
