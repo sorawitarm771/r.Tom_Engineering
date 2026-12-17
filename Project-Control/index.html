@@ -4860,7 +4860,19 @@ body:has(#modalRoot .project-detail-modal),
       border-bottom-color:rgba(190,24,52,.07) !important;
     }
 
-</style>
+
+    .document-version-actions { display:flex; align-items:center; justify-content:flex-end; gap:8px; flex:0 0 auto; }
+    .document-delete-button {
+      min-height:38px; padding:7px 13px !important; border-radius:10px !important;
+      color:#b42336 !important; border:1px solid #f0cbd1 !important;
+      background:#fff8f9 !important; font-size:14px !important; font-weight:700 !important;
+    }
+    .document-delete-button:hover { color:#fff !important; background:#c83248 !important; border-color:#c83248 !important; }
+    @media(max-width:600px) {
+      .document-version-row { flex-wrap:wrap; }
+      .document-version-actions { width:100%; justify-content:flex-start; padding-left:52px; }
+    }
+\n</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -5564,7 +5576,7 @@ body:has(#modalRoot .project-detail-modal),
         const project=group.project;
         const rows=group.files.map((file,index)=>({file,index,isLatest:!!(group.latest&&file.path===group.latest.path)})).reverse().map(item=>{
           const file=item.file,date=file.uploadedAt?new Date(file.uploadedAt).toLocaleString("en-GB"):"Date unavailable";
-          return '<div class="document-version-row '+(item.isLatest?'is-latest':'')+'"><div class="document-version-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8.5 13h7M8.5 16.5h5"/></svg></div><div class="document-version-info"><strong>'+esc(file.name||label)+'</strong><p>'+esc(date)+' <span>·</span> '+esc(file.uploadedBy||"Unknown")+'</p><div class="document-version-meta"><span class="document-version-number">Version '+(item.index+1)+'</span><span class="document-latest-badge">'+(item.isLatest?'Latest version':'Previous version')+'</span></div></div><button class="outline-button document-download-button" type="button" data-project-doc-download="'+esc(project.id)+'" data-project-doc-type="'+type+'" data-project-doc-index="'+item.index+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg><span>Download</span></button></div>';
+          return '<div class="document-version-row '+(item.isLatest?'is-latest':'')+'"><div class="document-version-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8.5 13h7M8.5 16.5h5"/></svg></div><div class="document-version-info"><strong>'+esc(file.name||label)+'</strong><p>'+esc(date)+' <span>·</span> '+esc(file.uploadedBy||"Unknown")+'</p><div class="document-version-meta"><span class="document-version-number">Version '+(item.index+1)+'</span><span class="document-latest-badge">'+(item.isLatest?'Latest version':'Previous version')+'</span></div></div><div class="document-version-actions"><button class="outline-button document-download-button" type="button" data-project-doc-download="'+esc(project.id)+'" data-project-doc-type="'+type+'" data-project-doc-index="'+item.index+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg><span>Download</span></button>'+(isAdminAccount(currentUser)?'<button class="outline-button document-delete-button" type="button" data-project-doc-delete="'+esc(project.id)+'" data-project-doc-type="'+type+'" data-project-doc-index="'+item.index+'"><span>Delete</span></button>':'')+'</div></div>';
         }).join("");
         return '<article class="document-project-card"><div class="document-project-header"><span class="document-project-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 7a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg></span><span class="document-project-title"><strong>'+esc(project.title)+'</strong><small>Project</small></span><span class="document-latest-badge">'+group.files.length+' '+(group.files.length===1?'file':'versions')+'</span></div><div class="document-project-history">'+rows+'</div></article>';
       }).join(""):'<div class="document-empty-state"><div class="document-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8.5 13h7M8.5 16.5h5"/></svg></div><strong>No '+label+' documents yet</strong><p>Documents attached to projects will appear here automatically.</p></div>';
@@ -5590,6 +5602,41 @@ body:has(#modalRoot .project-detail-modal),
       const project=projects.find(item=>String(item.id)===String(projectId));if(!project)return;
       const file=projectDocumentHistory(project,type)[index];if(!file)return;
       const url=await getProjectFileUrl(file);if(!url)throw new Error("ไม่สามารถสร้างลิงก์ดาวน์โหลดได้");window.open(url,"_blank","noopener");
+    }
+    async function deleteLinkedProjectDocument(projectId,type,index){
+      if(!isAdminAccount(currentUser)){showToast("เฉพาะผู้ดูแลระบบเท่านั้นที่ลบเอกสารได้");return;}
+      const project=projects.find(item=>String(item.id)===String(projectId));
+      if(!project)return;
+      const history=projectDocumentHistory(project,type);
+      const file=history[index];
+      if(!file)return;
+      const label=type==="quotation"?"ใบเสนอราคา":"ใบสั่งซื้อ (PO)";
+      if(!window.confirm("ยืนยันลบไฟล์ "+(file.name||label)+" ของโครงการ "+project.title+" หรือไม่?\\n\\nการลบไฟล์นี้ไม่สามารถย้อนกลับได้"))return;
+      try{
+        if(file.path){
+          const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+encodeDocumentStoragePath(file.path),{
+            method:"DELETE",
+            headers:docStorageHeaders()
+          });
+          const data=await response.json().catch(function(){return {};});
+          if(!response.ok)throw new Error(data.message||data.error||"ลบไฟล์จาก Storage ไม่สำเร็จ");
+        }
+        const historyKey=type==="quotation"?"quotationHistory":"poHistory";
+        const currentKey=type==="quotation"?"quotationAttachment":"poAttachment";
+        const remaining=history.filter((item,itemIndex)=>itemIndex!==index);
+        project[historyKey]=remaining;
+        const current=project[currentKey];
+        if(current&&file.path&&current.path===file.path){
+          project[currentKey]=remaining.length?remaining[remaining.length-1]:null;
+        }
+        saveData();
+        addActivity(currentUser,"ลบ"+label+" <strong>"+esc(file.name||label)+"</strong> จากโครงการ <strong>"+esc(project.title)+"</strong>");
+        render();
+        showToast("ลบเอกสารเรียบร้อยแล้ว");
+      }catch(error){
+        console.error("Project document delete failed",error);
+        showToast("ลบเอกสารไม่สำเร็จ: "+(error.message||"ตรวจสอบสิทธิ์"));
+      }
     }
     function pageHeadingMarkup(title, description) {
       const safeTitle = esc(title);
@@ -6448,6 +6495,7 @@ body:has(#modalRoot .project-detail-modal),
       }
       const linkedUpload=e.target.closest("#linkedDocUpload"); if(linkedUpload){uploadLinkedProjectDocument(linkedUpload.dataset.docType).catch(error=>showToast(error.message));return;}
       const linkedDownload=e.target.closest("[data-project-doc-download]"); if(linkedDownload){downloadLinkedProjectDocument(linkedDownload.dataset.projectDocDownload,linkedDownload.dataset.projectDocType,Number(linkedDownload.dataset.projectDocIndex)).catch(error=>showToast(error.message));return;}
+      const linkedDelete=e.target.closest("[data-project-doc-delete]"); if(linkedDelete){deleteLinkedProjectDocument(linkedDelete.dataset.projectDocDelete,linkedDelete.dataset.projectDocType,Number(linkedDelete.dataset.projectDocIndex));return;}
       if (e.target.closest("#newProjectButton")) { showNewProjectModal(); return; }
       if (e.target.closest("#activityJump")) { setView("activity"); return; }
       const menu = e.target.closest("[data-project-menu]");
