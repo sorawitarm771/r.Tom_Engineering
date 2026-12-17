@@ -22,6 +22,19 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#e4e7eb}
    stage.style.transform='translate(-50%,-50%) scale('+scale+')';
  }
  window.addEventListener('resize',fit,{passive:true});
+ const frame=document.getElementById('hmi');
+ frame.addEventListener('load',function(){
+   try{
+     const doc=frame.contentDocument;
+     doc.addEventListener('click',function(ev){
+       const btn=ev.target && ev.target.closest ? ev.target.closest('button') : null;
+       if(btn && btn.textContent.trim()==='EXIT'){
+         ev.preventDefault();
+         window.parent.postMessage({type:'koh-larn-exit'},'*');
+       }
+     },true);
+   }catch(err){console.error('Koh Larn HMI integration:',err);}
+ });
  fit();
 })();
 </script>
