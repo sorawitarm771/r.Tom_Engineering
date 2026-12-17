@@ -4957,7 +4957,7 @@
     }
     async function createDocumentFolder() {
       const name=await showDocumentDialog({title:"Create new folder",message:"Add a folder to your Document Library.",label:"Folder name",placeholder:"e.g. MCC",icon:"📁"}); if(name===null)return;
-      const clean=normalizeDocumentName(name); if(!clean || clean==="." || clean===".." || /[\\/\\\\\\u0000-\\u001F\\u007F]/.test(clean)){showToast("Enter a valid folder name. Thai and English names are supported.");return;}
+      const clean=normalizeDocumentName(name); if(!clean || clean==="." || clean===".." || /[\\/]/.test(clean) || /[\x00-\x1F\x7F]/.test(clean)){showToast("Enter a valid folder name. Thai and English names are supported.");return;}
       const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+clean+"/.folder";
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"text/plain","x-upsert":"false"}),body:"folder"});
       const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||"Could not create folder.");
@@ -5074,7 +5074,7 @@
       const entered=await showDocumentDialog({title:"Rename folder",message:"Enter a new name for this folder.",label:"New folder name",value:oldName,icon:"✎"});
       if(entered===null)return;
       const newName=entered.trim();
-      if(!newName||newName==="."||newName===".."||/[\\/]/.test(newName)){showToast("Enter a valid folder name.");return;}
+      if(!newName||newName==="."||newName===".."||/[\\/]/.test(newName)||/[\x00-\x1F\x7F]/.test(newName)){showToast("Enter a valid folder name. Thai and English names are supported.");return;}
       if(newName===oldName)return;
       const parent=folderPath.split("/").slice(0,-1).join("/");
       const destination=(parent?parent+"/":"")+newName;
