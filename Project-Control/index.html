@@ -5930,19 +5930,56 @@ body:has(#modalRoot .project-detail-modal),
       const totalVersions=grouped.reduce((sum,group)=>sum+group.files.length,0);
       return '<div class="page-heading document-page-heading"><div><span class="document-page-eyebrow">PROJECT DOCUMENT CONTROL</span><h1>'+title+'</h1><p>'+(isQuote?'จัดเก็บใบเสนอราคาทุกเวอร์ชันไว้ภายใต้โครงการที่เกี่ยวข้อง':'จัดเก็บใบสั่งซื้อ (PO) ทุกเวอร์ชันไว้ภายใต้โครงการที่เกี่ยวข้อง')+'</p></div><span class="document-page-type">'+label+'</span></div><section class="document-library-section"><div class="document-library-heading"><div><h2>Project Documents</h2><p>All document versions are displayed in the matching '+label+' section. Older files are retained.</p></div><span class="document-library-total">'+grouped.length+' '+(grouped.length===1?'Project':'Projects')+'</span></div><div class="document-project-list">'+list+'</div></section>';
     }
+    async function ensureGoogleDriveChildFolder(name,parentId){
+      const safeName=String(name||"").trim()||"Untitled Project";
+      const escaped=safeName.replace(/\\/g,"\\\\").replace(/'/g,"\\'");
+      const q=encodeURIComponent("name='"+escaped+"' and mimeType='application/vnd.google-apps.folder' and '"+parentId+"' in parents and trashed=false");
+      const found=await googleDriveApi("files?q="+q+"&pageSize=100&fields=files(id,name,mimeType)");
+      if(found.files&&found.files.length)return found.files[0];
+      return await googleDriveApi("files?fields=id,name,mimeType",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:safeName,mimeType:"application/vnd.google-apps.folder",parents:[parentId]})});
+    }
+    async function uploadProjectDocumentToGoogleDrive(file,project,type){
+      if(!googleDriveAccessToken||Date.now()>=googleDriveTokenExpiresAt-30000){
+        const restored=await restoreGoogleDriveSession();
+        if(!restored)throw new Error("กรุณาเชื่อมต่อ Google Drive ที่เมนู Document ก่อนอัปโหลด Quotation / PO");
+      }
+      const root=await ensureGoogleDriveRoot();
+      const category=type==="quotation"?"Quotation":"PO";
+      const categoryFolder=await ensureGoogleDriveChildFolder(category,root.id);
+      const projectFolder=await ensureGoogleDriveChildFolder(String(project.title||("Project "+project.id)),categoryFolder.id);
+      const metadata={name:String(file.name||"document"),mimeType:file.type||"application/octet-stream",parents:[projectFolder.id],description:"Mr.Tom Project Control | "+category+" | Project: "+String(project.title||project.id)};
+      const boundary="mrtom_"+crypto.randomUUID().replace(/-/g,"");
+      const body=new Blob([
+        "--"+boundary+"\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n",
+        JSON.stringify(metadata),
+        "\\r\\n--"+boundary+"\\r\\nContent-Type: "+(file.type||"application/octet-stream")+"\\r\\n\\r\\n",
+        file,
+        "\\r\\n--"+boundary+"--"
+      ],{type:"multipart/related; boundary="+boundary});
+      const response=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,parents",{
+        method:"POST",
+        headers:{Authorization:"Bearer "+googleDriveAccessToken,"Content-Type":"multipart/related; boundary="+boundary},
+        body:body
+      });
+      const result=await response.json().catch(function(){return {};});
+      if(!response.ok)throw new Error(result.error&&result.error.message||"อัปโหลดสำเนาไป Google Drive ไม่สำเร็จ");
+      return {id:result.id,name:result.name,webViewLink:result.webViewLink||"",folderId:projectFolder.id,folderPath:"MrTom Project Control/"+category+"/"+String(project.title||project.id)};
+    }
     async function uploadLinkedProjectDocument(type){
       const projectId=document.getElementById("linkedDocProject").value,input=document.getElementById("linkedDocFile"),button=document.getElementById("linkedDocUpload"),error=document.getElementById("linkedDocError");
       const project=projects.find(item=>String(item.id)===String(projectId)),file=input.files&&input.files[0];
       if(!project){error.textContent="กรุณาเลือก Project";return;}if(!file){error.textContent="กรุณาเลือกไฟล์";return;}
       button.disabled=true;error.textContent="";
       try{
-        const uploaded=await uploadProjectFile(file,project.id,type);uploaded.uploadedAt=new Date().toISOString();uploaded.uploadedBy=currentUser;
+        const driveCopy=await uploadProjectDocumentToGoogleDrive(file,project,type);
+        const uploaded=await uploadProjectFile(file,project.id,type);
+        uploaded.googleDrive=driveCopy;uploaded.uploadedAt=new Date().toISOString();uploaded.uploadedBy=currentUser;
         const historyKey=type==="quotation"?"quotationHistory":"poHistory",currentKey=type==="quotation"?"quotationAttachment":"poAttachment";
         project[historyKey]=projectDocumentHistory(project,type);project[historyKey].push(uploaded);project[currentKey]=uploaded;project.updatedAt=uploaded.uploadedAt;
         if(type==="po"&&project.status==="อยู่ในช่วงเสนอราคา")project.status="ได้รับ PO แล้ว";
         if(!saveData())throw new Error("บันทึกข้อมูลโครงการไม่สำเร็จ");
         addActivity(currentUser,'อัปโหลด'+(type==="quotation"?"ใบเสนอราคา":"ใบสั่งซื้อ (PO)")+' ให้ <strong>'+esc(project.title)+'</strong>');
-        render();showToast("เชื่อมเอกสารกับ Project เรียบร้อยแล้ว");
+        render();showToast("บันทึกเอกสารใน Supabase และ Google Drive เรียบร้อยแล้ว");
       }catch(err){error.textContent=err.message||"อัปโหลดเอกสารไม่สำเร็จ";button.disabled=false;}
     }
     async function downloadLinkedProjectDocument(projectId,type,index){
