@@ -6315,12 +6315,27 @@ body:has(#modalRoot .project-detail-modal),
       if(event.target.closest("[data-monitor-pin-back]")){monitorPinEntry=monitorPinEntry.slice(0,-1);render();return;}
       if(key&&monitorPinEntry.length<4){monitorPinEntry+=key.dataset.monitorPin;render();if(monitorPinEntry.length===4)verifyMonitorPin().catch(()=>{monitorPinEntry="";render();});}
     });
+    function resetMenuScrollPosition() {
+      const reset = function() {
+        window.scrollTo({ top: 0, left: 0, behavior: "instant" });
+        if (document.scrollingElement) {
+          document.scrollingElement.scrollTop = 0;
+          document.scrollingElement.scrollLeft = 0;
+        }
+        [document.querySelector(".content-wrap"), document.getElementById("pageContent")].forEach(function(element) {
+          if (element) { element.scrollTop = 0; element.scrollLeft = 0; }
+        });
+      };
+      reset();
+      requestAnimationFrame(function() { reset(); requestAnimationFrame(reset); });
+    }
     function setView(view) {
       if (!canAccessView(currentUser, view)) { showToast("เมนูนี้สำหรับ Admin"); return; }
       if (view !== "monitor") { monitorPinUnlocked = false; monitorPinEntry = ""; }
       currentView = view;
       try { localStorage.setItem("project-hub-view-" + currentUser, currentView); } catch (error) { /* keep the current view for this session */ }
-      render(); window.scrollTo({ top: 0, behavior: "smooth" });
+      render();
+      resetMenuScrollPosition();
     }
     function showToast(message) {
       const root = document.getElementById("toastRoot");
