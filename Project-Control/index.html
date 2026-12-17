@@ -6903,12 +6903,33 @@ body:has(#modalRoot .project-detail-modal),
         closeModal(); render(); showToast(quoteFile && quoteFile.size ? "แนบไฟล์สำเร็จ: " + quoteFile.name : "เพิ่มโปรเจ็กต์ใหม่แล้ว");
       });
     }
+    function projectGoogleDriveFolderIds(project) {
+      const ids=new Set();
+      ["quotationAttachment","poAttachment","quotationHistory","poHistory"].forEach(function(key){
+        const value=project&&project[key];
+        const records=Array.isArray(value)?value:(value?[value]:[]);
+        records.forEach(function(record){const folderId=record&&record.googleDrive&&record.googleDrive.folderId;if(folderId)ids.add(String(folderId));});
+      });
+      return Array.from(ids);
+    }
+    async function deleteProjectGoogleDriveFiles(project) {
+      const folderIds=projectGoogleDriveFolderIds(project);
+      if(!folderIds.length)return {deleted:0};
+      if(!googleDriveAccessToken||Date.now()>=googleDriveTokenExpiresAt-30000){
+        const restored=await restoreGoogleDriveSession();
+        if(!restored)throw new Error("ไม่สามารถลบไฟล์ใน Google Drive ได้ กรุณาเชื่อมต่อ Google Drive ที่เมนู Document แล้วลองลบ Project อีกครั้ง");
+      }
+      let deleted=0;
+      for(const folderId of folderIds){await googleDriveDeleteTree(folderId);deleted++;}
+      return {deleted:deleted};
+    }
     async function deleteProject(id) {
       if (!isAdminAccount(currentUser)) return;
       const project = projects.find(item => String(item.id) === String(id));
       if (!project) return;
-      if (!window.confirm('ยืนยันลบโครงการ "' + project.title + '" หรือไม่?')) return;
+      if (!window.confirm('ยืนยันลบโครงการ "' + project.title + '" พร้อมไฟล์ Quotation / PO ใน Google Drive หรือไม่? การลบไฟล์ใน Drive จะถาวร')) return;
       try {
+        const driveResult=await deleteProjectGoogleDriveFiles(project);
         if (supabaseSession?.access_token) {
           await supabaseRequest('projects?id=eq.' + encodeURIComponent(String(id)), { method: 'DELETE', headers: { 'Prefer': 'return=minimal' } });
         }
@@ -6916,7 +6937,7 @@ body:has(#modalRoot .project-detail-modal),
         projectSyncSnapshot.delete(String(id));
         try { localStorage.setItem("project-hub-projects", JSON.stringify(projects)); } catch (e) { /* cache is optional */ }
         addActivity(currentUser, 'ลบโครงการ <strong>' + esc(project.title) + '</strong>');
-        closeModal(); render(); showToast("ลบโครงการแล้ว");
+        closeModal(); render(); showToast(driveResult.deleted?"ลบโครงการและโฟลเดอร์เอกสารใน Google Drive แล้ว":"ลบโครงการแล้ว");
       } catch (error) {
         console.error("Project delete failed", error);
         showToast("ลบโครงการไม่สำเร็จ: " + (error.message || "ตรวจสอบสิทธิ์ฐานข้อมูล"));
