@@ -4161,6 +4161,26 @@
     .doc-drop-zone.is-uploading{opacity:.65;pointer-events:none}
 
     @media(max-width:600px){.doc-file-row{align-items:flex-start}.doc-file-actions{flex-direction:column}.doc-folder-grid{grid-template-columns:1fr}}
+
+    /* Document Library dialogs: centered, branded replacement for browser prompts */
+    .doc-dialog-backdrop{position:fixed;inset:0;z-index:10050;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(12,25,48,.48);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:docDialogFade .16s ease-out}
+    .doc-dialog-backdrop[hidden]{display:none}
+    .doc-dialog{width:min(100%,440px);border:1px solid #e4eaf2;border-radius:20px;background:#fff;box-shadow:0 24px 80px rgba(12,25,48,.24);overflow:hidden;animation:docDialogRise .2s ease-out}
+    .doc-dialog-head{display:flex;align-items:center;gap:13px;padding:22px 24px 14px}
+    .doc-dialog-icon{width:44px;height:44px;display:grid;place-items:center;flex:0 0 44px;border-radius:14px;background:#edf3ff;color:#245db8;font-size:21px}
+    .doc-dialog-title{margin:0;color:#1d2c43;font-size:19px;font-weight:800;line-height:1.35}
+    .doc-dialog-subtitle{margin:4px 24px 18px;color:#718096;font-size:14px;line-height:1.6}
+    .doc-dialog-field{display:block;margin:0 24px 22px;color:#34445c;font-size:13px;font-weight:700}
+    .doc-dialog-input{display:block;width:100%;height:48px;margin-top:8px;padding:0 13px;border:1px solid #cbd5e1;border-radius:11px;background:#fff;color:#1d2c43;font:inherit;font-size:15px;outline:none;transition:border-color .15s,box-shadow .15s}
+    .doc-dialog-input:focus{border-color:#2463c5;box-shadow:0 0 0 3px rgba(36,99,197,.13)}
+    .doc-dialog-actions{display:flex;justify-content:flex-end;gap:10px;padding:16px 24px 22px;background:#f8faff;border-top:1px solid #edf1f6}
+    .doc-dialog-btn{min-width:88px;min-height:42px;padding:9px 16px;border:1px solid #d7dfeb;border-radius:10px;background:#fff;color:#40516a;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+    .doc-dialog-btn.primary{border-color:#245fc0;background:#245fc0;color:#fff;box-shadow:0 4px 10px rgba(36,95,192,.18)}
+    .doc-dialog-btn.danger{border-color:#c8203b;background:#c8203b;color:#fff}
+    .doc-dialog-btn:hover{filter:brightness(.97)}
+    @keyframes docDialogFade{from{opacity:0}to{opacity:1}}
+    @keyframes docDialogRise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
+    @media(max-width:520px){.doc-dialog-backdrop{padding:16px}.doc-dialog-head{padding:19px 18px 12px}.doc-dialog-subtitle{margin:3px 18px 16px}.doc-dialog-field{margin:0 18px 18px}.doc-dialog-actions{padding:14px 18px 18px}}
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4901,8 +4921,36 @@
       } catch(error) { folderBox.innerHTML='<div class="doc-empty">Unable to load folders.</div>'; fileBox.innerHTML='<div class="doc-empty">' + esc(error.message) + '</div>'; document.getElementById("docItemCount").textContent="Storage unavailable"; }
     }
     function formatFileSize(bytes) { if(bytes<1024)return bytes+" B"; if(bytes<1048576)return (bytes/1024).toFixed(1)+" KB"; return (bytes/1048576).toFixed(1)+" MB"; }
+    function showDocumentDialog(options) {
+      return new Promise(function(resolve){
+        const settings=options||{}, isConfirm=settings.type==="confirm";
+        let overlay=document.getElementById("docDialogOverlay");
+        if(!overlay){
+          overlay=document.createElement("div");overlay.id="docDialogOverlay";overlay.className="doc-dialog-backdrop";overlay.hidden=true;
+          overlay.innerHTML='<section class="doc-dialog" role="dialog" aria-modal="true" aria-labelledby="docDialogTitle"><div class="doc-dialog-head"><span class="doc-dialog-icon" id="docDialogIcon">✎</span><h2 class="doc-dialog-title" id="docDialogTitle"></h2></div><p class="doc-dialog-subtitle" id="docDialogSubtitle"></p><label class="doc-dialog-field" id="docDialogField" hidden><span id="docDialogLabel"></span><input class="doc-dialog-input" id="docDialogInput" type="text" autocomplete="off"></label><div class="doc-dialog-actions"><button class="doc-dialog-btn" type="button" data-doc-dialog-cancel>Cancel</button><button class="doc-dialog-btn primary" type="button" data-doc-dialog-ok>Confirm</button></div></section>';
+          document.body.appendChild(overlay);
+        }
+        const title=overlay.querySelector("#docDialogTitle"), subtitle=overlay.querySelector("#docDialogSubtitle"), icon=overlay.querySelector("#docDialogIcon"), field=overlay.querySelector("#docDialogField"), label=overlay.querySelector("#docDialogLabel"), input=overlay.querySelector("#docDialogInput"), cancel=overlay.querySelector("[data-doc-dialog-cancel]"), ok=overlay.querySelector("[data-doc-dialog-ok]");
+        title.textContent=settings.title|| (isConfirm?"Confirm action":"Enter a name");
+        subtitle.textContent=settings.message||"";
+        icon.textContent=settings.icon||(isConfirm?"!":"✎");
+        field.hidden=isConfirm;
+        if(!isConfirm){label.textContent=settings.label||"Name";input.value=settings.value||"";input.placeholder=settings.placeholder||"Enter a name";input.maxLength=80;}
+        cancel.textContent=settings.cancelText||"Cancel";ok.textContent=settings.confirmText||(isConfirm?"Delete":"Save");
+        ok.className="doc-dialog-btn "+(settings.danger?"danger":"primary");
+        overlay.hidden=false;
+        let settled=false;
+        function finish(value){if(settled)return;settled=true;overlay.hidden=true;cancel.removeEventListener("click",onCancel);ok.removeEventListener("click",onOk);overlay.removeEventListener("click",onBackdrop);document.removeEventListener("keydown",onKey);resolve(value);}
+        function onCancel(){finish(null);}
+        function onOk(){finish(isConfirm?true:input.value);}
+        function onBackdrop(event){if(event.target===overlay)finish(null);}
+        function onKey(event){if(event.key==="Escape"){event.preventDefault();finish(null);}else if(event.key==="Enter"&&!isConfirm){event.preventDefault();onOk();}}
+        cancel.addEventListener("click",onCancel);ok.addEventListener("click",onOk);overlay.addEventListener("click",onBackdrop);document.addEventListener("keydown",onKey);
+        if(!isConfirm){requestAnimationFrame(function(){input.focus();input.select();});}else{ok.focus();}
+      });
+    }
     async function createDocumentFolder() {
-      const name=prompt("Enter folder name:"); if(name===null)return;
+      const name=await showDocumentDialog({title:"Create new folder",message:"Add a folder to your Document Library.",label:"Folder name",placeholder:"e.g. MCC",icon:"📁"}); if(name===null)return;
       const clean=name.trim(); if(!clean || clean==="." || clean===".." || /[\\/]/.test(clean)){showToast("Enter a valid folder name.");return;}
       const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+clean+"/.folder";
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"text/plain","x-upsert":"false"}),body:"folder"});
@@ -5034,7 +5082,7 @@
     }
     async function deleteDocumentFolder(folderPath) {
       const objects=await listDocumentTree(folderPath);
-      if(!confirm("Delete this folder and all "+objects.length+" item(s) inside it? This cannot be undone."))return;
+      const confirmed=await showDocumentDialog({type:"confirm",title:"Delete folder?",message:"This will permanently delete this folder and all "+objects.length+" item(s) inside it. This action cannot be undone.",confirmText:"Delete folder",danger:true,icon:"!"}); if(!confirmed)return;
       for(const objectPath of objects){
         const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+("documents/"+objectPath).split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:docStorageHeaders()});
         const data=await response.json().catch(function(){return {};});
@@ -5043,7 +5091,7 @@
       showToast("Folder deleted.");await loadDocumentFolder();
     }
     async function deleteDocumentFile(path) {
-      if(!confirm("Delete this file? This cannot be undone."))return;
+      const confirmed=await showDocumentDialog({type:"confirm",title:"Delete file?",message:"This file will be permanently deleted. This action cannot be undone.",confirmText:"Delete file",danger:true,icon:"!"}); if(!confirmed)return;
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:docStorageHeaders()});
       const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||"Could not delete file.");
       showToast("File deleted."); await loadDocumentFolder();
