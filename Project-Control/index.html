@@ -4857,7 +4857,7 @@
       return '<div class="page-heading"><h1>Document Library</h1><p>Organize and manage company documents in folders.</p></div>' +
         '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>Shared document storage</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
         '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docNewFolder">＋ New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">↑ Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
-        '<div id="docDropZone" class="doc-drop-zone" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon">⇧</span><strong>Drag and drop files here</strong><span>or click Upload Files to browse · Subject to Supabase storage limits</span></div>' +
+        '<div id="docDropZone" class="doc-drop-zone" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon">⇧</span><strong>Drag and drop files here</strong><span>or click Upload Files to browse · Resumable upload · Supabase Free limit: 50 MB per file</span></div>' +
         '<div id="docFolderGrid" class="doc-folder-grid"><div class="doc-loading">Loading folders...</div></div><div class="doc-section-title">Files</div><div id="docFileList" class="doc-file-list"><div class="doc-loading">Loading files...</div></div>' +
         '<p class="doc-notice">Files are stored securely in the existing Supabase Storage bucket.</p></div></section>';
     }
@@ -4897,14 +4897,88 @@
       const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||"Could not create folder.");
       showToast("Folder created."); await loadDocumentFolder();
     }
-    async function uploadDocumentFiles(files) {
-      for(const file of Array.from(files||[])){
-        const safeName=String(file.name||"file").replace(/[\\/]/g,"_").trim()||"file";
-        const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+crypto.randomUUID()+"__"+safeName;
-        const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":file.type||"application/octet-stream","x-upsert":"false"}),body:file});
-        const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||("Upload failed: "+file.name));
+    function setDocumentUploadProgress(message, percent) {
+      const zone=document.getElementById("docDropZone");
+      if(!zone)return;
+      let progress=zone.querySelector(".doc-upload-progress");
+      if(!progress){
+        progress=document.createElement("div");
+        progress.className="doc-upload-progress";
+        progress.style.cssText="width:100%;margin-top:12px;color:#246d50;font-size:14px;font-weight:700";
+        zone.appendChild(progress);
       }
-      showToast("Upload completed."); await loadDocumentFolder();
+      const safePercent=Math.max(0,Math.min(100,Number(percent)||0));
+      progress.innerHTML='<div style="display:flex;justify-content:space-between;gap:12px;margin-bottom:6px"><span></span><span>'+safePercent+'%</span></div><div style="height:7px;border-radius:8px;background:#e8ece7;overflow:hidden"><div style="height:100%;width:'+safePercent+'%;background:#246d50;transition:width .15s"></div></div>';
+      progress.firstElementChild.firstElementChild.textContent=message;
+    }
+    function encodeTusMetadata(metadata) {
+      return Object.keys(metadata).map(function(key){
+        return key+" "+btoa(unescape(encodeURIComponent(String(metadata[key]))));
+      }).join(",");
+    }
+    async function uploadDocumentFileResumable(file, objectPath) {
+      const endpoint=SUPABASE_PROJECT_URL+"/storage/v1/upload/resumable";
+      const contentType=file.type||"application/octet-stream";
+      const createResponse=await fetch(endpoint,{
+        method:"POST",
+        headers:docStorageHeaders({
+          "Tus-Resumable":"1.0.0",
+          "Upload-Length":String(file.size),
+          "Upload-Metadata":encodeTusMetadata({bucketName:"project-files",objectName:objectPath,contentType:contentType,cacheControl:"3600"}),
+          "x-upsert":"false"
+        })
+      });
+      if(!createResponse.ok){
+        const errorData=await createResponse.json().catch(function(){return {};});
+        throw new Error(errorData.message||errorData.error||("Could not start resumable upload: "+file.name));
+      }
+      const uploadLocation=createResponse.headers.get("Location");
+      if(!uploadLocation)throw new Error("Upload session was created but no upload URL was returned.");
+      const uploadUrl=new URL(uploadLocation,endpoint).toString();
+      const chunkSize=6*1024*1024;
+      let offset=0;
+      while(offset<file.size){
+        const chunk=file.slice(offset,Math.min(offset+chunkSize,file.size));
+        const patchResponse=await fetch(uploadUrl,{
+          method:"PATCH",
+          headers:docStorageHeaders({
+            "Tus-Resumable":"1.0.0",
+            "Upload-Offset":String(offset),
+            "Content-Type":"application/offset+octet-stream"
+          }),
+          body:chunk
+        });
+        if(!patchResponse.ok){
+          const errorData=await patchResponse.json().catch(function(){return {};});
+          throw new Error(errorData.message||errorData.error||("Upload interrupted: "+file.name));
+        }
+        const nextOffset=Number(patchResponse.headers.get("Upload-Offset"));
+        offset=Number.isFinite(nextOffset)&&nextOffset>offset?nextOffset:offset+chunk.size;
+        setDocumentUploadProgress("Uploading "+file.name,Math.round((offset/file.size)*100));
+      }
+    }
+    async function uploadDocumentFiles(files) {
+      const selectedFiles=Array.from(files||[]);
+      if(!selectedFiles.length)return;
+      const zone=document.getElementById("docDropZone");
+      if(zone)zone.classList.add("is-uploading");
+      try{
+        for(let index=0;index<selectedFiles.length;index++){
+          const file=selectedFiles[index];
+          const safeName=String(file.name||"file").replace(/[\\/]/g,"_").trim()||"file";
+          const objectPath="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+crypto.randomUUID()+"__"+safeName;
+          setDocumentUploadProgress("Preparing "+file.name,0);
+          await uploadDocumentFileResumable(file,objectPath);
+        }
+        showToast("Upload completed."); await loadDocumentFolder();
+      }finally{
+        const currentZone=document.getElementById("docDropZone");
+        if(currentZone){
+          currentZone.classList.remove("is-uploading");
+          const progress=currentZone.querySelector(".doc-upload-progress");
+          if(progress)progress.remove();
+        }
+      }
     }
     async function downloadDocumentFile(path, downloadName) {
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/sign/project-files/documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"application/json"}),body:JSON.stringify({expiresIn:3600,download:downloadName||path.split("/").pop()})});
