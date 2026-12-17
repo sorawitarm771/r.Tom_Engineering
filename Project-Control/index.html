@@ -6112,7 +6112,7 @@ body:has(#modalRoot .project-detail-modal),
       const bytes = new TextEncoder().encode(monitorPinEntry);
       const digest = await crypto.subtle.digest("SHA-256", bytes);
       const hash = Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
-      if(hash===MONITOR_PIN_HASH){monitorPinUnlocked=true;monitorPinEntry="";render();return;}
+      if(hash===MONITOR_PIN_HASH){monitorPinUnlocked=true;monitorPinEntry="";addActivity(currentUser, "เข้าใช้งาน <strong>Koh Larn Monitor</strong>");render();return;}
       monitorPinEntry="";
       render();
       const error=document.getElementById("monitorPinError");
