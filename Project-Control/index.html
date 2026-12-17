@@ -5527,7 +5527,7 @@
       });
       document.getElementById("saveDetail").addEventListener("click", async function() {
         const saveButton = this;
-        const oldState = { status: p.status, owners: p.owners, owner: p.owner, startDate: p.startDate, endDate: p.endDate, due: p.due, progress: p.progress, description: p.description, quotationAttachment: p.quotationAttachment, poAttachment: p.poAttachment };
+        const oldState = { status: p.status, owners: p.owners, owner: p.owner, startDate: p.startDate, endDate: p.endDate, due: p.due, progress: p.progress, description: p.description, quotationAttachment: p.quotationAttachment, poAttachment: p.poAttachment, quotationHistory: Array.isArray(p.quotationHistory) ? p.quotationHistory.slice() : [], poHistory: Array.isArray(p.poHistory) ? p.poHistory.slice() : [] };
         const oldStatus = p.status;
         const oldOwners = JSON.stringify(projectOwners(p));
         const oldStartDate = p.startDate || "";
