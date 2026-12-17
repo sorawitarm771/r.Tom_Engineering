@@ -4614,6 +4614,68 @@ body:has(#modalRoot .project-detail-modal),
       body { font-size: 14px !important; }
     }
 
+
+    /* Shared page-heading pattern for every section except Overview */
+    .standard-page-heading {
+      display:flex !important;
+      align-items:center !important;
+      justify-content:space-between !important;
+      gap:24px !important;
+      width:100%;
+      padding:28px 0 22px !important;
+      margin:0 !important;
+    }
+    .standard-page-heading-copy { min-width:0; }
+    .standard-page-eyebrow {
+      display:block;
+      margin:0 0 7px;
+      color:#b42336;
+      font-size:12px;
+      font-weight:800;
+      letter-spacing:1.15px;
+      line-height:1.5;
+      text-transform:uppercase;
+    }
+    .standard-page-heading h1 {
+      margin:0 !important;
+      color:#17243b !important;
+      font-size:clamp(25px,1.9vw,30px) !important;
+      font-weight:800 !important;
+      letter-spacing:-.45px !important;
+      line-height:1.35 !important;
+    }
+    .standard-page-heading p {
+      margin:5px 0 0 !important;
+      color:#718096 !important;
+      font-size:15px !important;
+      line-height:1.65 !important;
+    }
+    .standard-page-badge {
+      display:inline-flex;
+      flex:0 0 auto;
+      align-items:center;
+      justify-content:center;
+      min-height:36px;
+      padding:7px 15px;
+      border:1px solid #e7edf5;
+      border-radius:999px;
+      color:#52647e;
+      background:#fff;
+      font-size:12px;
+      font-weight:700;
+      line-height:1.4;
+      white-space:nowrap;
+      box-shadow:0 2px 7px rgba(24,45,78,.035);
+    }
+    .document-page-heading { align-items:center !important; }
+    @media(max-width:600px) {
+      .standard-page-heading { gap:12px !important; padding:22px 0 17px !important; }
+      .standard-page-heading h1 { font-size:23px !important; }
+      .standard-page-heading p { font-size:13px !important; }
+      .standard-page-eyebrow { font-size:10px; letter-spacing:.8px; }
+      .standard-page-badge { min-height:31px; padding:5px 10px; font-size:11px; }
+    }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5345,6 +5407,11 @@ body:has(#modalRoot .project-detail-modal),
       const file=projectDocumentHistory(project,type)[index];if(!file)return;
       const url=await getProjectFileUrl(file);if(!url)throw new Error("ไม่สามารถสร้างลิงก์ดาวน์โหลดได้");window.open(url,"_blank","noopener");
     }
+    function pageHeadingMarkup(title, description) {
+      const safeTitle = esc(title);
+      const safeDescription = description ? '<p>' + esc(description) + '</p>' : '';
+      return '<div class="page-heading standard-page-heading"><div class="standard-page-heading-copy"><span class="standard-page-eyebrow">MR.TOM ENGINEERING · PROJECT CONTROL</span><h1>' + safeTitle + '</h1>' + safeDescription + '</div><span class="standard-page-badge">' + safeTitle + '</span></div>';
+    }
     function renderOverview() {
       const isQuotation = currentView === "quotation";
       const isProjects = currentView === "projects";
@@ -5354,7 +5421,7 @@ body:has(#modalRoot .project-detail-modal),
       const projectPanel = '<section class="panel"><div class="panel-header"><div><h2>' + (isQuotation ? 'Quotation' : 'Project List') + '</h2><p>' + (isQuotation ? 'รายการโปรเจ็กต์ที่อยู่ในช่วงเสนอราคา' : 'อัปเดตล่าสุดจากสมาชิกในทีม') + '</p></div></div>' + (isQuotation ? '' : filterRow) + '<div id="projectList" class="project-list">' + projectRows(rows) + '</div></section>';
       if (isQuotation) return projectDocumentPage("quotation");
       if (isProjects) {
-        return '<div class="page-heading"><h1>Project</h1></div><div class="welcome-actions project-page-actions"><button class="solid-button" id="newProjectButton">Add New Project</button></div>' + projectPanel;
+        return pageHeadingMarkup("Project", "รายการและติดตามโครงการทั้งหมด") + '<div class="welcome-actions project-page-actions"><button class="solid-button" id="newProjectButton">Add New Project</button></div>' + projectPanel;
       }
       return '<div class="welcome-row"><div><div class="welcome-kicker">MR.TOM ENGINEERING - PROJECT CONTROL</div><h1>Overview Project</h1><p>ติดตามสถานะ ความคืบหน้า ของงาน Project</p></div></div>' + metricMarkup() + statusChartMarkup();
     }
@@ -5363,7 +5430,7 @@ body:has(#modalRoot .project-detail-modal),
     function renderDocuments() {
       const parts = documentCurrentPath ? documentCurrentPath.split("/") : [];
       const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).join("/")) + '">' + esc(decodeDocumentFolderSegment(part)) + '</button>';})).join("");
-      return '<div class="page-heading"><h1>Document Library</h1><p>จัดระเบียบและจัดการเอกสารของบริษัทภายในโฟลเดอร์</p></div>' +
+      return pageHeadingMarkup("Document Library", "จัดระเบียบและจัดการเอกสารของบริษัทภายในโฟลเดอร์") +
         '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>พื้นที่จัดเก็บเอกสารส่วนกลาง</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
         '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docNewFolder">＋ New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">↑ Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
         '<div id="docDropZone" class="doc-drop-zone" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon">⇧</span><strong>Drag and drop files here</strong><span>or click Upload Files to browse · Resumable upload · Supabase Free limit: 50 MB per file</span></div>' +
@@ -5597,11 +5664,11 @@ body:has(#modalRoot .project-detail-modal),
       showToast("File deleted."); await loadDocumentFolder();
     }
     function renderMonitor() {
-      return '<div class="page-heading"><h1>Koh Larn Monitor</h1></div>';
+      return pageHeadingMarkup("Koh Larn Monitor", "ติดตามสถานะและข้อมูลการดำเนินงานเกาะล้าน");
     }
     function renderActivity() {
       const clearButton = isAdminAccount(currentUser) ? '<button class="outline-button" type="button" data-clear-log>ล้างข้อมูล</button>' : "";
-      return '<div class="page-heading"><h1>Activity Log</h1></div><section class="panel page-panel"><div class="panel-header"><div><h2>Activity History</h2><p>บันทึกเหตุการณ์ล่าสุดในระบบ</p></div><div class="team-head-actions"><span class="status">' + activity.length + ' รายการ</span>' + clearButton + '</div></div><div class="activity-page-list">' + activityMarkup(activity, true) + '</div></section>';
+      return pageHeadingMarkup("Activity Log", "ประวัติการใช้งานและกิจกรรมในระบบ") + '<section class="panel page-panel"><div class="panel-header"><div><h2>Activity History</h2><p>บันทึกเหตุการณ์ล่าสุดในระบบ</p></div><div class="team-head-actions"><span class="status">' + activity.length + ' รายการ</span>' + clearButton + '</div></div><div class="activity-page-list">' + activityMarkup(activity, true) + '</div></section>';
     }
     function clearActivityLog() {
       if (!isAdminAccount(currentUser)) return;
@@ -5624,7 +5691,7 @@ body:has(#modalRoot .project-detail-modal),
         const editProfileAction = isAdmin || user === currentUser ? '<button class="member-edit" data-edit-profile="' + esc(user) + '">แก้ไขข้อมูลส่วนตัว</button>' : "";
         return '<article class="member-card"><div class="member-top">' + avatarMarkup(user, tint) + '<div><strong>' + esc(displayName(user)) + '</strong><span>' + esc(detail) + '</span></div></div><div class="member-actions">' + editProfileAction + deleteAction + '</div></article>';
       }).join("");
-      return '<div class="page-heading"><h1>Team Members</h1></div><section class="panel page-panel"><div class="panel-header"><div><h2>All Members</h2><p>แก้ไขชื่อที่แสดงและข้อมูลส่วนตัว โดยคงรหัสบัญชีเดิมไว้</p></div><div class="team-head-actions"><span class="status">' + users.length + ' สมาชิก</span>' + addMemberAction + '</div></div><div class="team-grid">' + cards + '</div></section>';
+      return pageHeadingMarkup("Team Members", "จัดการสมาชิกและข้อมูลผู้ใช้งานในระบบ") + '<section class="panel page-panel"><div class="panel-header"><div><h2>All Members</h2><p>แก้ไขชื่อที่แสดงและข้อมูลส่วนตัว โดยคงรหัสบัญชีเดิมไว้</p></div><div class="team-head-actions"><span class="status">' + users.length + ' สมาชิก</span>' + addMemberAction + '</div></div><div class="team-grid">' + cards + '</div></section>';
     }
     function nextMemberId() {
       let highest = Math.max(10, ...users.map(user => { const match = user.match(/^MrTom(\d+)$/); return match ? Number(match[1]) : 0; }));
