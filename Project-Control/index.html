@@ -4882,7 +4882,7 @@
     let documentCurrentPath = "";
     function renderDocuments() {
       const parts = documentCurrentPath ? documentCurrentPath.split("/") : [];
-      const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).join("/")) + '">' + esc(part) + '</button>';})).join("");
+      const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).join("/")) + '">' + esc(decodeDocumentFolderSegment(part)) + '</button>';})).join("");
       return '<div class="page-heading"><h1>Document Library</h1><p>Organize and manage company documents in folders.</p></div>' +
         '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>Shared document storage</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
         '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docNewFolder">＋ New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">↑ Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
@@ -4911,7 +4911,7 @@
         const files=rows.filter(function(row){return row.id!==null && row.name!==".folder";});
         folderBox.innerHTML=folders.length?folders.map(function(row){
           const folderPath=(documentCurrentPath?documentCurrentPath+"/":"")+row.name;
-          return '<div class="doc-folder-card"><button class="doc-folder-open" type="button" data-doc-open="' + esc(row.name) + '"><span class="doc-folder-icon">📁</span><span class="doc-folder-meta"><strong>' + esc(row.name) + '</strong><span>Folder</span></span></button><span class="doc-folder-actions"><button class="doc-folder-menu-trigger" type="button" aria-label="Folder options" aria-expanded="false" data-doc-folder-menu="' + esc(folderPath) + '">⋮</button><span class="doc-folder-menu" hidden><button type="button" data-doc-rename="' + esc(folderPath) + '">Rename</button><button type="button" class="danger" data-doc-folder-delete="' + esc(folderPath) + '">Delete</button></span></span></div>';
+          return '<div class="doc-folder-card"><button class="doc-folder-open" type="button" data-doc-open="' + esc(row.name) + '"><span class="doc-folder-icon">📁</span><span class="doc-folder-meta"><strong>' + esc(decodeDocumentFolderSegment(row.name)) + '</strong><span>Folder</span></span></button><span class="doc-folder-actions"><button class="doc-folder-menu-trigger" type="button" aria-label="Folder options" aria-expanded="false" data-doc-folder-menu="' + esc(folderPath) + '">⋮</button><span class="doc-folder-menu" hidden><button type="button" data-doc-rename="' + esc(folderPath) + '">Rename</button><button type="button" class="danger" data-doc-folder-delete="' + esc(folderPath) + '">Delete</button></span></span></div>';
         }).join(""):'<div class="doc-empty">No folders yet. Create a folder to get started.</div>';
         fileBox.innerHTML=files.length?files.map(function(row){
           const path=(documentCurrentPath?documentCurrentPath+"/":"")+row.name, size=Number(row.metadata&&row.metadata.size||0), displayName=row.name.replace(/^[0-9a-f]{8}-[0-9a-f-]{27}__/i,"");
@@ -4919,6 +4919,19 @@
         }).join(""):'<div class="doc-empty">No files in this folder.</div>';
         document.getElementById("docItemCount").textContent=folders.length+" folders · "+files.length+" files";
       } catch(error) { folderBox.innerHTML='<div class="doc-empty">Unable to load folders.</div>'; fileBox.innerHTML='<div class="doc-empty">' + esc(error.message) + '</div>'; document.getElementById("docItemCount").textContent="Storage unavailable"; }
+    }
+    function encodeDocumentFolderSegment(value) {
+      const name=normalizeDocumentName(value);
+      if(/^[\\x00-\\x7F]*$/.test(name))return name;
+      return "u8-"+Array.from(new TextEncoder().encode(name)).map(function(byte){return byte.toString(16).padStart(2,"0");}).join("");
+    }
+    function decodeDocumentFolderSegment(value) {
+      const segment=String(value||"");
+      if(!/^u8-(?:[0-9a-f]{2})+$/i.test(segment))return segment;
+      try{
+        const hex=segment.slice(3),bytes=new Uint8Array(hex.match(/.{2}/g).map(function(pair){return parseInt(pair,16);}));
+        return new TextDecoder("utf-8",{fatal:true}).decode(bytes);
+      }catch(error){return segment;}
     }
     function normalizeDocumentName(value) {
       return String(value==null?"":value).normalize("NFC").trim();
@@ -4958,7 +4971,7 @@
     async function createDocumentFolder() {
       const name=await showDocumentDialog({title:"Create new folder",message:"Add a folder to your Document Library.",label:"Folder name",placeholder:"e.g. MCC",icon:"📁"}); if(name===null)return;
       const clean=normalizeDocumentName(name); if(!clean || clean==="." || clean===".." || /[\\/]/.test(clean) || /[\x00-\x1F\x7F]/.test(clean)){showToast("Enter a valid folder name. Thai and English names are supported.");return;}
-      const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+clean+"/.folder";
+      const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+encodeDocumentFolderSegment(clean)+"/.folder";
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"text/plain","x-upsert":"false"}),body:"folder"});
       const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||"Could not create folder.");
       showToast("Folder created."); await loadDocumentFolder();
@@ -5070,14 +5083,14 @@
       if(!response.ok)throw new Error(data.message||data.error||("Could not move "+sourcePath));
     }
     async function renameDocumentFolder(folderPath) {
-      const oldName=folderPath.split("/").pop();
+      const oldStorageName=folderPath.split("/").pop();\n      const oldName=decodeDocumentFolderSegment(oldStorageName);
       const entered=await showDocumentDialog({title:"Rename folder",message:"Enter a new name for this folder.",label:"New folder name",value:oldName,icon:"✎"});
       if(entered===null)return;
       const newName=entered.trim();
       if(!newName||newName==="."||newName===".."||/[\\/]/.test(newName)||/[\x00-\x1F\x7F]/.test(newName)){showToast("Enter a valid folder name. Thai and English names are supported.");return;}
       if(newName===oldName)return;
       const parent=folderPath.split("/").slice(0,-1).join("/");
-      const destination=(parent?parent+"/":"")+newName;
+      const destination=(parent?parent+"/":"")+encodeDocumentFolderSegment(newName);
       const objects=await listDocumentTree(folderPath);
       if(!objects.length)throw new Error("This folder is empty or could not be read.");
       for(const source of objects){
