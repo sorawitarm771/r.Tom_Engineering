@@ -4704,6 +4704,166 @@ body:has(#modalRoot .project-detail-modal),
     /* Hide project search only on the Overview page */
     .topbar.overview-no-search .search-box { display:none !important; }
 
+
+    /* ENGINEERING TECH THEME — deep navy surfaces with cyan signal accents */
+    :root {
+      --ink:#e6f0fb;
+      --muted:#9aafc5;
+      --line:#263c56;
+      --paper:#14263d;
+      --canvas:#0b1728;
+      --green:#19b6d2;
+      --green-dark:#0787a8;
+      --mint:#123b50;
+      --mint-strong:#174a61;
+      --lime:#5bd6e8;
+      --amber:#f3b64b;
+      --red:#f16b78;
+      --blue:#45b9e8;
+      --shadow:0 16px 38px rgba(0,0,0,.22);
+    }
+    body:not(.auth-loading) { color:#dce8f5 !important; background:#0b1728 !important; }
+    .app-shell { background:#0b1728 !important; }
+    .sidebar {
+      background:linear-gradient(180deg,#101f34 0%,#0c192b 100%) !important;
+      border-right:1px solid #243a54 !important;
+      color:#dce8f5;
+    }
+    .sidebar .brand, .sidebar .brand strong { color:#edf6ff !important; }
+    .workspace-label { color:#7893ad !important; }
+    .nav-item { color:#a9bdd2 !important; }
+    .nav-item:hover { color:#e7f8ff !important; background:#18334b !important; }
+    .nav-item.active {
+      color:#e9fbff !important;
+      background:linear-gradient(100deg,rgba(14,165,195,.28),rgba(14,165,195,.10)) !important;
+      box-shadow:inset 3px 0 #35c8e3,0 5px 18px rgba(0,0,0,.12);
+    }
+    .nav-count { color:#bfeefa !important; background:#1b465d !important; }
+    .side-user { border-top-color:#29415b !important; }
+    .side-user-info strong { color:#e7f0fa !important; }
+    .side-user-info span { color:#8fa8c0 !important; }
+    .main-area { background:#0b1728 !important; }
+    .topbar { background:#0e1d31 !important; border-bottom-color:#263c56 !important; }
+    .breadcrumbs { color:#7792ad !important; }
+    .breadcrumbs strong { color:#c6d8e9 !important; }
+    .search-box input {
+      color:#e4eff9 !important; background:#142840 !important;
+      border:1px solid #2a4561 !important;
+    }
+    .search-box input::placeholder { color:#819ab3 !important; }
+    .search-box svg, .icon-button { color:#9bb4cc !important; }
+    .icon-button:hover { color:#55d4e9 !important; background:#17364d !important; }
+    .avatar.profile-avatar { color:#bff5fb !important; background:#17475a !important; border-color:#2c7185 !important; }
+    .content-wrap { color:#dce8f5 !important; }
+    .page-heading h1, .standard-page-heading h1,
+    .panel-header h2, .document-library-heading h2,
+    .section-heading, .card-heading, .page-section-title {
+      color:#edf6ff !important;
+    }
+    .page-heading p, .standard-page-heading p,
+    .panel-header p, .muted, .page-description { color:#91a8bf !important; }
+    .standard-page-eyebrow, .document-page-eyebrow { color:#50cce2 !important; }
+    .standard-page-badge, .document-page-type {
+      color:#bfeefa !important; background:#14384d !important;
+      border-color:#28556b !important; box-shadow:none !important;
+    }
+    .welcome-row {
+      color:#f2f8ff !important;
+      border:1px solid #24506a !important;
+      background:linear-gradient(115deg,#10243d 0%,#123451 58%,#12516a 100%) !important;
+      box-shadow:0 16px 36px rgba(0,0,0,.20) !important;
+    }
+    .welcome-row h1 { color:#f5fbff !important; }
+    .welcome-row p { color:#c0d7e8 !important; }
+    .welcome-row .welcome-kicker { color:#62d9e9 !important; }
+    .panel, .document-library-section, .document-overview-card,
+    .member-card, .side-callout, .project-health-card {
+      color:#dce8f5 !important;
+      background:#14263d !important;
+      border-color:#29425d !important;
+      box-shadow:0 10px 28px rgba(0,0,0,.15) !important;
+    }
+    .panel-header { border-bottom-color:#263e58 !important; }
+    .metric-card {
+      color:#e4eff9 !important; background:#14263d !important;
+      border-color:#29425d !important; box-shadow:0 8px 22px rgba(0,0,0,.14) !important;
+    }
+    .metric-top, .metric-label, .document-overview-label { color:#9ab0c6 !important; }
+    .metric-value strong, .document-overview-card strong { color:#f1f8ff !important; }
+    .metric-icon, .metric-icon.blue, .metric-icon.warn, .metric-icon.pink {
+      color:#66d9eb !important; background:#173d54 !important;
+    }
+    .filter-chip {
+      color:#a8bdd1 !important; background:#12253b !important;
+      border-color:#2b435d !important;
+    }
+    .filter-chip.active {
+      color:#c7f6fc !important; background:#16445a !important;
+      border-color:#28758a !important;
+    }
+    .project-card, .project-row, .document-project-card, .member-card {
+      color:#dce8f5 !important; background:#12253b !important;
+      border-color:#29435e !important;
+    }
+    .project-card:hover, .project-row:hover, .document-project-card[open] {
+      background:#17314a !important; border-color:#34758b !important;
+      box-shadow:0 8px 22px rgba(0,0,0,.18) !important;
+    }
+    .project-title, .project-title-row strong, .document-project-title,
+    .document-version-info>strong, .member-top strong,
+    .activity-copy strong { color:#eaf5ff !important; }
+    .project-meta, .project-subtitle, .member-top span,
+    .document-version-info>p, .document-overview-card small,
+    .activity-copy, .activity-time { color:#8fa8c0 !important; }
+    .project-mark, .document-project-folder, .document-version-icon,
+    .activity-avatar, .member-top .avatar {
+      color:#75deed !important; background:#19435a !important;
+    }
+    .document-version-row, .activity-item { border-color:#29415a !important; }
+    .document-version-row.is-latest .document-version-icon {
+      color:#68e0bd !important; background:#17483f !important;
+    }
+    .status { color:#b9f0f5 !important; background:#174256 !important; }
+    .status.planning, .status.proposal { color:#f7d69a !important; background:#4b3b22 !important; }
+    .status.review, .status.po { color:#b8d9ff !important; background:#1b3c5b !important; }
+    .status.done, .status.onsite { color:#a9eed7 !important; background:#17463f !important; }
+    .status.risk, .status.cancelled { color:#ffc0c5 !important; background:#512d3a !important; }
+    .solid-button {
+      color:#06202b !important; background:#43c6dc !important;
+      border-color:#43c6dc !important; box-shadow:0 6px 18px rgba(36,190,215,.18) !important;
+    }
+    .solid-button:hover { color:#041923 !important; background:#70dced !important; }
+    .outline-button, .doc-button, .member-edit, .member-delete {
+      color:#c8d9e9 !important; background:#172d45 !important;
+      border-color:#34516c !important;
+    }
+    .outline-button:hover, .doc-button:hover, .member-edit:hover {
+      color:#e9fbff !important; background:#1d4058 !important; border-color:#3c8298 !important;
+    }
+    input, select, textarea {
+      color:#e4eff9 !important; background:#102239 !important;
+      border-color:#2c4965 !important;
+    }
+    input::placeholder, textarea::placeholder { color:#7892aa !important; }
+    input:focus, select:focus, textarea:focus {
+      border-color:#37bfd7 !important; box-shadow:0 0 0 3px rgba(55,191,215,.14) !important;
+    }
+    .doc-drop-zone, .doc-folder-grid, .doc-file-list, .doc-empty-state {
+      color:#9bb1c6 !important; background:#102239 !important; border-color:#34516c !important;
+    }
+    .doc-section-title, .doc-breadcrumb, .doc-notice { color:#a9bfd3 !important; }
+    .modal, .modal-card, .modal-content, .dropdown-menu, .notification-panel {
+      color:#dce8f5 !important; background:#14263d !important;
+      border-color:#2b4560 !important;
+    }
+    .modal h2, .modal h3, .modal strong { color:#edf6ff !important; }
+    .modal p, .modal label, .modal small { color:#9ab0c6 !important; }
+    .toast { color:#eaf6ff !important; background:#17364d !important; border:1px solid #34758b !important; }
+    .mobile-nav { background:#0e1d31 !important; border-color:#29415b !important; }
+    .mobile-nav .nav-item { color:#9fb5ca !important; }
+    .mobile-nav .nav-item.active { color:#65d9e9 !important; background:#17384d !important; }
+    .login-screen, .login-art, .login-panel { /* Keep the sign-in screen visually independent. */ }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
