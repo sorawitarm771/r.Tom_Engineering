@@ -7553,11 +7553,16 @@ body:not(.auth-loading) {
       showGlobalSearchResults(unique, "");
     }
     document.getElementById("globalSearch").addEventListener("input", function(e) {
-      globalQuery = e.target.value;
-      try { localStorage.setItem("project-hub-search", globalQuery); } catch (error) { /* keep search for this session */ }
-      render();
+      // Global search is independent from each page's local data filters.
+      // Never assign globalQuery or call render() here, otherwise typing can hide page records.
+      const searchText = e.target.value;
       clearTimeout(globalFileSearchTimer);
-      globalFileSearchTimer = setTimeout(function(){ runGlobalFileSearch(globalQuery); }, 450);
+      if (!searchText.trim()) {
+        globalFileSearchRequest++;
+        hideGlobalSearchResults();
+        return;
+      }
+      globalFileSearchTimer = setTimeout(function(){ runGlobalFileSearch(searchText); }, 450);
     });
     document.addEventListener("click", function(e) {
       const result = e.target.closest("[data-global-result-type]");
