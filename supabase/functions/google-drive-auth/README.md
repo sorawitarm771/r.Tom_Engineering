@@ -11,7 +11,7 @@ In Supabase Dashboard > Edge Functions > Secrets, add:
 - `GOOGLE_CLIENT_SECRET` = OAuth client secret (never commit this value)
 - `GOOGLE_DRIVE_ALLOWED_USER_ID` = Supabase Auth user UUID for the app owner
 - `GOOGLE_DRIVE_OWNER_EMAIL` = `sorawitarm774@gmail.com`
-- `GOOGLE_OAUTH_REDIRECT_URI` = empty string for GIS popup code flow
+- `GOOGLE_OAUTH_REDIRECT_URI` = postmessage for GIS popup code flow
 
 Supabase provides SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY to Edge Functions.
 
