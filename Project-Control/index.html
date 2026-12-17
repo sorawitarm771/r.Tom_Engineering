@@ -5085,7 +5085,7 @@ body:has(#modalRoot .project-detail-modal),
     function renderDocuments() {
       const parts = documentCurrentPath ? documentCurrentPath.split("/") : [];
       const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).join("/")) + '">' + esc(decodeDocumentFolderSegment(part)) + '</button>';})).join("");
-      return '<div class="page-heading"><h1>Document Library</h1><p>Organize and manage company documents in folders.</p></div>' +
+      return '<div class="page-heading"><h1>Document Library</h1><p>จัดระเบียบและจัดการเอกสารของบริษัทภายในโฟลเดอร์</p></div>' +
         '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>Shared document storage</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
         '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docNewFolder">＋ New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">↑ Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
         '<div id="docDropZone" class="doc-drop-zone" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon">⇧</span><strong>Drag and drop files here</strong><span>or click Upload Files to browse · Resumable upload · Supabase Free limit: 50 MB per file</span></div>' +
