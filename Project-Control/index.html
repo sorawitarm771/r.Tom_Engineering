@@ -4497,6 +4497,35 @@ body:has(#modalRoot .project-detail-modal),
       .document-version-row{gap:10px}
       .document-download-button span{display:none}
     }
+
+/* Executive Overview refresh */
+.overview-hero{display:flex;justify-content:space-between;align-items:center;min-height:205px;margin:26px 0 20px;padding:32px 40px;border-radius:23px;background:linear-gradient(115deg,#101f3a,#1b3761 62%,#28528a);box-shadow:0 15px 35px rgba(22,49,88,.15);color:white}
+.overview-hero-eyebrow,.overview-section-kicker{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#91b8f4}
+.overview-hero h1{margin:10px 0 7px;color:#fff;font-size:clamp(30px,3vw,40px);font-weight:850}
+.overview-hero p{margin:0;color:#c6d4e8;font-size:14px}
+.overview-hero-actions{display:flex;align-items:center;gap:16px;margin-top:20px}
+.overview-hero-secondary,.overview-text-link{border:0;background:transparent;color:#dce9ff;font-size:13px;font-weight:700;cursor:pointer}
+.overview-hero-art{width:150px;height:150px;flex:0 0 150px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid #6681a6;border-radius:28px;background:#ffffff18;box-shadow:0 0 0 15px #ffffff0b;color:#d7e6fa}
+.overview-hero-art span{font-size:9px;letter-spacing:1px}.overview-hero-art strong{font-size:43px;color:white}.overview-hero-art small{font-size:11px}
+.overview-kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px;margin-bottom:19px}
+.overview-kpi{display:flex;min-width:0;min-height:145px;flex-direction:column;align-items:stretch;padding:17px;border:1px solid #e4eaf2;border-radius:17px;background:white;box-shadow:0 5px 18px #182d4e09;text-align:left;cursor:pointer;transition:.18s}
+.overview-kpi:hover{transform:translateY(-3px);box-shadow:0 12px 26px #182d4e16;border-color:#c8d9f3}
+.overview-kpi-top{display:flex;justify-content:space-between;align-items:center;gap:6px;color:#65748a;font-size:12px;font-weight:750}
+.overview-kpi-icon{width:33px;height:33px;display:grid;place-items:center;border-radius:10px;background:#eff4fc;color:#3976d5}.overview-kpi-icon svg{width:17px;height:17px}
+.overview-kpi-value{margin-top:8px;color:#17243b;font-size:34px;line-height:1.1}.overview-kpi-foot{margin-top:4px;color:#91a0b4;font-size:10px}.overview-kpi-link{margin-top:auto;padding-top:10px;color:#3976d5;font-size:11px;font-weight:800}
+.overview-kpi.quote .overview-kpi-icon{color:#b77a2d;background:#fff5e7}.overview-kpi.po .overview-kpi-icon{color:#527cae;background:#edf4fc}.overview-kpi.active .overview-kpi-icon{color:#16836b;background:#e9f7f2}.overview-kpi.done .overview-kpi-icon{color:#39815b;background:#eaf6ee}
+.overview-main-grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.75fr);gap:18px;align-items:start}.overview-main-column,.overview-side-column{display:grid;gap:18px;min-width:0}
+.overview-status-panel,.overview-recent-panel,.overview-health-panel{overflow:hidden;border:1px solid #e5ebf3;border-radius:18px;background:white;box-shadow:0 5px 18px #182d4e09}
+.overview-section-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:20px 21px 15px}.overview-section-heading h2{margin:5px 0 3px;font-size:18px;font-weight:800;color:#1b2b45}.overview-section-heading p{margin:0;color:#91a0b4;font-size:11px}
+.overview-total-pill{padding:7px 11px;border:1px solid #e3eaf3;border-radius:99px;background:#f7f9fc;color:#52647e;font-size:11px;font-weight:750;white-space:nowrap}
+.overview-status-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 18px;padding:0 18px 18px}
+.overview-status-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(55px,1.2fr) 22px 10px;align-items:center;gap:9px;padding:11px 8px;border:1px solid transparent;border-radius:10px;background:white;text-align:left;cursor:pointer}.overview-status-row:hover{border-color:#e6edf7;background:#f8faff}
+.overview-status-label{overflow:hidden;color:#65748a;font-size:11px;text-overflow:ellipsis;white-space:nowrap}.overview-status-row strong{color:#1b2b45;font-size:12px;text-align:right}.overview-status-track{height:7px;overflow:hidden;border-radius:99px;background:#edf1f6}.overview-status-fill{display:block;height:100%;border-radius:99px;background:#8a9ab0}.overview-status-fill.quotation{background:#d59a4f}.overview-status-fill.purchase-order{background:#7196c6}.overview-status-fill.onsite{background:#2e9b83}.overview-status-fill.completed{background:#5a9b72}.overview-status-fill.cancelled{background:#a0a7b1}.overview-status-arrow{color:#a5b1c1;opacity:0}.overview-status-row:hover .overview-status-arrow{opacity:1}
+.overview-recent-list{padding:0 12px 12px}.overview-recent-list .project-card{margin-top:6px}.overview-text-link{color:#3976d5;white-space:nowrap}
+.overview-alert-card,.overview-ontrack-card{display:flex;align-items:center;gap:11px;width:calc(100% - 34px);margin:0 17px;padding:13px;border:1px solid #f4d9d4;border-radius:12px;background:#fff8f6;text-align:left}.overview-alert-card{cursor:pointer}.overview-alert-card>span:first-child,.overview-ontrack-card>span{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:#fde8e4;color:#c74d3f;font-weight:900}.overview-alert-card strong,.overview-ontrack-card strong{display:block;color:#34435a;font-size:11px}.overview-alert-card small,.overview-ontrack-card small{display:block;margin-top:3px;color:#8b98a9;font-size:10px}.overview-alert-card b{margin-left:auto;color:#bd5147;font-size:10px;white-space:nowrap}.overview-ontrack-card{border-color:#d8eee1;background:#f3fbf6}.overview-ontrack-card>span{background:#dff4e7;color:#248451}
+.overview-health-summary{display:flex;justify-content:space-between;padding:12px 20px 0;color:#75849a;font-size:11px}.overview-health-summary strong{color:#1b2b45;font-size:14px}.overview-tip-card{padding:18px;border:1px solid #dce8f8;border-radius:16px;background:linear-gradient(135deg,#eff5ff,#f9fbff)}.overview-tip-card strong{color:#26466f;font-size:12px}.overview-tip-card p{margin:7px 0 0;color:#778ba8;font-size:11px;line-height:1.7}.overview-empty{padding:25px;text-align:center;color:#91a0b4;font-size:12px}
+@media(max-width:1200px){.overview-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.overview-main-grid{grid-template-columns:1fr}.overview-side-column{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.overview-hero{min-height:180px;padding:24px 20px}.overview-hero-art{display:none}.overview-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.overview-kpi{min-height:130px;padding:13px}.overview-status-grid{grid-template-columns:1fr;padding:0 10px 12px}.overview-side-column{grid-template-columns:1fr}.overview-section-heading{padding:16px}.overview-status-row{grid-template-columns:minmax(90px,1fr) minmax(50px,1fr) 20px 8px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5149,99 +5178,30 @@ body:has(#modalRoot .project-detail-modal),
       }).join("");
     }
     function metricMarkup() {
-      const active = projects.filter(p => p.status === "กำลังปฏิบัติงานหน้างาน").length;
-      const quote = projects.filter(p => p.status === "อยู่ในช่วงเสนอราคา").length;
-      const po = projects.filter(p => p.status === "ได้รับ PO แล้ว").length;
-      const done = projects.filter(p => p.status === "Completed").length;
-      return '<div class="metric-grid">' +
-        '<article class="metric-card"><div class="metric-top"><span>ภาพรวม</span><span class="metric-icon">' + icon("folder") + '</span></div><div class="metric-value"><strong>' + projects.length + '</strong><span class="metric-change">โครงการ</span></div></article>' +
-        '<article class="metric-card"><div class="metric-top"><span>กำลังเสนอราคา</span><span class="metric-icon warn">' + icon("spark") + '</span></div><div class="metric-value"><strong>' + quote + '</strong><span class="metric-change" style="color:#bc8050">โครงการ</span></div></article>' +
-        '<article class="metric-card"><div class="metric-top"><span>ได้รับ PO แล้ว</span><span class="metric-icon blue">' + icon("check") + '</span></div><div class="metric-value"><strong>' + po + '</strong><span class="metric-change">โครงการ</span></div></article>' +
-        '<article class="metric-card"><div class="metric-top"><span>กำลังปฏิบัติงานหน้างาน</span><span class="metric-icon blue">' + icon("chart") + '</span></div><div class="metric-value"><strong>' + active + '</strong><span class="metric-change">โครงการ</span></div></article>' +
-        '<article class="metric-card"><div class="metric-top"><span>เสร็จสมบูรณ์</span><span class="metric-icon pink">' + icon("check") + '</span></div><div class="metric-value"><strong>' + done + '</strong><span class="metric-change">โครงการ</span></div></article>' +
-        '</div>';
-    }
-    function statusChartMarkup() {
-      const statuses = [
-        { label: "วางแผน", tone: "planning" },
-        { label: "อยู่ในช่วงเสนอราคา", tone: "quotation" },
-        { label: "ได้รับ PO แล้ว", tone: "purchase-order" },
-        { label: "กำลังปฏิบัติงานหน้างาน", tone: "onsite" },
-        { label: "Completed", tone: "completed" },
-        { label: "Cancelled", tone: "cancelled" }
-      ].map(function(item) {
-        return { label: item.label, tone: item.tone, count: projects.filter(project => project.status === item.label).length };
-      });
-      const scale = Math.max(1, ...statuses.map(item => item.count));
-      const rows = statuses.map(function(item) {
-        const width = item.count ? Math.max(8, Math.round(item.count / scale * 100)) : 0;
-        return '<div class="status-chart-row"><div class="status-chart-heading"><span>' + item.label + '</span><strong>' + item.count + '</strong></div><div class="status-chart-track" role="img" aria-label="' + item.label + ': ' + item.count + ' โครงการ"><span class="status-chart-bar ' + item.tone + '" style="width:' + width + '%"></span></div></div>';
-      }).join("");
-      return '<section class="panel status-chart-panel"><div class="panel-header"><div><h2>จำนวนโครงการตามสถานะ</h2><p>ภาพรวมโครงการในแต่ละขั้นตอนการทำงาน</p></div><span class="chart-total">' + projects.length + ' โครงการ</span></div>' + (projects.length ? '<div class="status-chart-grid">' + rows + '</div>' : '<p class="chart-empty">ยังไม่มีข้อมูลโครงการสำหรับแสดง</p>') + '</section>';
-    }
-    function projectDocumentHistory(project,type){
-      const currentKey=type==="quotation"?"quotationAttachment":"poAttachment";
-      const historyKey=type==="quotation"?"quotationHistory":"poHistory";
-      const history=Array.isArray(project[historyKey])?project[historyKey].slice():[];
-      const current=project[currentKey];
-      if(current&&!history.some(item=>item.path&&item.path===current.path))history.push({...current,uploadedAt:current.uploadedAt||null,uploadedBy:current.uploadedBy||"ไม่ระบุ"});
-      return history.sort((a,b)=>new Date(a.uploadedAt||0)-new Date(b.uploadedAt||0));
-    }
-    function projectDocumentPage(type){
-      const isQuote=type==="quotation",title=isQuote?"Quotation":"Purchase Order",label=isQuote?"Quotation":"Purchase Order",currentKey=isQuote?"quotationAttachment":"poAttachment";
-      const grouped=projects.map(project=>{
-        const files=projectDocumentHistory(project,type);
-        const latest=project[currentKey]||files[files.length-1]||null;
-        if(latest&&!files.some(item=>item.path===latest.path))files.push(latest);
-        return {project,files,latest};
-      }).filter(group=>group.files.length);
-      const latestDates=grouped.map(group=>group.latest?.uploadedAt||"").filter(Boolean).sort();
-      const latestDate=latestDates.length?new Date(latestDates[latestDates.length-1]).toLocaleDateString("en-GB"):"—";
-      const list=grouped.length?grouped.map(group=>{
-        const project=group.project;
-        const rows=group.files.map((file,index)=>({file,index,isLatest:!!(group.latest&&file.path===group.latest.path)})).reverse().map(item=>{
-          const file=item.file,date=file.uploadedAt?new Date(file.uploadedAt).toLocaleString("en-GB"):"Date unavailable";
-          return '<div class="document-version-row '+(item.isLatest?'is-latest':'')+'"><div class="document-version-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8.5 13h7M8.5 16.5h5"/></svg></div><div class="document-version-info"><strong>'+esc(file.name||label)+'</strong><p>'+esc(date)+' <span>·</span> '+esc(file.uploadedBy||"Unknown")+'</p><div class="document-version-meta"><span class="document-version-number">Version '+(item.index+1)+'</span><span class="document-latest-badge">'+(item.isLatest?'Latest version':'Previous version')+'</span></div></div><button class="outline-button document-download-button" type="button" data-project-doc-download="'+esc(project.id)+'" data-project-doc-type="'+type+'" data-project-doc-index="'+item.index+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg><span>Download</span></button></div>';
-        }).join("");
-        return '<article class="document-project-card"><div class="document-project-header"><span class="document-project-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 7a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg></span><span class="document-project-title"><strong>'+esc(project.title)+'</strong><small>Project</small></span><span class="document-latest-badge">'+group.files.length+' '+(group.files.length===1?'file':'versions')+'</span></div><div class="document-project-history">'+rows+'</div></article>';
-      }).join(""):'<div class="document-empty-state"><div class="document-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8.5 13h7M8.5 16.5h5"/></svg></div><strong>No '+label+' documents yet</strong><p>Documents attached to projects will appear here automatically.</p></div>';
-      const totalVersions=grouped.reduce((sum,group)=>sum+group.files.length,0);
-      return '<div class="page-heading document-page-heading"><div><span class="document-page-eyebrow">PROJECT DOCUMENT CONTROL</span><h1>'+title+'</h1><p>All '+label+' versions are kept under their respective projects.</p></div><span class="document-page-type">'+label+'</span></div><section class="document-overview-grid"><div class="document-overview-card"><span class="document-overview-label">Projects with documents</span><strong>'+grouped.length+'</strong><small>Projects with an attached file</small></div><div class="document-overview-card"><span class="document-overview-label">Total versions</span><strong>'+totalVersions+'</strong><small>Current and previous files</small></div><div class="document-overview-card"><span class="document-overview-label">Latest upload</span><strong class="document-overview-date">'+latestDate+'</strong><small>Most recent document update</small></div></section><section class="document-library-section"><div class="document-library-heading"><div><h2>Project Documents</h2><p>All document versions are displayed in the matching '+label+' section. Older files are retained.</p></div><span class="document-library-total">'+grouped.length+' '+(grouped.length===1?'Project':'Projects')+'</span></div><div class="document-project-list">'+list+'</div></section>';
-    }
-    async function uploadLinkedProjectDocument(type){
-      const projectId=document.getElementById("linkedDocProject").value,input=document.getElementById("linkedDocFile"),button=document.getElementById("linkedDocUpload"),error=document.getElementById("linkedDocError");
-      const project=projects.find(item=>String(item.id)===String(projectId)),file=input.files&&input.files[0];
-      if(!project){error.textContent="กรุณาเลือก Project";return;}if(!file){error.textContent="กรุณาเลือกไฟล์";return;}
-      button.disabled=true;error.textContent="";
-      try{
-        const uploaded=await uploadProjectFile(file,project.id,type);uploaded.uploadedAt=new Date().toISOString();uploaded.uploadedBy=currentUser;
-        const historyKey=type==="quotation"?"quotationHistory":"poHistory",currentKey=type==="quotation"?"quotationAttachment":"poAttachment";
-        project[historyKey]=projectDocumentHistory(project,type);project[historyKey].push(uploaded);project[currentKey]=uploaded;project.updatedAt=uploaded.uploadedAt;
-        if(type==="po"&&project.status==="อยู่ในช่วงเสนอราคา")project.status="ได้รับ PO แล้ว";
-        if(!saveData())throw new Error("บันทึกข้อมูลโครงการไม่สำเร็จ");
-        addActivity(currentUser,'อัปโหลด'+(type==="quotation"?"ใบเสนอราคา":"ใบสั่งซื้อ (PO)")+' ให้ <strong>'+esc(project.title)+'</strong>');
-        render();showToast("เชื่อมเอกสารกับ Project เรียบร้อยแล้ว");
-      }catch(err){error.textContent=err.message||"อัปโหลดเอกสารไม่สำเร็จ";button.disabled=false;}
-    }
-    async function downloadLinkedProjectDocument(projectId,type,index){
-      const project=projects.find(item=>String(item.id)===String(projectId));if(!project)return;
-      const file=projectDocumentHistory(project,type)[index];if(!file)return;
-      const url=await getProjectFileUrl(file);if(!url)throw new Error("ไม่สามารถสร้างลิงก์ดาวน์โหลดได้");window.open(url,"_blank","noopener");
-    }
-    function renderOverview() {
-      const isQuotation = currentView === "quotation";
-      const isProjects = currentView === "projects";
-      const rows = isQuotation ? projects.filter(project => project.status === "อยู่ในช่วงเสนอราคา" && (!globalQuery || (String(project.title || "") + " " + String(project.category || "") + " " + String(project.description || "")).toLowerCase().includes(globalQuery.toLowerCase()))) : filteredProjects();
-      const filterLabels = ["ทั้งหมด", "วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"];
-      const filterRow = '<div class="filter-row">' + filterLabels.map(function(label) { const count = label === "ทั้งหมด" ? projects.length : projects.filter(project => project.status === label).length; return '<button class="filter-chip ' + (currentFilter === label ? 'active' : '') + '" data-filter="' + label + '">' + label + ' <span class="filter-count">' + count + '</span></button>'; }).join("") + '</div>';
-      const projectPanel = '<section class="panel"><div class="panel-header"><div><h2>' + (isQuotation ? 'Quotation' : 'Project List') + '</h2><p>' + (isQuotation ? 'รายการโปรเจ็กต์ที่อยู่ในช่วงเสนอราคา' : 'อัปเดตล่าสุดจากสมาชิกในทีม') + '</p></div></div>' + (isQuotation ? '' : filterRow) + '<div id="projectList" class="project-list">' + projectRows(rows) + '</div></section>';
-      if (isQuotation) return projectDocumentPage("quotation");
-      if (isProjects) {
-        return '<div class="page-heading"><h1>Project</h1></div><div class="welcome-actions project-page-actions"><button class="solid-button" id="newProjectButton">Add New Project</button></div>' + projectPanel;
-      }
-      return '<div class="welcome-row"><div><div class="welcome-kicker">MR.TOM ENGINEERING - PROJECT CONTROL</div><h1>Overview Project</h1><p>ติดตามสถานะ ความคืบหน้า ของงาน Project</p></div></div>' + metricMarkup() + statusChartMarkup();
-    }
-    function renderPurchaseOrder() { return projectDocumentPage("po"); }
+ const cards=[
+  {label:"โครงการทั้งหมด",value:projects.length,sub:"ทุกสถานะในระบบ",icon:"folder",filter:"ทั้งหมด",tone:"total"},
+  {label:"กำลังเสนอราคา",value:projects.filter(p=>p.status==="อยู่ในช่วงเสนอราคา").length,sub:"รอการยืนยันและออก PO",icon:"spark",filter:"อยู่ในช่วงเสนอราคา",tone:"quote"},
+  {label:"ได้รับ PO แล้ว",value:projects.filter(p=>p.status==="ได้รับ PO แล้ว").length,sub:"พร้อมเข้าสู่การดำเนินงาน",icon:"check",filter:"ได้รับ PO แล้ว",tone:"po"},
+  {label:"กำลังปฏิบัติงาน",value:projects.filter(p=>p.status==="กำลังปฏิบัติงานหน้างาน").length,sub:"โครงการที่อยู่หน้างาน",icon:"chart",filter:"กำลังปฏิบัติงานหน้างาน",tone:"active"},
+  {label:"เสร็จสมบูรณ์",value:projects.filter(p=>p.status==="Completed").length,sub:"ปิดงานเรียบร้อยแล้ว",icon:"check",filter:"Completed",tone:"done"}
+ ];
+ return '<section class="overview-kpis">'+cards.map(x=>'<button class="overview-kpi '+x.tone+'" data-filter="'+x.filter+'" type="button"><span class="overview-kpi-top"><span>'+x.label+'</span><span class="overview-kpi-icon">'+icon(x.icon)+'</span></span><strong class="overview-kpi-value">'+x.value+'</strong><span class="overview-kpi-foot">'+x.sub+'</span><span class="overview-kpi-link">ดูรายการ →</span></button>').join("")+'</section>';
+}
+function statusChartMarkup() {
+ const statuses=[{label:"วางแผน",tone:"planning"},{label:"อยู่ในช่วงเสนอราคา",tone:"quotation"},{label:"ได้รับ PO แล้ว",tone:"purchase-order"},{label:"กำลังปฏิบัติงานหน้างาน",tone:"onsite"},{label:"Completed",tone:"completed"},{label:"Cancelled",tone:"cancelled"}].map(x=>({...x,count:projects.filter(p=>p.status===x.label).length}));
+ const max=Math.max(1,...statuses.map(x=>x.count));
+ const rows=statuses.map(x=>'<button class="overview-status-row" data-filter="'+x.label+'" type="button"><span class="overview-status-label">'+x.label+'</span><span class="overview-status-track"><span class="overview-status-fill '+x.tone+'" style="width:'+(x.count?Math.max(5,Math.round(x.count/max*100)):0)+'%"></span></span><strong>'+x.count+'</strong><span class="overview-status-arrow">→</span></button>').join("");
+ return '<section class="panel overview-status-panel"><div class="overview-section-heading"><div><span class="overview-section-kicker">PORTFOLIO BREAKDOWN</span><h2>สถานะโครงการ</h2><p>คลิกที่สถานะเพื่อดูรายการโครงการ</p></div><span class="overview-total-pill">'+projects.length+' โครงการ</span></div>'+(projects.length?'<div class="overview-status-grid">'+rows+'</div>':'<div class="overview-empty">ยังไม่มีข้อมูลโครงการ</div>')+'</section>';
+}
+function renderOverview() {
+ const today=new Date();today.setHours(0,0,0,0);
+ const overdue=projects.filter(p=>!["Completed","Cancelled"].includes(p.status)&&p.endDate&&new Date(p.endDate+"T00:00:00")<today);
+ const active=projects.filter(p=>["ได้รับ PO แล้ว","กำลังปฏิบัติงานหน้างาน"].includes(p.status)).length;
+ const recent=projects.slice().sort((x,y)=>new Date(y.updatedAt||y.createdAt||0)-new Date(x.updatedAt||x.createdAt||0)).slice(0,5);
+ const alert=overdue.length?'<button class="overview-alert-card" data-filter="ทั้งหมด"><span class="overview-alert-icon">!</span><span><strong>มี '+overdue.length+' โครงการเกินกำหนด</strong><small>ควรตรวจสอบวันสิ้นสุดและอัปเดตสถานะ</small></span><b>ตรวจสอบ →</b></button>':'<div class="overview-ontrack-card"><span>✓</span><div><strong>ไม่มีโครงการเกินกำหนด</strong><small>กำหนดการโครงการอยู่ในเกณฑ์ปกติ</small></div></div>';
+ return '<section class="overview-hero"><div><span class="overview-hero-eyebrow">MR.TOM ENGINEERING · PROJECT CONTROL</span><h1>Project Overview</h1><p>ศูนย์ควบคุมภาพรวมโครงการ ติดตามสถานะ ความคืบหน้า และกำหนดการสำคัญ</p><div class="overview-hero-actions"><button class="solid-button" id="newProjectButton">＋ สร้างโครงการใหม่</button><button class="overview-hero-secondary" data-view-jump="projects">ดูโครงการทั้งหมด →</button></div></div><div class="overview-hero-art"><span>PROJECT PORTFOLIO</span><strong>'+projects.length+'</strong><small>โครงการในระบบ</small></div></section>'+metricMarkup()+'<div class="overview-main-grid"><div class="overview-main-column">'+statusChartMarkup()+'<section class="panel overview-recent-panel"><div class="overview-section-heading"><div><span class="overview-section-kicker">LATEST UPDATES</span><h2>โครงการที่อัปเดตล่าสุด</h2><p>รายการโครงการที่มีการเปลี่ยนแปลงล่าสุด</p></div><button class="overview-text-link" data-view-jump="projects">ดูทั้งหมด →</button></div><div class="overview-recent-list">'+(recent.length?projectRows(recent):'<div class="overview-empty">ยังไม่มีโครงการในระบบ</div>')+'</div></section></div><aside class="overview-side-column"><section class="panel overview-health-panel"><div class="overview-section-heading"><div><span class="overview-section-kicker">PROJECT HEALTH</span><h2>ติดตามกำหนดการ</h2></div></div>'+alert+'<div class="overview-health-summary"><span>โครงการที่กำลังดำเนินการ</span><strong>'+active+'</strong></div><div class="overview-health-summary"><span>โครงการที่เสร็จสมบูรณ์</span><strong>'+projects.filter(p=>p.status==="Completed").length+'</strong></div></section><section class="overview-tip-card"><strong>✦ Project Control Tip</strong><p>อัปเดตสถานะและวันสิ้นสุดของแต่ละโครงการอย่างสม่ำเสมอ เพื่อให้ Dashboard แสดงข้อมูลล่าสุด</p></section></aside></div>';
+}
+function renderPurchaseOrder() { return projectDocumentPage("po"); }
     let documentCurrentPath = "";
     function renderDocuments() {
       const parts = documentCurrentPath ? documentCurrentPath.split("/") : [];
