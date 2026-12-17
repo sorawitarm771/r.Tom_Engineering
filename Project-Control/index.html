@@ -5049,10 +5049,12 @@ body:has(#modalRoot .project-detail-modal),
     }
 
 
-    /* Koh Larn HMI viewport — source screen runs as an isolated page */
-    .koh-larn-hmi-host{width:100%;height:calc(100vh - 112px);min-height:540px;overflow:hidden;border:1px solid #cbd3dc;border-radius:10px;background:#e5e7eb}
-    .koh-larn-hmi-frame{display:block;width:100%;height:100%;border:0;background:#e5e7eb}
-    @media(max-width:760px){.koh-larn-hmi-host{height:calc(100vh - 150px);min-height:560px;border-radius:7px}}
+
+    .koh-larn-hmi-host{display:flex;flex-direction:column;width:100%;height:calc(100vh - 112px);min-height:540px;overflow:hidden;border:1px solid #cbd3dc;border-radius:10px;background:#e5e7eb}
+    .koh-larn-hmi-fallback{display:flex;align-items:center;gap:12px;padding:7px 12px;background:#263445;color:#fff;font-size:12px}
+    .koh-larn-hmi-fallback span{opacity:.8}.koh-larn-hmi-fallback a{margin-left:auto;color:#fff;text-decoration:underline}
+    .koh-larn-hmi-frame{display:block;flex:1 1 auto;width:100%;height:0;min-height:0;border:0;background:#e5e7eb}
+    @media(max-width:760px){.koh-larn-hmi-host{height:calc(100vh - 150px);min-height:560px;border-radius:7px}.koh-larn-hmi-fallback{font-size:10px;gap:7px}}
 
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6293,7 +6295,8 @@ body:has(#modalRoot .project-detail-modal),
       showToast("File deleted."); await loadDocumentFolder();
     }
     function renderMonitor() {
-      return '<section class="koh-larn-hmi-host" aria-label="Koh Larn HMI"><iframe class="koh-larn-hmi-frame" src="./koh-larn-hmi.html" title="Koh Larn RDF Gasification HMI" loading="eager" allow="fullscreen"></iframe></section>';
+      const hmiUrl = "/r.Tom_Engineering/Project-Control/koh-larn-hmi.html";
+      return '<section class="koh-larn-hmi-host" aria-label="Koh Larn HMI"><div class="koh-larn-hmi-fallback"><strong>Koh Larn HMI</strong><span>กำลังโหลดหน้าจอควบคุมกระบวนการ...</span><a href="'+hmiUrl+'" target="_blank" rel="noopener">เปิดหน้าจอ HMI แยก</a></div><iframe class="koh-larn-hmi-frame" src="'+hmiUrl+'" title="Koh Larn RDF Gasification HMI" loading="eager" allow="fullscreen"></iframe></section>';
     }
 
     function renderMonitorPin() {
