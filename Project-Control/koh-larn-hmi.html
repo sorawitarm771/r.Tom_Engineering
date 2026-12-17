@@ -63,6 +63,16 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden!important;background:#
  frame.addEventListener('load',function(){
    try{
      const doc=frame.contentDocument;
+     // Defensive cleanup: never show a legacy GO BACK control inside the HMI.
+     const removeLegacyBack=()=>{
+       doc.querySelectorAll('button,[role="button"],input[type="button"],input[type="submit"]').forEach(el=>{
+         const label=(el.innerText||el.value||el.getAttribute('aria-label')||'').trim().toUpperCase();
+         if(label==='GO BACK'||label==='GO_BACK'||label==='GO BACK TO PROJECT CONTROL') el.remove();
+       });
+     };
+     removeLegacyBack();
+     const legacyBackObserver=new MutationObserver(removeLegacyBack);
+     legacyBackObserver.observe(doc.body,{childList:true,subtree:true});
      doc.addEventListener('click',function(ev){
        const btn=ev.target && ev.target.closest ? ev.target.closest('button') : null;
        if(btn && btn.textContent.trim()==='EXIT'){
