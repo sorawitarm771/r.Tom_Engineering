@@ -4780,6 +4780,19 @@ body:has(#modalRoot .project-detail-modal),
       .sidebar .nav-item { font-size:15px !important; }
     }
 
+
+    /* Place global project search on the left side of the top navigation */
+    .topbar > .search-box {
+      margin-left:24px !important;
+      margin-right:auto !important;
+      flex:0 1 360px !important;
+      width:min(360px, 34vw) !important;
+    }
+    .topbar > .top-actions { margin-left:auto !important; }
+    @media(max-width:700px) {
+      .topbar > .search-box { flex:0 1 190px !important; width:min(190px,38vw) !important; margin-left:12px !important; }
+    }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4827,7 +4840,7 @@ body:has(#modalRoot .project-detail-modal),
       <div class="side-user"><span class="avatar" id="sidebarAvatar">A</span><div class="side-user-info"><strong id="sidebarUserName">Admin</strong><span id="sidebarUserRole">ผู้ดูแลระบบ</span></div><button class="logout-button" id="logoutButton" type="button" title="ออกจากระบบ" aria-label="Logout">Logout</button></div>
     </aside>
     <section class="main-area">
-      <header class="topbar"><div class="breadcrumbs">Engineering <span> / </span> <strong id="breadcrumbCurrent">ภาพรวม</strong></div><div class="top-actions"><label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="globalSearch" type="search" placeholder="ค้นหาโปรเจ็กต์..."></label><button class="icon-button notification" id="noticeButton" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></button><button class="avatar profile-avatar" id="editOwnProfile" type="button" title="แก้ไขข้อมูลส่วนตัวและรหัสผ่าน" aria-label="แก้ไขข้อมูลส่วนตัวและรหัสผ่าน">A</button></div></header>
+      <header class="topbar"><div class="breadcrumbs">Engineering <span> / </span> <strong id="breadcrumbCurrent">ภาพรวม</strong></div><label class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4.5 4.5"/></svg><input id="globalSearch" type="search" placeholder="ค้นหาโปรเจ็กต์..."></label><div class="top-actions"><button class="icon-button notification" id="noticeButton" aria-label="การแจ้งเตือน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9m-8 12h4"/></svg></button><button class="avatar profile-avatar" id="editOwnProfile" type="button" title="แก้ไขข้อมูลส่วนตัวและรหัสผ่าน" aria-label="แก้ไขข้อมูลส่วนตัวและรหัสผ่าน">A</button></div></header>
       <div id="pageContent" class="content-wrap"></div>
     </section>
         <nav class="mobile-nav" aria-label="Mobile navigation">
