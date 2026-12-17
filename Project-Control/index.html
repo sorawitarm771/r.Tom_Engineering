@@ -5163,6 +5163,31 @@ body:has(#modalRoot .project-detail-modal),
  #modalRoot .team-profile-modal #profileForm .profile-photo-row{flex-wrap:wrap!important}
 }
 
+
+/* Project owner picker: keep remove action beside each selected owner */
+#modalRoot .owner-select-list .owner-select-row,
+.modal .owner-select-list .owner-select-row{
+  display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;
+  align-items:center!important;justify-content:stretch!important;
+  gap:8px!important;width:100%!important;min-width:0!important;
+}
+#modalRoot .owner-select-list .owner-select-row > select,
+.modal .owner-select-list .owner-select-row > select{
+  display:block!important;flex:1 1 auto!important;width:1%!important;
+  min-width:0!important;height:50px!important;min-height:50px!important;
+  margin:0!important;box-sizing:border-box!important;
+}
+#modalRoot .owner-select-list .owner-select-row > .owner-remove-button,
+.modal .owner-select-list .owner-select-row > .owner-remove-button{
+  position:static!important;float:none!important;flex:0 0 42px!important;
+  display:inline-flex!important;width:42px!important;height:50px!important;
+  min-width:42px!important;min-height:50px!important;margin:0!important;
+  align-self:center!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;
+}
+#modalRoot .owner-select-list .owner-select-row > .owner-remove-button[hidden],
+.modal .owner-select-list .owner-select-row > .owner-remove-button[hidden]{display:none!important}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
