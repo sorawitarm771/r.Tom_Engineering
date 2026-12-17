@@ -4700,6 +4700,10 @@ body:has(#modalRoot .project-detail-modal),
       .welcome-row p { font-size: 15px !important; }
     }
 
+
+    /* Hide project search only on the Overview page */
+    .topbar.overview-no-search .search-box { display:none !important; }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5790,6 +5794,7 @@ body:has(#modalRoot .project-detail-modal),
       if (!canAccessView(currentUser, currentView)) currentView = firstAllowedView(currentUser);
       document.querySelectorAll("[data-admin-only]").forEach(function(button) { button.classList.toggle("hidden", !isAdminAccount(currentUser)); });
       const titles = { overview: "Overview", projects: "Project", quotation: "Quotation", purchaseOrder: "Purchase Order", documents: "Document", activity: "Activity Log", team: "Team", monitor: "Koh Larn Monitor", "no-access": "No Access" };
+      document.querySelector(".topbar")?.classList.toggle("overview-no-search", currentView === "overview");
       document.getElementById("breadcrumbCurrent").textContent = titles[currentView] || "ภาพรวม";
       document.getElementById("projectNavCount").textContent = projects.length;
       document.getElementById("teamNavCount").textContent = users.length;
