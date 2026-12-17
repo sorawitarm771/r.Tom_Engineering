@@ -5355,6 +5355,34 @@ body:not(.auth-loading) {
   box-shadow: 0 5px 18px rgba(31,48,73,.035);
 }
 
+
+/* Global search results across projects and cloud file libraries */
+.search-box { z-index: 80; }
+.global-search-results {
+  position:absolute;top:calc(100% + 9px);left:0;right:0;z-index:9999;
+  max-height:min(65vh,520px);overflow:auto;padding:7px;
+  border:1px solid #dce4ed;border-radius:14px;background:#fff;
+  box-shadow:0 18px 45px rgba(24,39,58,.18);
+}
+.global-search-results[hidden]{display:none!important}
+.global-search-result{
+  display:flex;align-items:center;gap:10px;width:100%;min-width:0;
+  padding:10px;border:0;border-radius:9px;background:#fff;text-align:left;cursor:pointer;
+}
+.global-search-result:hover{background:#f1f5f9}
+.global-search-result-icon{
+  display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;
+  border-radius:9px;background:#edf2f7;color:#344b65;font-weight:800;
+}
+.global-search-result-copy{display:block;min-width:0;flex:1}
+.global-search-result-copy strong,.global-search-result-copy small{
+  display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.global-search-result-copy strong{color:#23364d;font-size:13px}
+.global-search-result-copy small{margin-top:3px;color:#8290a1;font-size:11px}
+.global-search-result-kind{color:#8794a5;font-size:9px;font-weight:800;letter-spacing:.7px}
+.global-search-message{padding:17px 12px;color:#758397;text-align:center;font-size:12px}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7423,10 +7451,123 @@ body:not(.auth-loading) {
         if(currentZone)currentZone.classList.remove("is-uploading");
       });
     });
+    let globalFileSearchTimer = null;
+    let globalFileSearchRequest = 0;
+    function ensureGlobalSearchResults() {
+      const box = document.querySelector(".search-box");
+      if (!box) return null;
+      let results = document.getElementById("globalSearchResults");
+      if (!results) {
+        results = document.createElement("div");
+        results.id = "globalSearchResults";
+        results.className = "global-search-results";
+        results.hidden = true;
+        box.appendChild(results);
+      }
+      return results;
+    }
+    function showGlobalSearchResults(items, message) {
+      const box = ensureGlobalSearchResults();
+      if (!box) return;
+      if (message) {
+        box.innerHTML = '<div class="global-search-message">' + esc(message) + '</div>';
+      } else if (!items.length) {
+        box.innerHTML = '<div class="global-search-message">ไม่พบไฟล์หรือข้อมูลที่ตรงกัน</div>';
+      } else {
+        box.innerHTML = items.slice(0, 30).map(function(item) {
+          return '<button type="button" class="global-search-result" data-global-result-type="' + esc(item.type) + '" data-global-result-id="' + esc(item.id || "") + '" data-global-result-path="' + esc(item.path || "") + '" data-global-result-name="' + esc(item.name || "") + '">' +
+            '<span class="global-search-result-icon">' + (item.type === "project" ? "▦" : item.type === "gdrive" ? "G" : "▤") + '</span>' +
+            '<span class="global-search-result-copy"><strong>' + esc(item.name) + '</strong><small>' + esc(item.location || (item.type === "gdrive" ? "Google Drive" : item.type === "project" ? "Project" : "Company Cloud")) + '</small></span>' +
+            '<span class="global-search-result-kind">' + (item.type === "project" ? "PROJECT" : "FILE") + '</span></button>';
+        }).join("");
+      }
+      box.hidden = false;
+    }
+    function hideGlobalSearchResults() {
+      const box = document.getElementById("globalSearchResults");
+      if (box) box.hidden = true;
+    }
+    async function searchSupabaseDocumentTree(folderPath, query, output) {
+      const rows = await docStorageList(folderPath);
+      const folders = rows.filter(row => row.id === null || (row.metadata === null && !row.name.includes(".")));
+      const files = rows.filter(row => row.id !== null && row.name !== ".folder");
+      files.forEach(function(row) {
+        const path = (folderPath ? folderPath + "/" : "") + row.name;
+        if (row.name.toLowerCase().includes(query)) output.push({type:"storage",id:path,path:path,name:row.name,location:"Company Cloud / " + path});
+      });
+      for (const folder of folders) {
+        const next = (folderPath ? folderPath + "/" : "") + folder.name;
+        if (next.toLowerCase().includes(query)) output.push({type:"folder",id:next,path:next,name:folder.name,location:"Company Cloud folder"});
+        await searchSupabaseDocumentTree(next, query, output);
+      }
+    }
+    async function searchGoogleDriveTree(parentId, query, output, parentPath, depth) {
+      if (depth > 12) return;
+      const q = encodeURIComponent("'" + parentId + "' in parents and trashed=false");
+      const data = await googleDriveApi("files?q=" + q + "&pageSize=1000&orderBy=folder,name&fields=nextPageToken,files(id,name,mimeType,size,modifiedTime,parents)");
+      const rows = data.files || [];
+      for (const row of rows) {
+        const path = parentPath ? parentPath + " / " + row.name : row.name;
+        if (String(row.name || "").toLowerCase().includes(query)) {
+          output.push({type:row.mimeType === "application/vnd.google-apps.folder" ? "folder" : "gdrive",id:row.id,name:row.name,location:"Google Drive / " + path});
+        }
+        if (row.mimeType === "application/vnd.google-apps.folder") await searchGoogleDriveTree(row.id, query, output, path, depth + 1);
+      }
+    }
+    async function runGlobalFileSearch(rawQuery) {
+      const query = String(rawQuery || "").trim().toLowerCase();
+      const requestId = ++globalFileSearchRequest;
+      if (query.length < 2) { hideGlobalSearchResults(); return; }
+      showGlobalSearchResults([], "กำลังค้นหาโปรเจ็กต์และไฟล์ในระบบ...");
+      const results = [];
+      projects.forEach(function(project) {
+        if (String(project.title || "").toLowerCase().includes(query) || String(project.category || "").toLowerCase().includes(query)) {
+          results.push({type:"project",id:project.id,name:project.title,location:"Project · " + (project.category || "General")});
+        }
+        ["quotationHistory","poHistory"].forEach(function(key) {
+          (Array.isArray(project[key]) ? project[key] : []).forEach(function(file) {
+            if (String(file.name || "").toLowerCase().includes(query)) results.push({type:"attachment",id:project.id,name:file.name,location:project.title + " · " + (key === "quotationHistory" ? "Quotation" : "PO")});
+          });
+        });
+      });
+      try {
+        const tasks = [searchSupabaseDocumentTree("", query, results)];
+        let driveReady = Boolean(googleDriveAccessToken && Date.now() < googleDriveTokenExpiresAt - 30000);
+        if (!driveReady) driveReady = await restoreGoogleDriveSession();
+        if (driveReady) {
+          if (!googleDriveRootFolderId) await ensureGoogleDriveRoot();
+          tasks.push(searchGoogleDriveTree(googleDriveRootFolderId, query, results, "MrTom Project Control", 0));
+        }
+        await Promise.all(tasks);
+      } catch (error) {
+        console.warn("Global file search partially failed:", error);
+      }
+      if (requestId !== globalFileSearchRequest) return;
+      const unique = [];
+      const seen = new Set();
+      results.forEach(function(item) {
+        const key = item.type + ":" + item.id + ":" + item.name;
+        if (!seen.has(key)) { seen.add(key); unique.push(item); }
+      });
+      showGlobalSearchResults(unique, "");
+    }
     document.getElementById("globalSearch").addEventListener("input", function(e) {
       globalQuery = e.target.value;
       try { localStorage.setItem("project-hub-search", globalQuery); } catch (error) { /* keep search for this session */ }
       render();
+      clearTimeout(globalFileSearchTimer);
+      globalFileSearchTimer = setTimeout(function(){ runGlobalFileSearch(globalQuery); }, 450);
+    });
+    document.addEventListener("click", function(e) {
+      const result = e.target.closest("[data-global-result-type]");
+      if (result) {
+        const type = result.dataset.globalResultType;
+        if (type === "project") { hideGlobalSearchResults(); showProjectDetail(result.dataset.globalResultId); return; }
+        if (type === "storage") { downloadDocumentFile(result.dataset.globalResultPath, result.dataset.globalResultName).catch(error => showToast(error.message)); return; }
+        if (type === "gdrive") { downloadDocumentFile("gdrive:" + result.dataset.globalResultId, result.dataset.globalResultName).catch(error => showToast(error.message)); return; }
+        if (type === "attachment") { hideGlobalSearchResults(); showProjectDetail(result.dataset.globalResultId); return; }
+      }
+      if (!e.target.closest(".search-box")) hideGlobalSearchResults();
     });
     document.getElementById("noticeButton").addEventListener("click", showNotificationModal);
     function showLoginMessage(message, isError) {
