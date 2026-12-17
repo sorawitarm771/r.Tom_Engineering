@@ -4872,7 +4872,36 @@ body:has(#modalRoot .project-detail-modal),
       .document-version-row { flex-wrap:wrap; }
       .document-version-actions { width:100%; justify-content:flex-start; padding-left:52px; }
     }
-\n</style>
+\n
+    /* QT / PO project rows are collapsed by default; expand to view versions */
+    .document-project-collapsible { overflow:hidden; }
+    .document-project-collapsible > summary {
+      display:flex;
+      align-items:center;
+      width:100%;
+      list-style:none;
+      cursor:pointer;
+      user-select:none;
+      gap:12px;
+    }
+    .document-project-collapsible > summary::-webkit-details-marker { display:none; }
+    .document-project-collapsible > summary::marker { content:""; }
+    .document-project-collapsible > summary:hover { background:rgba(190,24,52,.035); }
+    .document-project-chevron {
+      margin-left:8px;
+      color:#8b98aa;
+      font-size:22px;
+      line-height:1;
+      transition:transform .18s ease;
+    }
+    .document-project-collapsible[open] .document-project-chevron { transform:rotate(180deg); }
+    .document-project-collapsible .document-project-history { padding-top:8px; }
+    @media(prefers-reduced-motion:no-preference) {
+      .document-project-collapsible .document-project-history { animation:documentExpand .16s ease-out; }
+      @keyframes documentExpand { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
+    }
+
+</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -5578,7 +5607,7 @@ body:has(#modalRoot .project-detail-modal),
           const file=item.file,date=file.uploadedAt?new Date(file.uploadedAt).toLocaleString("en-GB"):"Date unavailable";
           return '<div class="document-version-row '+(item.isLatest?'is-latest':'')+'"><div class="document-version-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8.5 13h7M8.5 16.5h5"/></svg></div><div class="document-version-info"><strong>'+esc(file.name||label)+'</strong><p>'+esc(date)+' <span>·</span> '+esc(file.uploadedBy||"Unknown")+'</p><div class="document-version-meta"><span class="document-version-number">Version '+(item.index+1)+'</span><span class="document-latest-badge">'+(item.isLatest?'Latest version':'Previous version')+'</span></div></div><div class="document-version-actions"><button class="outline-button document-download-button" type="button" data-project-doc-download="'+esc(project.id)+'" data-project-doc-type="'+type+'" data-project-doc-index="'+item.index+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg><span>Download</span></button>'+(isAdminAccount(currentUser)?'<button class="outline-button document-delete-button" type="button" data-project-doc-delete="'+esc(project.id)+'" data-project-doc-type="'+type+'" data-project-doc-index="'+item.index+'"><span>Delete</span></button>':'')+'</div></div>';
         }).join("");
-        return '<article class="document-project-card"><div class="document-project-header"><span class="document-project-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 7a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg></span><span class="document-project-title"><strong>'+esc(project.title)+'</strong><small>Project</small></span><span class="document-latest-badge">'+group.files.length+' '+(group.files.length===1?'file':'versions')+'</span></div><div class="document-project-history">'+rows+'</div></article>';
+        return '<details class="document-project-card document-project-collapsible"><summary class="document-project-header"><span class="document-project-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 7a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg></span><span class="document-project-title"><strong>'+esc(project.title)+'</strong><small>Project</small></span><span class="document-latest-badge">'+group.files.length+' '+(group.files.length===1?'file':'versions')+'</span><span class="document-project-chevron" aria-hidden="true">⌄</span></summary><div class="document-project-history">'+rows+'</div></details>';
       }).join(""):'<div class="document-empty-state"><div class="document-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8.5 13h7M8.5 16.5h5"/></svg></div><strong>No '+label+' documents yet</strong><p>Documents attached to projects will appear here automatically.</p></div>';
       const totalVersions=grouped.reduce((sum,group)=>sum+group.files.length,0);
       return '<div class="page-heading document-page-heading"><div><span class="document-page-eyebrow">PROJECT DOCUMENT CONTROL</span><h1>'+title+'</h1><p>'+(isQuote?'จัดเก็บใบเสนอราคาทุกเวอร์ชันไว้ภายใต้โครงการที่เกี่ยวข้อง':'จัดเก็บใบสั่งซื้อ (PO) ทุกเวอร์ชันไว้ภายใต้โครงการที่เกี่ยวข้อง')+'</p></div><span class="document-page-type">'+label+'</span></div><section class="document-library-section"><div class="document-library-heading"><div><h2>Project Documents</h2><p>All document versions are displayed in the matching '+label+' section. Older files are retained.</p></div><span class="document-library-total">'+grouped.length+' '+(grouped.length===1?'Project':'Projects')+'</span></div><div class="document-project-list">'+list+'</div></section>';
