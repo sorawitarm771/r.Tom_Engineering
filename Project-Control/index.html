@@ -4342,6 +4342,63 @@ body:has(#modalRoot .project-detail-modal),
 }
 #modalRoot .new-project-modal > .modal-head > button{display:none!important}
 
+
+/* Unified professional layout for Quotation and Purchase Order pages */
+.document-page-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:22px}
+.document-page-eyebrow{display:inline-block;margin-bottom:8px;color:#c12d49;font-size:11px;font-weight:800;letter-spacing:1.25px}
+.document-page-heading h1{margin:0;color:#1d2e46;font-size:30px;font-weight:800;letter-spacing:-.5px}
+.document-page-heading p{margin:7px 0 0;color:#78869a;font-size:14px}
+.document-page-type{display:inline-flex;align-items:center;padding:8px 13px;border:1px solid #e2e8f0;border-radius:999px;background:#fff;color:#53647b;font-size:12px;font-weight:700}
+.document-overview-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:22px}
+.document-overview-card{min-width:0;padding:18px 20px;border:1px solid #e5eaf1;border-radius:16px;background:linear-gradient(145deg,#fff,#f9fbfe);box-shadow:0 4px 14px rgba(31,48,73,.035)}
+.document-overview-label{display:block;color:#718096;font-size:12px;font-weight:650}
+.document-overview-card strong{display:block;margin:8px 0 3px;color:#1d2e46;font-size:27px;line-height:1.2;font-weight:800}
+.document-overview-card small{color:#98a3b2;font-size:11px}
+.document-overview-card .document-overview-date{font-size:21px}
+.document-library-section{padding:22px;border:1px solid #e5eaf1;border-radius:19px;background:#fff;box-shadow:0 8px 28px rgba(31,48,73,.045)}
+.document-library-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:17px}
+.document-library-heading h2{margin:0;color:#26384f;font-size:18px;font-weight:800}
+.document-library-heading p{margin:5px 0 0;color:#8793a3;font-size:12px}
+.document-library-total{padding:6px 11px;border-radius:999px;background:#f1f5f9;color:#64748b;font-size:11px;font-weight:700;white-space:nowrap}
+.document-project-list{display:grid;gap:13px}
+.document-project-card{overflow:hidden;border:1px solid #e4eaf1;border-radius:15px;background:#fff;transition:border-color .18s,box-shadow .18s}
+.document-project-card[open]{border-color:#d8e1ec;box-shadow:0 5px 17px rgba(28,47,72,.045)}
+.document-project-header{display:flex;align-items:center;gap:13px;min-height:76px;padding:14px 17px;cursor:pointer;list-style:none}
+.document-project-header::-webkit-details-marker{display:none}
+.document-project-folder{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#fdf0f2;color:#c52f4c}
+.document-project-folder svg{width:21px;height:21px}
+.document-project-title{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.document-project-title strong{overflow:hidden;color:#26384f;font-size:14px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.document-project-title small{color:#9aa5b3;font-size:11px}
+.document-project-count{padding:6px 10px;border:1px solid #e8edf3;border-radius:999px;background:#f8fafc;color:#66758a;font-size:11px;font-weight:700;white-space:nowrap}
+.document-project-chevron{display:grid;place-items:center;width:28px;height:28px;color:#8794a5;transition:transform .18s}
+.document-project-chevron svg{width:17px;height:17px}
+.document-project-card[open] .document-project-chevron{transform:rotate(180deg)}
+.document-project-history{padding:0 14px 12px;border-top:1px solid #edf1f5}
+.document-version-row{display:flex;align-items:center;gap:12px;padding:13px 3px;border-bottom:1px solid #f0f3f7}
+.document-version-row:last-child{border-bottom:0}
+.document-version-icon{display:grid;place-items:center;width:36px;height:36px;flex:0 0 36px;border-radius:10px;background:#f4f7fb;color:#718198}
+.document-version-icon svg{width:19px;height:19px}
+.document-version-row.is-latest .document-version-icon{background:#eaf7ef;color:#218653}
+.document-version-info{flex:1;min-width:0}
+.document-version-info>strong{display:block;overflow-wrap:anywhere;color:#34445a;font-size:13px;font-weight:750}
+.document-version-info>p{margin:4px 0 6px;color:#8b97a7;font-size:11px}
+.document-version-info>p span{padding:0 3px;color:#c0c8d2}
+.document-version-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.document-version-number{color:#64748b;font-size:10px;font-weight:700}
+.document-latest-badge,.document-previous-badge{display:inline-flex;align-items:center;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:750}
+.document-latest-badge{background:#eaf7ef;color:#218653}
+.document-previous-badge{background:#f1f4f8;color:#8491a2}
+.document-download-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;padding:7px 12px!important;border-radius:10px!important;color:#465a73!important;font-size:12px!important;font-weight:700!important;white-space:nowrap}
+.document-download-button svg{width:15px;height:15px}
+.document-empty-state{display:flex;align-items:center;flex-direction:column;padding:42px 18px;border:1px dashed #dce4ed;border-radius:14px;background:#fbfcfe;text-align:center}
+.document-empty-icon{display:grid;place-items:center;width:48px;height:48px;margin-bottom:12px;border-radius:14px;background:#f1f5f9;color:#8291a5}
+.document-empty-icon svg{width:24px;height:24px}
+.document-empty-state strong{color:#34445a;font-size:14px}
+.document-empty-state p{margin:6px 0 0;color:#929eae;font-size:12px}
+@media(max-width:760px){.document-page-heading{align-items:flex-start}.document-page-heading h1{font-size:25px}.document-overview-grid{grid-template-columns:1fr 1fr}.document-overview-card:last-child{grid-column:1/-1}.document-library-section{padding:15px}.document-project-header{gap:9px;padding:12px}.document-project-folder{width:37px;height:37px;flex-basis:37px}.document-project-title strong{font-size:12px}.document-project-count{font-size:10px;padding:5px 8px}}
+@media(max-width:460px){.document-page-type{display:none}.document-overview-grid{gap:9px}.document-overview-card{padding:14px}.document-overview-card strong{font-size:23px}.document-overview-card .document-overview-date{font-size:18px}.document-version-row{align-items:flex-start;flex-wrap:wrap}.document-version-info{min-width:calc(100% - 55px)}.document-download-button{margin-left:48px}.document-library-heading h2{font-size:16px}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -5036,16 +5093,19 @@ body:has(#modalRoot .project-detail-modal),
       const isQuote=type==="quotation",title=isQuote?"Quotation":"Purchase Order",label=isQuote?"Quotation":"Purchase Order",currentKey=isQuote?"quotationAttachment":"poAttachment";
       const grouped=projects.map(project=>({project,files:projectDocumentHistory(project,type)})).filter(group=>group.files.length);
       const totalVersions=grouped.reduce((sum,group)=>sum+group.files.length,0);
+      const latestDates=grouped.flatMap(group=>group.files.map(file=>file.uploadedAt||"")).filter(Boolean).sort();
+      const latestDate=latestDates.length?new Date(latestDates[latestDates.length-1]).toLocaleDateString("en-GB"):"—";
       const list=grouped.length?grouped.map(group=>{
         const project=group.project,files=group.files,latest=project[currentKey]||files[files.length-1];
+        const latestFile=latest||files[files.length-1];
         const history=files.slice().reverse().map(file=>{
-          const index=files.findIndex(item=>item.path===file.path),isLatest=!!latest&&latest.path===file.path;
+          const index=files.findIndex(item=>item.path===file.path),isLatest=!!latestFile&&latestFile.path===file.path;
           const date=file.uploadedAt?new Date(file.uploadedAt).toLocaleString("en-GB"):"Date unavailable";
-          return '<div class="document-version-row" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-top:1px solid #edf1f6"><div style="min-width:0;flex:1"><strong style="font-size:14px;overflow-wrap:anywhere">'+esc(file.name||label)+'</strong><p style="margin:4px 0;color:#718096;font-size:12px">'+esc(date)+' · '+esc(file.uploadedBy||"Unknown")+'</p><small>V'+(index+1)+(isLatest?' · <b style="color:#16804a">Latest</b>':' · Previous version')+'</small></div><button class="outline-button" type="button" data-project-doc-download="'+esc(project.id)+'" data-project-doc-type="'+type+'" data-project-doc-index="'+index+'">Download</button></div>';
+          return '<div class="document-version-row'+(isLatest?' is-latest':'')+'"><div class="document-version-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8.5 13h7M8.5 16.5h5"/></svg></div><div class="document-version-info"><strong>'+esc(file.name||label)+'</strong><p>'+esc(date)+' <span>·</span> '+esc(file.uploadedBy||"Unknown")+'</p><div class="document-version-meta"><span class="document-version-number">Version '+(index+1)+'</span>'+(isLatest?'<span class="document-latest-badge">Latest version</span>':'<span class="document-previous-badge">Previous version</span>')+'</div></div><button class="outline-button document-download-button" type="button" data-project-doc-download="'+esc(project.id)+'" data-project-doc-type="'+type+'" data-project-doc-index="'+index+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg><span>Download</span></button></div>';
         }).join("");
-        return '<details class="panel document-project-group" style="margin-bottom:12px;overflow:hidden" open><summary style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:16px 18px;cursor:pointer;list-style:none"><span style="font-weight:800;color:#20324a">'+esc(project.title)+'</span><span style="font-size:12px;color:#64748b;background:#eef3fa;padding:5px 10px;border-radius:20px">'+files.length+' versions</span></summary>'+history+'</details>';
-      }).join(""):'<div class="panel empty-state" style="padding:28px;text-align:center;color:#8290a3">No '+label+' documents linked to any project yet.</div>';
-      return '<div class="page-heading"><h1>'+title+'</h1><p>Manage '+label+' documents and version history by project.</p></div><section class="panel page-panel"><div class="panel-header"><div><h2>'+label+' Documents</h2><p>'+totalVersions+' versions · Grouped by Project</p></div></div>'+list+'</section>';
+        return '<details class="document-project-card" open><summary class="document-project-header"><span class="document-project-folder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3.5 7a2 2 0 0 1 2-2h5l2 2h6a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z"/></svg></span><span class="document-project-title"><strong>'+esc(project.title)+'</strong><small>Project documents</small></span><span class="document-project-count">'+files.length+' '+(files.length===1?'version':'versions')+'</span><span class="document-project-chevron"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg></span></summary><div class="document-project-history">'+history+'</div></details>';
+      }).join(""):'<div class="document-empty-state"><div class="document-empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M7 3.5h7l4 4V20H7a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2Z"/><path d="M14 3.5v4h4M8.5 13h7M8.5 16.5h5"/></svg></div><strong>No '+label+' documents yet</strong><p>Documents attached to projects will appear here automatically.</p></div>';
+      return '<div class="page-heading document-page-heading"><div><span class="document-page-eyebrow">PROJECT DOCUMENT CONTROL</span><h1>'+title+'</h1><p>View and manage document versions, organized by project.</p></div><span class="document-page-type">'+(isQuote?'Quotation':'Purchase Order')+'</span></div><section class="document-overview-grid"><div class="document-overview-card"><span class="document-overview-label">Projects with documents</span><strong>'+grouped.length+'</strong><small>Active project folders</small></div><div class="document-overview-card"><span class="document-overview-label">Total versions</span><strong>'+totalVersions+'</strong><small>Including previous versions</small></div><div class="document-overview-card"><span class="document-overview-label">Latest upload</span><strong class="document-overview-date">'+latestDate+'</strong><small>Most recent document update</small></div></section><section class="document-library-section"><div class="document-library-heading"><div><h2>Project Documents</h2><p>Each project has its own document history.</p></div><span class="document-library-total">'+grouped.length+' '+(grouped.length===1?'Project':'Projects')+'</span></div><div class="document-project-list">'+list+'</div></section>';
     }
     async function uploadLinkedProjectDocument(type){
       const projectId=document.getElementById("linkedDocProject").value,input=document.getElementById("linkedDocFile"),button=document.getElementById("linkedDocUpload"),error=document.getElementById("linkedDocError");
