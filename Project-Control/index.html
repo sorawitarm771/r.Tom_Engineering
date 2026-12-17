@@ -4875,8 +4875,8 @@
         const files=rows.filter(function(row){return row.id!==null && row.name!==".folder";});
         folderBox.innerHTML=folders.length?folders.map(function(row){return '<button class="doc-folder-card" type="button" data-doc-open="' + esc(row.name) + '"><span class="doc-folder-icon">📁</span><span class="doc-folder-meta"><strong>' + esc(row.name) + '</strong><span>Folder</span></span></button>';}).join(""):'<div class="doc-empty">No folders yet. Create a folder to get started.</div>';
         fileBox.innerHTML=files.length?files.map(function(row){
-          const path=(documentCurrentPath?documentCurrentPath+"/":"")+row.name, size=Number(row.metadata&&row.metadata.size||0);
-          return '<div class="doc-file-row"><span class="doc-file-icon">▤</span><span class="doc-file-info"><strong title="' + esc(row.name) + '">' + esc(row.name) + '</strong><span>' + (size?formatFileSize(size):"File") + '</span></span><span class="doc-file-actions"><button class="doc-icon-button" type="button" data-doc-download="' + esc(path) + '">Download</button><button class="doc-icon-button" type="button" data-doc-delete="' + esc(path) + '">Delete</button></span></div>';
+          const path=(documentCurrentPath?documentCurrentPath+"/":"")+row.name, size=Number(row.metadata&&row.metadata.size||0), displayName=row.name.replace(/^[0-9a-f]{8}-[0-9a-f-]{27}__/i,"");
+          return '<div class="doc-file-row"><span class="doc-file-icon">▤</span><span class="doc-file-info"><strong title="' + esc(displayName) + '">' + esc(displayName) + '</strong><span>' + (size?formatFileSize(size):"File") + '</span></span><span class="doc-file-actions"><button class="doc-icon-button" type="button" data-doc-download="' + esc(path) + '">Download</button><button class="doc-icon-button" type="button" data-doc-delete="' + esc(path) + '">Delete</button></span></div>';
         }).join(""):'<div class="doc-empty">No files in this folder.</div>';
         document.getElementById("docItemCount").textContent=folders.length+" folders · "+files.length+" files";
       } catch(error) { folderBox.innerHTML='<div class="doc-empty">Unable to load folders.</div>'; fileBox.innerHTML='<div class="doc-empty">' + esc(error.message) + '</div>'; document.getElementById("docItemCount").textContent="Storage unavailable"; }
@@ -4893,14 +4893,15 @@
     async function uploadDocumentFiles(files) {
       for(const file of Array.from(files||[])){
         if(file.size>50*1024*1024)throw new Error(file.name+" exceeds the 50 MB limit.");
-        const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+crypto.randomUUID()+"__"+file.name;
+        const safeName=String(file.name||"file").replace(/[\\/]/g,"_").trim()||"file";
+        const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+crypto.randomUUID()+"__"+safeName;
         const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":file.type||"application/octet-stream","x-upsert":"false"}),body:file});
         const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||("Upload failed: "+file.name));
       }
       showToast("Upload completed."); await loadDocumentFolder();
     }
-    async function downloadDocumentFile(path) {
-      const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/sign/project-files/documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"application/json"}),body:JSON.stringify({expiresIn:3600})});
+    async function downloadDocumentFile(path, downloadName) {
+      const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/sign/project-files/documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"application/json"}),body:JSON.stringify({expiresIn:3600,download:downloadName||path.split("/").pop()})});
       const data=await response.json().catch(function(){return {};}); if(!response.ok||!data.signedURL)throw new Error(data.message||data.error||"Could not create download link.");
       const url=data.signedURL.startsWith("http")?data.signedURL:SUPABASE_PROJECT_URL+data.signedURL; window.open(url,"_blank","noopener");
     }
@@ -5489,7 +5490,7 @@
       if (e.target.closest("#docUploadButton")) { document.getElementById("docFileInput").click(); return; }
       const docOpen=e.target.closest("[data-doc-open]"); if(docOpen){documentCurrentPath+=(documentCurrentPath?"/":"")+docOpen.dataset.docOpen;render();loadDocumentFolder();return;}
       const docPath=e.target.closest("[data-doc-path]"); if(docPath){documentCurrentPath=docPath.dataset.docPath||"";render();loadDocumentFolder();return;}
-      const docDownload=e.target.closest("[data-doc-download]"); if(docDownload){downloadDocumentFile(docDownload.dataset.docDownload).catch(function(error){showToast(error.message);});return;}
+      const docDownload=e.target.closest("[data-doc-download]"); if(docDownload){downloadDocumentFile(docDownload.dataset.docDownload,docDownload.dataset.docFilename).catch(function(error){showToast(error.message);});return;}
       const docDelete=e.target.closest("[data-doc-delete]"); if(docDelete){deleteDocumentFile(docDelete.dataset.docDelete).catch(function(error){showToast(error.message);});return;}
       if (e.target.closest("[data-add-member]")) { showAddMemberModal(); return; }
       const deleteMemberButton = e.target.closest("[data-delete-member]");
