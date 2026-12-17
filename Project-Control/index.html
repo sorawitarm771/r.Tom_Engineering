@@ -32,6 +32,8 @@
     button { cursor: pointer; }
     .hidden { display: none !important; }
     body.auth-loading:before { content: "Checking your session..."; position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #f4f6f2; color: #173a2d; font: 600 18px "Segoe UI", Tahoma, sans-serif; }
+    body.auth-loading:after { content:""; position:fixed; z-index:10000; left:calc(50% - 15px); top:calc(50% + 28px); width:30px; height:30px; border:3px solid #dce8df; border-top-color:#246d50; border-radius:50%; animation:authSpin .8s linear infinite; }
+    @keyframes authSpin { to { transform:rotate(360deg); } }
 
     /* Login */
     .login-screen { min-height: 100vh; display: grid; grid-template-columns: minmax(360px, 1.08fr) minmax(390px, .92fr); background: #f4f6f2; }
@@ -5167,19 +5169,37 @@ body:has(#modalRoot .project-detail-modal),
       try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (error) { /* ignore storage errors */ }
     }
     async function refreshAuthSession(refreshToken) {
-      const response = await fetch(SUPABASE_PROJECT_URL + "/auth/v1/token?grant_type=refresh_token", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
-        body: JSON.stringify({ refresh_token: refreshToken })
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let response;
+      try {
+        response = await fetch(SUPABASE_PROJECT_URL + "/auth/v1/token?grant_type=refresh_token", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "apikey": SUPABASE_PUBLISHABLE_KEY },
+          body: JSON.stringify({ refresh_token: refreshToken }),
+          signal: controller.signal
+        });
+      } catch (error) {
+        if (error.name === "AbortError") throw new Error("ตรวจสอบ Session ใช้เวลานานเกินไป กรุณาเข้าสู่ระบบใหม่");
+        throw error;
+      } finally { clearTimeout(timeout); }
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data.access_token || !data.refresh_token) throw new Error(data.msg || data.message || "Your session has expired. Please sign in again.");
       return data;
     }
     async function validateAuthSession(session) {
-      const response = await fetch(SUPABASE_PROJECT_URL + "/auth/v1/user", {
-        headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + session.access_token }
-      });
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let response;
+      try {
+        response = await fetch(SUPABASE_PROJECT_URL + "/auth/v1/user", {
+          headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + session.access_token },
+          signal: controller.signal
+        });
+      } catch (error) {
+        if (error.name === "AbortError") throw new Error("ตรวจสอบบัญชีใช้เวลานานเกินไป กรุณาเข้าสู่ระบบใหม่");
+        throw error;
+      } finally { clearTimeout(timeout); }
       if (!response.ok) throw new Error("Invalid session. Please sign in again.");
       return await response.json();
     }
@@ -6908,7 +6928,10 @@ body:has(#modalRoot .project-detail-modal),
       const search = document.getElementById("globalSearch");
       if (search) search.value = "";
       setAuthScreenVisibility(true);
+      // Reveal the authenticated shell immediately; shared-data sync must not keep the full-screen auth overlay visible.
+      document.body.classList.remove("auth-loading");
       syncCurrentUserUI();
+      render();
       try {
         await loadSharedProfiles();
         startTeamProfilesAutoRefresh();
