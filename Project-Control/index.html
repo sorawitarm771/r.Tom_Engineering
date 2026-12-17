@@ -4676,6 +4676,30 @@ body:has(#modalRoot .project-detail-modal),
       .standard-page-badge { min-height:31px; padding:5px 10px; font-size:11px; }
     }
 
+
+    /* Overview hero typography — increase readability without changing layout */
+    .welcome-row .welcome-kicker {
+      font-size: 14px !important;
+      line-height: 1.6 !important;
+      letter-spacing: 1.25px !important;
+      margin-bottom: 12px !important;
+    }
+    .welcome-row h1 {
+      font-size: clamp(34px, 2.7vw, 42px) !important;
+      line-height: 1.25 !important;
+      letter-spacing: -.6px !important;
+      margin-bottom: 10px !important;
+    }
+    .welcome-row p {
+      font-size: clamp(17px, 1.25vw, 19px) !important;
+      line-height: 1.7 !important;
+    }
+    @media(max-width:600px) {
+      .welcome-row .welcome-kicker { font-size: 12px !important; }
+      .welcome-row h1 { font-size: 30px !important; }
+      .welcome-row p { font-size: 15px !important; }
+    }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
