@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Koh Larn Incinerator HMI</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&amp;family=Noto+Sans+Thai:wght@400;500;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#2b5d8f}a:hover{color:#1d3f63}
+.p{position:absolute}
+.eq{position:absolute;box-sizing:border-box;background:#cfd4da;border:2px solid #5f6b78}
+.lb{position:absolute;font-size:13px;font-weight:500;color:#1f2933;white-space:nowrap}
+.tg{position:absolute;display:flex;gap:4px;align-items:center;font:12px 'IBM Plex Mono',monospace;color:#1f2933;white-space:nowrap}
+.tg b{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:18px;padding:0 3px;border:1px solid #5f6b78;border-radius:9px;background:#eef0f2;font-weight:600;font-size:11px}
+.tg span{background:#fff;border:1px solid #9aa3ad;padding:1px 5px}
+.fan{position:absolute;box-sizing:border-box;width:56px;height:56px;border-radius:50%;background:#cfd4da;border:2px solid #5f6b78;display:flex;align-items:center;justify-content:center}
+@keyframes screw{to{background-position:16px 0}}
+.screw{animation:screw .5s linear infinite}
+@keyframes flick{0%,100%{transform:scale(1,1) rotate(-2deg)}33%{transform:scale(.92,1.12) rotate(3deg)}66%{transform:scale(1.06,.9) rotate(-1deg)}}
+.fl{position:absolute;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;transform-origin:50% 100%;background:radial-gradient(ellipse at 50% 80%,#fff3b0 0 18%,#ffb020 45%,#e5531a 75%,rgba(229,83,26,0) 100%);animation:flick .9s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.fan svg{animation:spin 1s linear infinite}
+@keyframes smoke{to{background-position:40px 0,24px 0}}
+.smoke{background-color:#8a949f;background-image:radial-gradient(ellipse 12px 7px at 50% 40%,rgba(255,255,255,.6),rgba(255,255,255,0)),radial-gradient(ellipse 8px 5px at 50% 70%,rgba(60,66,74,.45),rgba(60,66,74,0));background-size:40px 100%,24px 100%;animation:smoke 1.2s linear infinite}
+@keyframes smokev{to{background-position:0 40px,0 24px}}
+.smokev{background-color:#8a949f;background-image:radial-gradient(ellipse 7px 12px at 40% 50%,rgba(255,255,255,.6),rgba(255,255,255,0)),radial-gradient(ellipse 5px 8px at 70% 50%,rgba(60,66,74,.45),rgba(60,66,74,0));background-size:100% 40px,100% 24px;animation:smokev 1.2s linear infinite}
+@keyframes jet{0%,100%{transform:scale(1,1)}50%{transform:scale(.85,1.18)}}
+.jet{position:absolute;transform-origin:50% 0;border-radius:40% 40% 50% 50%/30% 30% 70% 70%;background:radial-gradient(ellipse at 50% 15%,#e8f4ff 0 15%,#ffd34d 35%,#ff8a1f 65%,rgba(229,83,26,0) 100%);animation:jet .35s ease-in-out infinite}
+@keyframes rain{to{background-position:0 36px,9px 22px}}
+@keyframes fog{0%,100%{opacity:.45}50%{opacity:.8}}
+.mist{position:absolute;overflow:hidden;border-radius:2px;background-image:radial-gradient(circle 1.6px,#5b9bd5 99%,transparent),radial-gradient(circle 1.2px,#8cc0ea 99%,transparent);background-size:12px 36px,18px 22px;animation:rain .7s linear infinite}
+.fog{position:absolute;inset:0;background:linear-gradient(180deg,rgba(170,210,240,.75),rgba(200,228,248,.35) 60%,rgba(170,210,240,.6));animation:fog 2.4s ease-in-out infinite}
+@keyframes puff{0%{transform:translate(0,0) scale(.5);opacity:.85}100%{transform:translate(22px,-120px) scale(2.4);opacity:0}}
+.puff{position:absolute;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle,#c9ced4 0 40%,rgba(150,158,168,.6) 70%,transparent);animation:puff 3s ease-out infinite}
+@keyframes wh{to{background-position:18px 0}}
+@keyframes wv{to{background-position:0 18px}}
+.wh{background-color:#6cc683;background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.6) 0 6px,transparent 6px 18px);background-size:18px 100%;animation:wh .6s linear infinite}
+.wv{background-color:#6cc683;background-image:repeating-linear-gradient(180deg,rgba(255,255,255,.6) 0 6px,transparent 6px 18px);background-size:100% 18px;animation:wv .6s linear infinite}
+@keyframes cf{to{background-position:0 24px,4px 16px}}
+.carb{background-image:radial-gradient(circle 1.6px,#141414 99%,transparent),radial-gradient(circle 1.2px,#2b2b2b 99%,transparent);background-size:8px 24px,10px 16px;animation:cf .8s linear infinite}
+.pb{width:22px;height:22px;border-radius:50%;border:2px solid #c9ced4;padding:0;cursor:pointer;flex-shrink:0}
+.pg{background:#1f6b3c}.pg.on{background:#4ade80;box-shadow:0 0 8px #4ade80}
+.pr{background:#7a2626}.pr.on{background:#ef4444;box-shadow:0 0 8px #ef4444}
+.sel{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;font-size:10px;line-height:1.2;color:#1f2933}
+.mrow{display:flex;align-items:center;gap:10px;height:25px;padding:0 8px;font-size:12px;border-bottom:1px solid #e1e4e8}
+.off-screw .screw,.off-idf .fan-idf svg,.off-sec .fan-sec svg,.off-pri .fan-pri svg,.off-cwp .wh,.off-cwp .wv,.off-ct .ct,.off-ct .ct .fog,.off-qwp .qw,.off-qwp .qw .fog,.off-acf .carb{animation-play-state:paused}
+.off-ct .ct,.off-qwp .qw,.off-acf .carb{opacity:.2}
+.lbl{background:none;border:0;padding:2px 0;font:inherit;font-size:10px;cursor:pointer}
+.knob{background:none;border:0;padding:0;line-height:0;cursor:pointer}
+.off-b2i .jet.b2,.off-b3i .jet.b3{opacity:0;transition:opacity .4s}
+@keyframes jh{0%,100%{transform:scale(1,1)}50%{transform:scale(1.15,.85)}}
+@keyframes barr{to{transform:translateX(14px)}}
+.jeth{position:absolute;transform-origin:0 50%;border-radius:30% 70% 70% 30%/50%;background:radial-gradient(ellipse at 8% 50%,#e8f4ff 0 12%,#ffd34d 32%,#ff8a1f 62%,rgba(229,83,26,0) 100%);animation:jh .35s ease-in-out infinite;transition:opacity .4s}
+.bfan,.bfan2,.bfan3{transform-box:fill-box;transform-origin:center;animation:spin 1s linear infinite}
+.barr,.barr2,.barr3{animation:barr .5s linear infinite}
+.off-b1i .jeth{opacity:0}
+.off-b1f .bfan,.off-b1f .barr,.off-b2f .bfan2,.off-b2f .barr2,.off-b3f .bfan3,.off-b3f .barr3{animation-play-state:paused}
+.rvrot{transform-box:fill-box;transform-origin:center;animation:spin 1.6s linear infinite}
+.off-rv1 .rv1 .rvrot,.off-rv2 .rv2 .rvrot{animation-play-state:paused}
+.fan-pri,.fan-sec,.fan-idf{background:#4ade80!important;border-color:#15803d!important;transition:background .3s}
+.off-pri .fan-pri,.off-sec .fan-sec,.off-idf .fan-idf{background:#ef4444!important;border-color:#991b1b!important}
+.fan-pri svg,.fan-sec svg,.fan-idf svg{stroke:#14532d}
+.off-pri .fan-pri svg,.off-sec .fan-sec svg,.off-idf .fan-idf svg{stroke:#450a0a}
+.rv1>rect,.rv2>rect,.bsv1 path[d^="M10 16"],.bsv2 path[d^="M10 16"],.bsv3 path[d^="M10 16"]{fill:#4ade80;transition:fill .3s}
+.off-rv1 .rv1>rect,.off-rv2 .rv2>rect,.off-b1f .bsv1 path[d^="M10 16"],.off-b2f .bsv2 path[d^="M10 16"],.off-b3f .bsv3 path[d^="M10 16"]{fill:#ef4444}
+@keyframes dustk{to{background-position:0 14px,5px 10px}}
+.dust{position:absolute;background-image:radial-gradient(circle 1.6px,#5c4d3e 99%,transparent),radial-gradient(circle 1.2px,#8a7a68 99%,transparent);background-size:8px 14px,10px 10px;animation:dustk .5s linear infinite;transition:opacity .3s}
+.off-rv1 .dust1,.off-rv2 .dust2{opacity:0}
+@keyframes debrisk{to{background-position:0 26px,7px 34px,3px 20px}}
+.debris{position:absolute;background-image:radial-gradient(circle 2.6px,#7a5a3a 99%,transparent),radial-gradient(circle 2.1px,#c9b18a 99%,transparent),radial-gradient(circle 1.8px,#4b4b4b 99%,transparent);background-size:14px 26px,18px 34px,10px 20px;background-position:0 0,7px 0,3px 0;animation:debrisk .9s linear infinite;transition:opacity .5s}
+.off-screw .debris{opacity:0}
+.nav{height:44px;padding:0 22px;font:500 15px 'Noto Sans Thai',sans-serif;color:#1f2933;background:#d5d9de;border:1px solid #8a949f;border-radius:4px;cursor:pointer}
+</style>
+</helmet>
+<div class="{{rootCls}}" style="position:relative;width:2000px;height:900px;box-sizing:border-box;background:#e4e7eb;font-family:'Noto Sans Thai',sans-serif;color:#1f2933;display:flex;flex-direction:column">
+
+<header style="height:64px;flex-shrink:0;background:#2b3440;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 20px;gap:20px">
+<div style="font:14px 'IBM Plex Mono',monospace;background:#1c232c;border:1px solid #4b5664;padding:6px 12px">2026/12/04 08:12:02</div>
+<div style="text-align:center"><div style="font-size:22px;font-weight:700;line-height:1.2">ระบบเตาเผาขยะ RDF Gasification — เกาะล้าน</div><div style="font-size:13px;color:#c5ccd4">Koh Larn Waste Incinerator · Project: Mr. Tom · Line 1</div></div>
+<button style="height:40px;padding:0 18px;background:#b42318;color:#fff;border:0;border-radius:4px;font:700 15px 'Noto Sans Thai',sans-serif;cursor:pointer">EXIT</button>
+</header>
+
+<aside aria-label="Control panel" style="position: absolute; left: 20px; top: 60px; width: 400px; height: 764px; box-sizing: border-box; padding: 12px 12px 12px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="flex:1;display:flex;flex-direction:column;gap:10px;background:#f4f5f2;border:1px solid #b9c0c8;border-radius:8px;padding:12px;box-shadow:inset 0 0 0 4px #e9ebe6">
+<div style="display:flex;align-items:center;justify-content:space-between;height:40px;flex-shrink:0">
+<div style="font-weight:700;font-size:14px;white-space:nowrap">ตู้คอนโทรล · Control Panel</div>
+<div style="display:flex;gap:6px;font:10px 'IBM Plex Mono',monospace;white-space:nowrap"><span style="background:#fff;border:1px solid #9aa3ad;padding:1px 6px">KEY 1 · ON</span><span style="background:#fff;border:1px solid #9aa3ad;padding:1px 6px">KEY 2 · ON</span></div>
+</div>
+<div style="font-size:11px;line-height:16px;height:16px;flex-shrink:0;font-weight:700;letter-spacing:.06em;color:#3a4552">SELECTOR SWITCHES</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 6px;height:226px;box-sizing:border-box;flex-shrink:0;overflow:hidden;background:#fff;border:1px solid #d5d9de;border-radius:6px;padding:10px 6px">
+<div class="sel"><div style="display:flex;align-items:flex-start;gap:5px"><button class="lbl" onClick="{{b1fOff}}" aria-label="Burner 1 Fan ปิด" style="color:{{b1fOffCol}};font-weight:{{b1fOffW}}">ปิด</button><button class="knob" onClick="{{b1fToggle}}" aria-label="Burner 1 Fan สลับเปิดปิด"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2b3440" stroke="#9aa3ad" stroke-width="3"></circle><rect x="14" y="5" width="4" height="22" rx="2" fill="#e4e7eb" style="transform:rotate({{b1fAng}}deg);transform-origin:16px 16px;transition:transform .3s ease"></rect></svg></button><button class="lbl" onClick="{{b1fOn}}" aria-label="Burner 1 Fan เปิด" style="color:{{b1fOnCol}};font-weight:{{b1fOnW}}">เปิด</button></div><span>Burner 1 Fan</span></div>
+<div class="sel"><div style="display:flex;align-items:flex-start;gap:5px"><button class="lbl" onClick="{{b1iOff}}" aria-label="Burner 1 Ignite ปิด" style="color:{{b1iOffCol}};font-weight:{{b1iOffW}}">ปิด</button><button class="knob" onClick="{{b1iToggle}}" aria-label="Burner 1 Ignite สลับเปิดปิด"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2b3440" stroke="#9aa3ad" stroke-width="3"></circle><rect x="14" y="5" width="4" height="22" rx="2" fill="#e4e7eb" style="transform:rotate({{b1iAng}}deg);transform-origin:16px 16px;transition:transform .3s ease"></rect></svg></button><button class="lbl" onClick="{{b1iOn}}" aria-label="Burner 1 Ignite เปิด" style="color:{{b1iOnCol}};font-weight:{{b1iOnW}}">เปิด</button></div><span>Burner 1 Ignite</span></div>
+<div class="sel"><div style="display:flex;align-items:flex-start;gap:5px"><button class="lbl" onClick="{{b2fOff}}" aria-label="Burner 2 Fan ปิด" style="color:{{b2fOffCol}};font-weight:{{b2fOffW}}">ปิด</button><button class="knob" onClick="{{b2fToggle}}" aria-label="Burner 2 Fan สลับเปิดปิด"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2b3440" stroke="#9aa3ad" stroke-width="3"></circle><rect x="14" y="5" width="4" height="22" rx="2" fill="#e4e7eb" style="transform:rotate({{b2fAng}}deg);transform-origin:16px 16px;transition:transform .3s ease"></rect></svg></button><button class="lbl" onClick="{{b2fOn}}" aria-label="Burner 2 Fan เปิด" style="color:{{b2fOnCol}};font-weight:{{b2fOnW}}">เปิด</button></div><span>Burner 2 Fan</span></div>
+<div class="sel"><div style="display:flex;align-items:flex-start;gap:5px"><button class="lbl" onClick="{{b2iOff}}" aria-label="Burner 2 Ignite ปิด" style="color:{{b2iOffCol}};font-weight:{{b2iOffW}}">ปิด</button><button class="knob" onClick="{{b2iToggle}}" aria-label="Burner 2 Ignite สลับเปิดปิด"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2b3440" stroke="#9aa3ad" stroke-width="3"></circle><rect x="14" y="5" width="4" height="22" rx="2" fill="#e4e7eb" style="transform:rotate({{b2iAng}}deg);transform-origin:16px 16px;transition:transform .3s ease"></rect></svg></button><button class="lbl" onClick="{{b2iOn}}" aria-label="Burner 2 Ignite เปิด" style="color:{{b2iOnCol}};font-weight:{{b2iOnW}}">เปิด</button></div><span>Burner 2 Ignite</span></div>
+<div class="sel"><div style="display:flex;align-items:flex-start;gap:5px"><button class="lbl" onClick="{{b3fOff}}" aria-label="Burner 3 Fan ปิด" style="color:{{b3fOffCol}};font-weight:{{b3fOffW}}">ปิด</button><button class="knob" onClick="{{b3fToggle}}" aria-label="Burner 3 Fan สลับเปิดปิด"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2b3440" stroke="#9aa3ad" stroke-width="3"></circle><rect x="14" y="5" width="4" height="22" rx="2" fill="#e4e7eb" style="transform:rotate({{b3fAng}}deg);transform-origin:16px 16px;transition:transform .3s ease"></rect></svg></button><button class="lbl" onClick="{{b3fOn}}" aria-label="Burner 3 Fan เปิด" style="color:{{b3fOnCol}};font-weight:{{b3fOnW}}">เปิด</button></div><span>Burner 3 Fan</span></div>
+<div class="sel"><div style="display:flex;align-items:flex-start;gap:5px"><button class="lbl" onClick="{{b3iOff}}" aria-label="Burner 3 Ignite ปิด" style="color:{{b3iOffCol}};font-weight:{{b3iOffW}}">ปิด</button><button class="knob" onClick="{{b3iToggle}}" aria-label="Burner 3 Ignite สลับเปิดปิด"><svg aria-hidden="true" width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="#2b3440" stroke="#9aa3ad" stroke-width="3"></circle><rect x="14" y="5" width="4" height="22" rx="2" fill="#e4e7eb" style="transform:rotate({{b3iAng}}deg);transform-origin:16px 16px;transition:transform .3s ease"></rect></svg></button><button class="lbl" onClick="{{b3iOn}}" aria-label="Burner 3 Ignite เปิด" style="color:{{b3iOnCol}};font-weight:{{b3iOnW}}">เปิด</button></div><span>Burner 3 Ignite</span></div>
+<div class="sel"><button class="pb pr" aria-label="Reset" style="width:28px;height:28px;margin:2px 0"></button><span>Reset</span></div>
+<div class="sel"><button class="pb pg" aria-label="Reversing" style="width:28px;height:28px;margin:2px 0"></button><span>Reversing</span></div>
+<div class="sel"><button class="pb pg" aria-label="Activated Carbon Feeder Reversing" style="width:28px;height:28px;margin:2px 0"></button><span>AC Feeder Reversing</span></div>
+</div>
+<div style="display:flex;align-items:center;justify-content:space-between;font-size:11px;line-height:16px;height:16px;flex-shrink:0;font-weight:700;letter-spacing:.06em;color:#3a4552"><span>MOTOR START / STOP</span><span style="display:flex;gap:16px;padding-right:6px"><span>START</span><span>STOP</span></span></div>
+<div style="background:#fff;border:1px solid #d5d9de;border-radius:6px;padding:2px 0">
+<div class="mrow"><span style="flex:1">Screw Feeder</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{screwCol}}">{{screwTxt}}</span><button class="pb pg {{screwG}}" aria-label="Screw Feeder Start" onClick="{{screwStart}}"></button><button class="pb pr {{screwR}}" aria-label="Screw Feeder Stop" onClick="{{screwStop}}"></button></div>
+<div class="mrow"><span style="flex:1">No.1 Rotary Valve</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{rv1Col}}">{{rv1Txt}}</span><button class="pb pg {{rv1G}}" aria-label="No.1 Rotary Valve Start" onClick="{{rv1Start}}"></button><button class="pb pr {{rv1R}}" aria-label="No.1 Rotary Valve Stop" onClick="{{rv1Stop}}"></button></div>
+<div class="mrow"><span style="flex:1">No.2 Rotary Valve</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{rv2Col}}">{{rv2Txt}}</span><button class="pb pg {{rv2G}}" aria-label="No.2 Rotary Valve Start" onClick="{{rv2Start}}"></button><button class="pb pr {{rv2R}}" aria-label="No.2 Rotary Valve Stop" onClick="{{rv2Stop}}"></button></div>
+<div class="mrow"><span style="flex:1">Circulating Water Pump</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{cwpCol}}">{{cwpTxt}}</span><button class="pb pg {{cwpG}}" aria-label="Circulating Water Pump Start" onClick="{{cwpStart}}"></button><button class="pb pr {{cwpR}}" aria-label="Circulating Water Pump Stop" onClick="{{cwpStop}}"></button></div>
+<div class="mrow"><span style="flex:1">Quench Water Pump</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{qwpCol}}">{{qwpTxt}}</span><button class="pb pg {{qwpG}}" aria-label="Quench Water Pump Start" onClick="{{qwpStart}}"></button><button class="pb pr {{qwpR}}" aria-label="Quench Water Pump Stop" onClick="{{qwpStop}}"></button></div>
+<div class="mrow"><span style="flex:1">Cooling Tower</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{ctCol}}">{{ctTxt}}</span><button class="pb pg {{ctG}}" aria-label="Cooling Tower Start" onClick="{{ctStart}}"></button><button class="pb pr {{ctR}}" aria-label="Cooling Tower Stop" onClick="{{ctStop}}"></button></div>
+<div class="mrow"><span style="flex:1">Induced Draft Fan</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{idfCol}}">{{idfTxt}}</span><button class="pb pg {{idfG}}" aria-label="Induced Draft Fan Start" onClick="{{idfStart}}"></button><button class="pb pr {{idfR}}" aria-label="Induced Draft Fan Stop" onClick="{{idfStop}}"></button></div>
+<div class="mrow"><span style="flex:1">Secondary Fan</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{secCol}}">{{secTxt}}</span><button class="pb pg {{secG}}" aria-label="Secondary Fan Start" onClick="{{secStart}}"></button><button class="pb pr {{secR}}" aria-label="Secondary Fan Stop" onClick="{{secStop}}"></button></div>
+<div class="mrow"><span style="flex:1">Primary Fan</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{priCol}}">{{priTxt}}</span><button class="pb pg {{priG}}" aria-label="Primary Fan Start" onClick="{{priStart}}"></button><button class="pb pr {{priR}}" aria-label="Primary Fan Stop" onClick="{{priStop}}"></button></div>
+<div class="mrow"><span style="flex:1">Lime Feeder Forward</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{limeCol}}">{{limeTxt}}</span><button class="pb pg {{limeG}}" aria-label="Lime Feeder Forward Start" onClick="{{limeStart}}"></button><button class="pb pr {{limeR}}" aria-label="Lime Feeder Forward Stop" onClick="{{limeStop}}"></button></div>
+<div class="mrow"><span style="flex:1">Activated Carbon Feeder Forward</span><span style="width:34px;text-align:center;font-weight:700;font-size:11px;color:{{acfCol}}">{{acfTxt}}</span><button class="pb pg {{acfG}}" aria-label="Activated Carbon Feeder Forward Start" onClick="{{acfStart}}"></button><button class="pb pr {{acfR}}" aria-label="Activated Carbon Feeder Forward Stop" onClick="{{acfStop}}"></button></div>
+</div>
+<div aria-hidden="true" style="height:16px;flex-shrink:0"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;flex-shrink:0"><div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d5d9de;border-radius:6px;padding:4px 6px;min-width:0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" style="flex-shrink:0"><circle cx="13" cy="13" r="11" fill="#2b3440" stroke="#9aa3ad" stroke-width="2"></circle><rect x="12" y="3" width="2" height="9" rx="1" fill="#4ade80" style="transform:rotate({{idfAng}}deg);transform-origin:13px 13px"></rect></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between;font-size:10px;line-height:12px"><span>ID Fan</span><b style="font-family:'IBM Plex Mono',monospace">{{idfHz}} Hz</b></div><input type="range" min="0" max="50" step="1" value="{{idfHz}}" onChange="{{idfHzSet}}" aria-label="ID Fan inverter Hz" style="width:100%;margin:0;height:14px;accent-color:#15803d"></div></div><div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d5d9de;border-radius:6px;padding:4px 6px;min-width:0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" style="flex-shrink:0"><circle cx="13" cy="13" r="11" fill="#2b3440" stroke="#9aa3ad" stroke-width="2"></circle><rect x="12" y="3" width="2" height="9" rx="1" fill="#4ade80" style="transform:rotate({{secAng}}deg);transform-origin:13px 13px"></rect></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between;font-size:10px;line-height:12px"><span>Sec. Fan</span><b style="font-family:'IBM Plex Mono',monospace">{{secHz}} Hz</b></div><input type="range" min="0" max="50" step="1" value="{{secHz}}" onChange="{{secHzSet}}" aria-label="Sec. Fan inverter Hz" style="width:100%;margin:0;height:14px;accent-color:#15803d"></div></div><div style="display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d5d9de;border-radius:6px;padding:4px 6px;min-width:0"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 26 26" style="flex-shrink:0"><circle cx="13" cy="13" r="11" fill="#2b3440" stroke="#9aa3ad" stroke-width="2"></circle><rect x="12" y="3" width="2" height="9" rx="1" fill="#4ade80" style="transform:rotate({{priAng}}deg);transform-origin:13px 13px"></rect></svg><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px"><div style="display:flex;justify-content:space-between;font-size:10px;line-height:12px"><span>Pri. Fan</span><b style="font-family:'IBM Plex Mono',monospace">{{priHz}} Hz</b></div><input type="range" min="0" max="50" step="1" value="{{priHz}}" onChange="{{priHzSet}}" aria-label="Pri. Fan inverter Hz" style="width:100%;margin:0;height:14px;accent-color:#15803d"></div></div></div>
+</div>
+</aside>
+<!-- control cables: Burner 1 Fan / Ignite -> burner 1 -->
+<div aria-hidden="true" style="position:absolute;left:106px;top:153px;width:2px;height:20px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:106px;top:153px;width:434px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:538px;top:153px;width:2px;height:288px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:219px;top:158px;width:2px;height:15px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:219px;top:158px;width:327px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:544px;top:158px;width:2px;height:283px;background:#d92d20"></div>
+<!-- control cables: Burner 2 / Burner 3 -> 2nd chamber burners -->
+<div aria-hidden="true" style="position:absolute;left:332px;top:165px;width:2px;height:9px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:332px;top:165px;width:536px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:866px;top:165px;width:2px;height:80px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:866px;top:243px;width:5px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:106px;top:234px;width:2px;height:12px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:106px;top:234px;width:756px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:860px;top:234px;width:2px;height:19px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:860px;top:251px;width:11px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:219px;top:239px;width:2px;height:7px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:219px;top:239px;width:61px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:278px;top:146px;width:2px;height:95px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:278px;top:146px;width:655px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:931px;top:146px;width:2px;height:118px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:332px;top:242px;width:2px;height:4px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:332px;top:242px;width:62px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:392px;top:149px;width:2px;height:95px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:392px;top:149px;width:545px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:935px;top:149px;width:2px;height:115px;background:#d92d20"></div>
+<!-- rotary valve cables -->
+<div aria-hidden="true" style="position:absolute;left:386px;top:463px;width:1358px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:1742px;top:463px;width:2px;height:191px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:386px;top:489px;width:1473px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:1857px;top:489px;width:2px;height:165px;background:#d92d20"></div>
+<!-- motor power cables -->
+<div aria-hidden="true" style="position:absolute;left:386px;top:515px;width:837px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:1221px;top:515px;width:2px;height:227px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:386px;top:541px;width:991px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:1375px;top:176px;width:2px;height:367px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:386px;top:567px;width:945px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:1329px;top:567px;width:2px;height:119px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:386px;top:671px;width:1306px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:1690px;top:671px;width:2px;height:31px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:386px;top:697px;width:1155px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:1539px;top:166px;width:2px;height:533px;background:#d92d20"></div>
+<!-- fan cables via inverters -->
+<div aria-hidden="true" style="position:absolute;left:386px;top:593px;width:14px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:398px;top:593px;width:2px;height:136px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:104px;top:727px;width:296px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:104px;top:727px;width:2px;height:30px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:115px;top:793px;width:2px;height:30px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:115px;top:821px;width:1775px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:1888px;top:784px;width:2px;height:39px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:386px;top:619px;width:17px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:401px;top:619px;width:2px;height:117px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:220px;top:734px;width:183px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:220px;top:734px;width:2px;height:23px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:232px;top:793px;width:2px;height:27px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:232px;top:818px;width:470px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:700px;top:742px;width:2px;height:78px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:700px;top:742px;width:42px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:386px;top:645px;width:20px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:404px;top:645px;width:2px;height:98px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:338px;top:741px;width:68px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:338px;top:741px;width:2px;height:16px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:350px;top:793px;width:2px;height:24px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:350px;top:815px;width:152px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:500px;top:742px;width:2px;height:75px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:500px;top:742px;width:42px;height:2px;background:#d92d20"></div>
+<!-- power cable: Screw Feeder -> screw motor -->
+<div aria-hidden="true" style="position:absolute;left:386px;top:437px;width:28px;height:2px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:412px;top:226px;width:2px;height:213px;background:#d92d20"></div>
+<div aria-hidden="true" style="position:absolute;left:412px;top:226px;width:8px;height:2px;background:#d92d20"></div>
+<main style="position:relative;flex:1;margin-left:400px">
+<!-- gas (yellow) -->
+<div class="p" aria-hidden="true" style="left:760px;top:30px;width:640px;height:5px;background:#8cc8f0"></div>
+<div class="p" aria-hidden="true" style="left:760px;top:30px;width:5px;height:190px;background:#8cc8f0"></div>
+<div class="p" aria-hidden="true" style="left:930px;top:30px;width:5px;height:190px;background:#8cc8f0"></div>
+<div class="p" aria-hidden="true" style="left:1300px;top:30px;width:5px;height:350px;background:#8cc8f0"></div>
+<!-- water (green) -->
+<div class="p wh" aria-hidden="true" style="left:166px;top:122px;width:928px;height:8px;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:166px;top:122px;width:8px;height:453px"></div>
+<div class="p wh" aria-hidden="true" style="left:166px;top:567px;width:798px;height:8px"></div>
+<div class="p wv" aria-hidden="true" style="left:956px;top:567px;width:8px;height:53px"></div>
+<div class="p wv" aria-hidden="true" style="left:736px;top:122px;width:8px;height:176px;animation-direction:reverse"></div>
+<div class="p wh" aria-hidden="true" style="left:736px;top:290px;width:24px;height:8px;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:896px;top:122px;width:8px;height:176px;animation-direction:reverse"></div>
+<div class="p wh" aria-hidden="true" style="left:896px;top:290px;width:24px;height:8px;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:1086px;top:122px;width:8px;height:176px;animation-direction:reverse"></div>
+<div class="p wh" aria-hidden="true" style="left:1086px;top:290px;width:14px;height:8px;animation-direction:reverse"></div>
+<!-- water return (yellow-green) -->
+<div class="p wv" aria-hidden="true" style="left:966px;top:716px;width:8px;background-color:#a6c23a;height:34px"></div>
+<div class="p wv" aria-hidden="true" style="left:818px;top:712px;width:8px;background-color:#a6c23a;height:34px"></div>
+<div class="p wh" aria-hidden="true" style="left:440px;top:742px;width:534px;background-color:#a6c23a;height:8px;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:440px;top:440px;width:8px;background-color:#a6c23a;height:310px;animation-direction:reverse"></div>
+<div class="p wh" aria-hidden="true" style="left:320px;top:440px;width:128px;background-color:#a6c23a;height:8px;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:722px;top:548px;width:8px;background-color:#a6c23a;height:202px;animation-direction:reverse"></div>
+<div class="p wh" aria-hidden="true" style="left:722px;top:548px;width:412px;background-color:#a6c23a;height:8px"></div>
+<div class="p wv" aria-hidden="true" style="left:771px;top:520px;width:8px;background-color:#a6c23a;height:36px;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:946px;top:520px;width:8px;background-color:#a6c23a;height:36px;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:1126px;top:520px;width:8px;background-color:#a6c23a;height:36px;animation-direction:reverse"></div>
+<!-- quench water (green) + chemical (purple) -->
+<div class="p" aria-hidden="true" style="left:1140px;top:520px;width:5px;height:130px;background:#7b5ea7"></div>
+<div class="p" aria-hidden="true" style="left:1140px;top:648px;width:120px;height:5px;background:#7b5ea7"></div>
+<!-- flue gas (grey) -->
+<div class="p smoke" aria-hidden="true" style="left:320px;top:244px;width:150px;height:20px"></div>
+<div class="p" aria-hidden="true" style="left:516px;top:170px;width:9px;height:72px;background:#8a949f"></div>
+<div class="p" aria-hidden="true" style="left:516px;top:170px;width:255px;height:9px;background:#8a949f"></div>
+<div class="p" aria-hidden="true" style="left:762px;top:170px;width:9px;height:50px;background:#8a949f"></div>
+<div class="p smoke" aria-hidden="true" style="left:790px;top:262px;width:130px;height:20px"></div>
+<div class="p smoke" aria-hidden="true" style="left:980px;top:480px;width:120px;height:20px"></div>
+<div class="p smoke" aria-hidden="true" style="left:1160px;top:300px;width:74px;height:20px"></div>
+<div class="p smokev" aria-hidden="true" style="left:1214px;top:300px;width:20px;height:200px"></div>
+<div class="p smoke" aria-hidden="true" style="left:1214px;top:480px;width:76px;height:20px"></div>
+<div class="p smoke" aria-hidden="true" style="left:1510px;top:430px;width:30px;height:20px"></div>
+<div class="p smokev" aria-hidden="true" style="left:1520px;top:430px;width:20px;height:230px"></div>
+<div class="p smoke" aria-hidden="true" style="left:1396px;top:640px;width:144px;height:20px;animation-direction:reverse"></div>
+<div class="p smokev" aria-hidden="true" style="left:1396px;top:640px;width:20px;height:60px"></div>
+<div class="p smoke" aria-hidden="true" style="left:1396px;top:680px;width:154px;height:20px"></div>
+<!-- flue duct 2nd chamber to quench (smoke) -->
+<div class="p smoke" aria-hidden="true" style="left:570px;top:448px;width:190px;height:20px"></div>
+<!-- emergency stack (grey) -->
+<div class="p" aria-hidden="true" style="left:440px;top:6px;width:14px;height:240px;background:#8a949f"></div>
+<div class="eq" style="left:428px;top:0px;width:38px;height:10px;border-radius:3px;background:#5f6b78;border-color:#3a4552"></div>
+<div class="eq" aria-label="Emergency stack valve" style="left:435px;top:140px;width:24px;height:28px;border:0;background:#3a4552;clip-path:polygon(0 0,100% 0,50% 50%,100% 100%,0 100%,50% 50%)"></div>
+<div class="lb" style="left:464px;top:20px;font-size:12px">Emergency Stack</div>
+<div class="tg" style="left:346px;top:144px"><b>V1</b><span>CLOSE</span></div>
+<!-- air (blue) -->
+<div class="p" aria-hidden="true" style="left:252px;top:520px;width:8px;height:160px;background:#4a7bb7"></div>
+<div class="p" aria-hidden="true" style="left:196px;top:674px;width:64px;height:8px;background:#4a7bb7"></div>
+<div class="p" aria-hidden="true" style="left:400px;top:300px;width:8px;height:382px;background:#4a7bb7"></div>
+<div class="p" aria-hidden="true" style="left:396px;top:674px;width:12px;height:8px;background:#4a7bb7"></div>
+<div class="p" aria-hidden="true" style="left:320px;top:470px;width:84px;height:8px;background:#4a7bb7"></div>
+<div class="p" aria-hidden="true" style="left:400px;top:300px;width:70px;height:8px;background:#4a7bb7"></div>
+
+<!-- feed system -->
+<div class="eq" style="left:70px;top:20px;width:110px;height:120px;clip-path:polygon(0 0,100% 0,65% 100%,35% 100%);border:0;background:#b9c0c8"></div>
+<div class="lb" style="left:190px;top:30px">Hopper</div>
+<div class="tg" style="left:190px;top:56px"><b>LH</b><span style="color:#1a7f37">ปกติ</span></div>
+<div class="tg" style="left:190px;top:82px"><b>LL</b><span style="color:#1a7f37">ปกติ</span></div>
+<div class="eq" style="left:20px;top:144px;width:40px;height:38px;border-radius:4px;background:#5f6b78;border-color:#3a4552"></div>
+<div class="eq" style="left:60px;top:150px;width:170px;height:26px;border-radius:13px;background:#eef0f2;overflow:hidden">
+<div class="screw" aria-hidden="true" style="position:absolute;left:-12px;right:-12px;top:0;bottom:0;transform:skewX(-28deg);background-image:repeating-linear-gradient(90deg,#3a4552 0 4px,transparent 4px 16px)"></div>
+<div aria-hidden="true" style="position:absolute;left:0;right:0;top:10px;height:3px;background:#3a4552"></div>
+</div>
+<div class="eq" style="left:200px;top:176px;width:30px;height:44px;background:#aeb6bf"></div>
+<div class="lb" style="left:20px;top:188px">Screw Conveyor · Gate Valve</div>
+<div class="tg" style="left:20px;top:112px"><b>M</b><span style="color:{{mTagColor}}">{{mTagTxt}}</span></div>
+
+<!-- 1st chamber -->
+<div class="eq" style="left:200px;top:220px;width:120px;height:300px;border-radius:6px;background:#1f5a3a;border-color:#123823"></div>
+<div class="debris" aria-hidden="true" style="left:208px;top:224px;width:34px;height:236px"></div>
+<div aria-hidden="true" style="position:absolute;left:204px;top:440px;width:112px;height:78px;transform-origin:50% 100%;opacity:{{bedOp}};transform:scaleY({{bedScale}});transition:opacity 1s,transform 1s"><div class="fl" style="left:4px;top:30px;width:28px;height:48px;animation-delay:0s"></div><div class="fl" style="left:24px;top:0px;width:40px;height:78px;animation-delay:0.3s"></div><div class="fl" style="left:54px;top:18px;width:32px;height:60px;animation-delay:0.15s"></div><div class="fl" style="left:80px;top:34px;width:26px;height:44px;animation-delay:0.45s"></div></div>
+<!-- 1st burner -->
+<svg class="bsv1" role="img" aria-label="Burner 1" width="80" height="48" viewBox="0 0 100 60" style="position:absolute;left:121px;top:374px;overflow:visible">
+<defs><clipPath id="b1clip"><rect x="42" y="23" width="50" height="18"></rect></clipPath></defs>
+<rect x="18" y="4" width="20" height="12" rx="2" fill="#5f6b78"></rect>
+<path d="M10 16 L46 16 L46 22 L94 22 L94 42 L46 42 L46 46 A22 22 0 1 1 10 16 Z" fill="#cfd4da" stroke="#5f6b78" stroke-width="2" stroke-linejoin="round"></path>
+<circle cx="24" cy="36" r="15" fill="#eef0f2" stroke="#5f6b78" stroke-width="1.5"></circle>
+<g class="bfan" fill="#5f6b78"><ellipse cx="24" cy="29" rx="4" ry="6"></ellipse><ellipse cx="18" cy="40" rx="4" ry="6" transform="rotate(120 18 40)"></ellipse><ellipse cx="30" cy="40" rx="4" ry="6" transform="rotate(-120 30 40)"></ellipse><circle cx="24" cy="36" r="2.5" fill="#3a4552"></circle></g>
+<g clip-path="url(#b1clip)"><g class="barr" fill="none" stroke="#3a4552" stroke-width="2" stroke-linecap="round"><path d="M26 27 L31 32 L26 37"></path><path d="M40 27 L45 32 L40 37"></path><path d="M54 27 L59 32 L54 37"></path><path d="M68 27 L73 32 L68 37"></path><path d="M82 27 L87 32 L82 37"></path><path d="M96 27 L101 32 L96 37"></path></g></g>
+<rect x="91" y="17" width="8" height="30" rx="2" fill="#3a4552"></rect>
+</svg>
+<div class="jeth" aria-hidden="true" style="left:202px;top:388px;width:78px;height:24px"></div>
+<div class="jeth" aria-hidden="true" style="left:202px;top:394px;width:50px;height:12px;animation-delay:.15s"></div>
+<div class="tg" style="left:216px;top:300px;font-size:20px"><span style="padding:2px 8px">{{tCh1}} °C</span></div>
+<div class="lb" style="left:210px;top:350px;font-size:14px;color:#ffffff">1st Chamber</div>
+<div class="lb" style="left:80px;top:440px">1st Burner</div>
+<div class="tg" style="left:330px;top:200px"><b>P2</b><span>{{pP2}} kPa</span></div>
+<div class="tg" style="left:330px;top:300px"><b>T3</b><span>{{tT3}} °C</span></div>
+<div class="tg" style="left:330px;top:330px"><b>T2</b><span>{{tT2}} °C</span></div>
+<div class="tg" style="left:330px;top:500px"><b>T1</b><span>{{tT1}} °C</span></div>
+
+<!-- 2nd chamber -->
+<div class="eq" style="left:470px;top:240px;width:100px;height:280px;border-radius:6px;background:#1f5a3a;border-color:#123823"></div>
+<!-- 2nd chamber burners (big + small) -->
+<svg class="bsv2" role="img" aria-label="Burner 2 (large)" width="48" height="80" viewBox="0 0 60 100" style="position:absolute;left:466px;top:161px;overflow:visible"><g transform="matrix(0 1 1 0 0 0)"><defs><clipPath id="b2clipA"><rect x="42" y="23" width="50" height="18"></rect></clipPath></defs><rect x="18" y="4" width="20" height="12" rx="2" fill="#5f6b78"></rect><path d="M10 16 L46 16 L46 22 L94 22 L94 42 L46 42 L46 46 A22 22 0 1 1 10 16 Z" fill="#cfd4da" stroke="#5f6b78" stroke-width="2" stroke-linejoin="round"></path><circle cx="24" cy="36" r="15" fill="#eef0f2" stroke="#5f6b78" stroke-width="1.5"></circle><g class="bfan2" fill="#5f6b78"><ellipse cx="24" cy="29" rx="4" ry="6"></ellipse><ellipse cx="18" cy="40" rx="4" ry="6" transform="rotate(120 18 40)"></ellipse><ellipse cx="30" cy="40" rx="4" ry="6" transform="rotate(-120 30 40)"></ellipse><circle cx="24" cy="36" r="2.5" fill="#3a4552"></circle></g><g clip-path="url(#b2clipA)"><g class="barr2" fill="none" stroke="#3a4552" stroke-width="2" stroke-linecap="round"><path d="M26 27 L31 32 L26 37"></path><path d="M40 27 L45 32 L40 37"></path><path d="M54 27 L59 32 L54 37"></path><path d="M68 27 L73 32 L68 37"></path><path d="M82 27 L87 32 L82 37"></path><path d="M96 27 L101 32 L96 37"></path></g></g><rect x="91" y="17" width="8" height="30" rx="2" fill="#3a4552"></rect></g></svg>
+<svg class="bsv3" role="img" aria-label="Burner 3" width="31" height="52" viewBox="0 0 60 100" style="position:absolute;left:528px;top:189px;overflow:visible"><g transform="matrix(0 1 1 0 0 0)"><defs><clipPath id="b2clipB"><rect x="42" y="23" width="50" height="18"></rect></clipPath></defs><rect x="18" y="4" width="20" height="12" rx="2" fill="#5f6b78"></rect><path d="M10 16 L46 16 L46 22 L94 22 L94 42 L46 42 L46 46 A22 22 0 1 1 10 16 Z" fill="#cfd4da" stroke="#5f6b78" stroke-width="2" stroke-linejoin="round"></path><circle cx="24" cy="36" r="15" fill="#eef0f2" stroke="#5f6b78" stroke-width="1.5"></circle><g class="bfan3" fill="#5f6b78"><ellipse cx="24" cy="29" rx="4" ry="6"></ellipse><ellipse cx="18" cy="40" rx="4" ry="6" transform="rotate(120 18 40)"></ellipse><ellipse cx="30" cy="40" rx="4" ry="6" transform="rotate(-120 30 40)"></ellipse><circle cx="24" cy="36" r="2.5" fill="#3a4552"></circle></g><g clip-path="url(#b2clipB)"><g class="barr3" fill="none" stroke="#3a4552" stroke-width="2" stroke-linecap="round"><path d="M26 27 L31 32 L26 37"></path><path d="M40 27 L45 32 L40 37"></path><path d="M54 27 L59 32 L54 37"></path><path d="M68 27 L73 32 L68 37"></path><path d="M82 27 L87 32 L82 37"></path><path d="M96 27 L101 32 L96 37"></path></g></g><rect x="91" y="17" width="8" height="30" rx="2" fill="#3a4552"></rect></g></svg>
+<div class="jet b2" aria-hidden="true" style="left:482px;top:244px;width:20px;height:70px"></div>
+<div class="jet b3" aria-hidden="true" style="left:539px;top:244px;width:12px;height:42px;animation-delay:.2s"></div>
+<div class="tg" style="left:476px;top:320px;font-size:17px"><span style="padding:2px 6px">{{tCh2}} °C</span></div>
+<div class="lb" style="left:478px;top:370px;font-size:14px;color:#ffffff">2nd Chamber</div>
+<div class="lb" style="left:572px;top:180px">2nd Burner</div>
+<div class="tg" style="left:585px;top:250px"><b>T4</b><span>{{tT4}} °C</span></div>
+<div class="tg" style="left:585px;top:280px"><b>P3</b><span>{{pP3}} kPa</span></div>
+<div class="tg" style="left:585px;top:310px"><b>T5</b><span>{{tT5}} °C</span></div>
+<div class="tg" style="left:585px;top:380px"><b>T7</b><span>{{tT7}} °C</span></div>
+<div class="tg" style="left:585px;top:476px"><b>T6</b><span>{{tT6}} °C</span></div>
+<div class="tg" style="left:585px;top:502px"><b>P5</b><span>{{pP5}} kPa</span></div>
+
+<!-- quench / scrubber columns -->
+<div class="eq" style="left:760px;top:220px;width:30px;height:300px;border-radius:4px;background:#ffffff;border-color:#5f6b78"></div>
+<div class="p wv" aria-hidden="true" style="left:762px;top:222px;width:6px;height:296px;background-color:#5aa9e6;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:782px;top:222px;width:6px;height:296px;background-color:#5aa9e6;animation-direction:reverse"></div>
+<div class="eq" aria-hidden="true" style="left:768px;top:226px;width:14px;height:260px;border-radius:3px;background:transparent;border-color:#5f6b78"></div>
+<div class="lb" style="left:796px;top:524px">Quench Tower</div>
+<div class="tg" style="left:800px;top:296px"><b>T8</b><span>{{tT8}} °C</span></div>
+<div class="tg" style="left:800px;top:324px"><b>P6</b><span>{{pP6}} kPa</span></div>
+<div class="eq" style="left: 920px; top: 220px; width: 60px; height: 300px; border-radius: 4px; background:#ffffff;border-color:#5f6b78"></div>
+<div class="p wv" aria-hidden="true" style="left:922px;top:222px;width:8px;height:296px;background-color:#5aa9e6;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:970px;top:222px;width:8px;height:296px;background-color:#5aa9e6;animation-direction:reverse"></div>
+<div class="mist qw" aria-hidden="true" style="left:932px;top:230px;width:36px;height:252px"><div class="fog"></div></div>
+<div class="eq" aria-hidden="true" style="left:930px;top:226px;width:40px;height:260px;border-radius:3px;background:transparent;border-color:#5f6b78"></div>
+<div class="eq" aria-hidden="true" style="left:938px;top:222px;width:24px;height:8px;border-radius:0 0 6px 6px;background:#5f6b78;border:0"></div>
+<div class="lb" style="left:922px;top:200px">Scrubber</div>
+<div class="tg" style="left:990px;top:250px"><b>T9</b><span>{{tT9}} °C</span></div>
+<div class="tg" style="left:990px;top:280px"><b>P7</b><span>{{pP7}} kPa</span></div>
+<div class="eq" style="left:1100px;top:220px;width:60px;height:300px;border-radius:4px;background:#ffffff;border-color:#5f6b78"></div>
+<div class="p wv" aria-hidden="true" style="left:1102px;top:222px;width:8px;height:296px;background-color:#5aa9e6;animation-direction:reverse"></div>
+<div class="p wv" aria-hidden="true" style="left:1150px;top:222px;width:8px;height:296px;background-color:#5aa9e6;animation-direction:reverse"></div>
+<div class="carb" aria-hidden="true" style="position:absolute;left:1114px;top:228px;width:32px;height:256px"></div>
+<div class="eq" aria-hidden="true" style="left:1110px;top:226px;width:40px;height:260px;border-radius:3px;background:transparent;border-color:#5f6b78"></div>
+<div class="p carb" aria-hidden="true" style="left:1136px;top:100px;width:8px;height:122px;background-color:#7b5ea7"></div>
+<div class="lb" style="left:1102px;top:200px">Reactor</div>
+<div class="tg" style="left:1210px;top:150px"><b>PA3</b><span>{{pPA3}} MPa</span></div>
+
+<!-- quench pump / feeders -->
+<div class="eq" style="left:946px;top:72px;width:60px;height:40px;border-radius:6px"></div>
+<div class="lb" style="left:946px;top:52px;font-size:12px">Quench Water Pump</div>
+<div class="tg" style="left:800px;top:60px"><b>PW1</b><span>{{pPW1}} MPa</span></div>
+<div class="tg" style="left:780px;top:4px"><b>PA2</b><span>{{pPA2}} MPa</span></div>
+<div class="eq" style="left:1110px;top:56px;width:60px;height:46px;clip-path:polygon(0 0,100% 0,60% 100%,40% 100%);border:0;background:#b9c0c8"></div>
+<div class="lb" style="left:1060px;top:84px;font-size:12px;background:#e4e7eb;padding:0 4px">Activated Carbon Feeder</div>
+
+<!-- compressor -->
+<div class="eq" style="left:1400px;top:14px;width:80px;height:36px;border-radius:18px"></div>
+<div class="eq" style="left:1500px;top:12px;width:70px;height:40px"></div>
+<div class="lb" style="left:1400px;top:56px;font-size:12px">Air Compressor · Dryer</div>
+
+<!-- bag filter -->
+<div class="eq" style="left:1290px;top:380px;width:105px;height:150px;border-radius:8px 8px 0 0;background:#4b5563;border-color:#2b323c"></div>
+<div class="eq" style="left:1290px;top:528px;width:105px;height:60px;clip-path:polygon(0 0,100% 0,60% 100%,40% 100%);border:0;background:#4b5563"></div>
+<div class="eq" style="left:1405px;top:380px;width:105px;height:150px;border-radius:8px 8px 0 0;background:#4b5563;border-color:#2b323c"></div>
+<div class="eq" style="left:1405px;top:528px;width:105px;height:60px;clip-path:polygon(0 0,100% 0,60% 100%,40% 100%);border:0;background:#4b5563"></div>
+<div class="lb" style="left:1300px;top:440px;color:#ffffff">Bag Filter</div>
+<svg class="rv1" role="img" aria-label="No.1 Rotary Valve" width="26" height="26" viewBox="0 0 26 26" style="position:absolute;left:1329px;top:588px"><rect x="1" y="1" width="24" height="24" rx="3" fill="#cfd4da" stroke="#3a4552" stroke-width="2"></rect><circle cx="13" cy="13" r="8.5" fill="#eef0f2" stroke="#3a4552" stroke-width="1.5"></circle><g class="rvrot" stroke="#3a4552" stroke-width="2" stroke-linecap="round"><line x1="13" y1="5.5" x2="13" y2="20.5"></line><line x1="5.5" y1="13" x2="20.5" y2="13"></line><circle cx="13" cy="13" r="1.8" fill="#3a4552"></circle></g></svg>
+<svg class="rv2" role="img" aria-label="No.2 Rotary Valve" width="26" height="26" viewBox="0 0 26 26" style="position:absolute;left:1444px;top:588px"><rect x="1" y="1" width="24" height="24" rx="3" fill="#cfd4da" stroke="#3a4552" stroke-width="2"></rect><circle cx="13" cy="13" r="8.5" fill="#eef0f2" stroke="#3a4552" stroke-width="1.5"></circle><g class="rvrot" stroke="#3a4552" stroke-width="2" stroke-linecap="round"><line x1="13" y1="5.5" x2="13" y2="20.5"></line><line x1="5.5" y1="13" x2="20.5" y2="13"></line><circle cx="13" cy="13" r="1.8" fill="#3a4552"></circle></g></svg>
+<div class="dust dust1" aria-hidden="true" style="left:1336px;top:614px;width:12px;height:38px"></div>
+<div class="lb" style="left:1240px;top:595px;font-size:11px">Rotary Valve 1</div>
+<div class="dust dust2" aria-hidden="true" style="left:1451px;top:614px;width:12px;height:26px"></div>
+<div class="lb" style="left:1362px;top:595px;font-size:11px">Rotary Valve 2</div>
+<div class="tg" style="left:1310px;top:340px"><b>PA1</b><span>{{pPA1}} MPa</span></div>
+<div class="tg" style="left:1160px;top:520px"><b>T10</b><span>{{tT10}} °C</span></div>
+<div class="tg" style="left:1160px;top:548px"><b>P8</b><span>{{pP8}} kPa</span></div>
+<div class="tg" style="left:1420px;top:300px"><b>P9</b><span>{{pP9}} kPa</span></div>
+<div class="tg" style="left:1420px;top:330px"><b>O2</b><span>16.9 %</span></div>
+
+<!-- ID fan + stack -->
+<div class="fan fan-idf" style="left:1460px;top:660px;width:60px;height:60px;background:#b7dcc2;border-color:#2f6b45"><svg aria-hidden="true" style="animation-duration:{{idfDur}};animation-play-state:{{idfPlay}}" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2f6b45" stroke-width="2"><circle cx="12" cy="12" r="2"></circle><path d="M12 10c0-4 2-6 5-6M14 12c4 0 6 2 6 5M12 14c0 4-2 6-5 6M10 12c-4 0-6-2-6-5"></path></svg></div>
+<div class="lb" style="left:1420px;top:726px">Induced Draft Fan</div>
+<div class="eq" style="left:1550px;top:180px;width:30px;height:540px;background:#1f5a3a;border-color:#123823"></div>
+<div class="p smokev" aria-hidden="true" style="left:1558px;top:184px;width:14px;height:532px;opacity:.7;animation-direction:reverse"></div>
+<div class="puff" aria-hidden="true" style="left:1553px;top:160px"></div>
+<div class="puff" aria-hidden="true" style="left:1553px;top:160px;animation-delay:1s"></div>
+<div class="puff" aria-hidden="true" style="left:1553px;top:160px;animation-delay:2s"></div>
+<div class="lb" style="left:1500px;top:186px">Stack</div>
+
+<!-- cooling tower + pumps -->
+<div class="eq" style="left:870px;top:620px;width:120px;height:96px;border-radius:10px 10px 0 0"></div>
+<div class="mist ct" aria-hidden="true" style="left:872px;top:630px;width:116px;height:84px"><div class="fog"></div></div>
+<div class="eq" aria-hidden="true" style="left:880px;top:622px;width:100px;height:6px;border:0;border-radius:0 0 3px 3px;background:#5f6b78"></div>
+<div class="lb" style="left:880px;top:654px">Cooling Tower</div>
+<div class="eq" style="left:800px;top:676px;width:44px;height:36px;border-radius:6px"></div>
+<div class="lb" style="left:700px;top:722px;font-size:12px">Water Circulating Pump</div>
+<div class="eq" style="left:1260px;top:634px;width:60px;height:36px;border-radius:6px"></div>
+<div class="lb" style="left:1260px;top:676px;font-size:12px">Lime Feeder · Jet Fan</div>
+<div class="tg" style="left:1200px;top:700px"><b>PA4</b><span>{{pPA4}} MPa</span></div>
+
+<!-- air fans -->
+<div class="fan fan-pri" style="left:140px;top:650px;background:#b7dcc2;border-color:#2f6b45"><svg aria-hidden="true" style="animation-duration:{{priDur}};animation-play-state:{{priPlay}}" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2f6b45" stroke-width="2"><circle cx="12" cy="12" r="2"></circle><path d="M12 10c0-4 2-6 5-6M14 12c4 0 6 2 6 5M12 14c0 4-2 6-5 6M10 12c-4 0-6-2-6-5"></path></svg></div>
+<div class="lb" style="left:110px;top:712px">Primary Air Fan</div>
+<div class="tg" style="left:30px;top:640px"><b>P1</b><span>{{pP1}}</span></div>
+<div class="fan fan-sec" style="left:340px;top:650px;background:#b7dcc2;border-color:#2f6b45"><svg aria-hidden="true" style="animation-duration:{{secDur}};animation-play-state:{{secPlay}}" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#2f6b45" stroke-width="2"><circle cx="12" cy="12" r="2"></circle><path d="M12 10c0-4 2-6 5-6M14 12c4 0 6 2 6 5M12 14c0 4-2 6-5 6M10 12c-4 0-6-2-6-5"></path></svg></div>
+<div class="lb" style="left:306px;top:712px">Secondary Air Fan</div>
+<div class="tg" style="left:420px;top:640px"><b>P4</b><span>{{pP4}}</span></div>
+
+<!-- legend -->
+<div style="position:absolute;left:560px;top:590px;display:flex;flex-direction:column;gap:4px;font-size:12px;background:#f2f4f6;border:1px solid #b9c0c8;padding:8px 12px">
+<div style="display:flex;align-items:center;gap:8px"><i style="width:26px;height:5px;background:#8a949f"></i>ควัน Flue gas</div>
+<div style="display:flex;align-items:center;gap:8px"><i style="width:26px;height:5px;background:#4a7bb7"></i>อากาศ Air</div>
+<div style="display:flex;align-items:center;gap:8px"><i style="width:26px;height:5px;background:#6cc683"></i>น้ำ Water</div>
+<div style="display:flex;align-items:center;gap:8px"><i style="width:26px;height:5px;background:#a6c23a"></i>น้ำขากลับ Return water</div>
+<div style="display:flex;align-items:center;gap:8px"><i style="width:26px;height:5px;background:#7b5ea7"></i>เคมี Chemical</div>
+<div style="display:flex;align-items:center;gap:8px"><i style="width:26px;height:5px;background:#8cc8f0"></i>แก๊ส Gas</div>
+</div>
+</main>
+
+<footer style="height:72px;flex-shrink:0;display:flex;align-items:center;gap:12px;padding:0 20px;background:#d0d5db;border-top:1px solid #9aa3ad">
+<button class="nav" style="background:#2b3440;color:#fff">Flow Chart</button>
+<button class="nav">Operate</button>
+<button class="nav">Instrument</button>
+<button class="nav">Trend Chart</button>
+<button class="nav">Alarm</button>
+<div style="margin-left:auto;font-size:13px;color:#3a4552">โครงการเตาเผาขยะ เกาะล้าน · Mr. Tom</div>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":2000,"height":900}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.pcfg = {"P2": [-0.06, 2, false], "P3": [-0.12, 2, false], "P5": [-0.09, 2, false], "P6": [-0.16, 2, false], "P7": [-0.09, 2, false], "PA3": [0.02, 2, true], "PW1": [0.0, 3, true], "PA2": [0.75, 2, true], "PA1": [0.74, 2, true], "P8": [-0.31, 2, false], "P9": [-0.05, 2, false], "PA4": [0.9, 1, true], "P1": [-0.07, 2, false], "P4": [-0.07, 2, false]};
+this.state = { hz: { idf: 40, sec: 40, pri: 40 }, pv: {}, bed: 0, temp: { Ch1: 30, Ch2: 30, T1: 30, T2: 30, T3: 30, T4: 30, T5: 30, T6: 30, T7: 30, T8: 30, T9: 30, T10: 30 }, sw: { b1f: true, b1i: true, b2f: true, b2i: true, b3f: true, b3i: true }, run: { screw: true, rv1: false, rv2: false, cwp: true, qwp: true, ct: true, idf: true, sec: true, pri: true, lime: false, acf: true } };
+}
+componentDidMount() {
+this.reached = {};
+this.timer = setInterval(() => this.tick(), 1000);
+}
+componentWillUnmount() {
+clearInterval(this.timer);
+}
+tick() {
+const sw = this.state.sw;
+const b1 = sw.b1i, b2 = sw.b2i || sw.b3i, any = b1 || b2;
+const cfg = { Ch1: [800, b1], T1: [896, b1], T2: [795, b1], T3: [600, b1], Ch2: [1000, b2], T4: [900, b2], T5: [809, b2], T6: [500, b2], T7: [600, b2], T8: [400, any], T9: [290, any], T10: [135, any] };
+const cur = this.state.temp;
+const next = {};
+let changed = false;
+Object.keys(cfg).forEach((k) => {
+const target = cfg[k][0], on = cfg[k][1];
+const goal = on ? target : 30;
+let v = cur[k] < goal ? Math.min(cur[k] + 10, goal) : Math.max(cur[k] - 10, goal);
+const isCh = k === 'Ch1' || k === 'Ch2';
+const dec = false;
+if (!on) this.reached[k] = false;
+else if (this.reached[k]) {
+const r = isCh ? -20 + Math.random() * 30 : -5 + Math.random() * 10;
+v = dec ? Math.round((target + r) * 10) / 10 : Math.round(target + r);
+} else if (v === target) this.reached[k] = true;
+next[k] = v;
+if (v !== cur[k]) changed = true;
+});
+const pv = {};
+Object.keys(this.pcfg).forEach((k) => {
+const c = this.pcfg[k];
+const step = Math.pow(10, -c[1]);
+pv[k] = c[0] + (Math.floor(Math.random() * 3) - 1) * step;
+});
+const bed0 = this.state.bed;
+const bed = b1 ? Math.min(bed0 + 0.2, 1) : Math.max(bed0 - 1 / 600, 0);
+this.setState({ temp: next, bed: bed, pv: pv });
+}
+setHz(k, v) {
+const hz = Object.assign({}, this.state.hz);
+hz[k] = v;
+this.setState({ hz: hz });
+}
+setRun(k, v) {
+const run = Object.assign({}, this.state.run);
+run[k] = v;
+this.setState({ run: run });
+}
+setSw(k, v) {
+const sw = Object.assign({}, this.state.sw);
+sw[k] = v;
+this.setState({ sw: sw });
+}
+renderVals() {
+const run = this.state.run;
+const keys = Object.keys(run);
+const out = { rootCls: keys.filter((k) => !run[k]).map((k) => 'off-' + k).join(' ') };
+keys.forEach((k) => {
+out[k + 'Start'] = () => this.setRun(k, true);
+out[k + 'Stop'] = () => this.setRun(k, false);
+out[k + 'G'] = run[k] ? 'on' : '';
+out[k + 'R'] = run[k] ? '' : 'on';
+out[k + 'Txt'] = run[k] ? 'เปิด' : 'ปิด';
+out[k + 'Col'] = run[k] ? '#1a7f37' : '#b42318';
+});
+const sw = this.state.sw;
+Object.keys(sw).forEach((k) => {
+if (!sw[k]) out.rootCls += ' off-' + k;
+out[k + 'On'] = () => this.setSw(k, true);
+out[k + 'Off'] = () => this.setSw(k, false);
+out[k + 'Toggle'] = () => this.setSw(k, !this.state.sw[k]);
+out[k + 'Ang'] = sw[k] ? 35 : -35;
+out[k + 'OnCol'] = sw[k] ? '#1a7f37' : '#8a949f';
+out[k + 'OffCol'] = sw[k] ? '#8a949f' : '#b42318';
+out[k + 'OnW'] = sw[k] ? 700 : 400;
+out[k + 'OffW'] = sw[k] ? 400 : 700;
+});
+const tp = this.state.temp;
+Object.keys(tp).forEach((k) => {
+const dec = false;
+out['t' + k] = dec ? tp[k].toFixed(1) : String(Math.round(tp[k]));
+});
+out.bedOp = this.state.bed > 0 ? Math.min(1, 0.25 + this.state.bed) : 0;
+out.bedScale = 0.3 + 0.7 * this.state.bed;
+Object.keys(this.pcfg).forEach((k) => {
+const c = this.pcfg[k];
+const v = this.state.pv[k] !== undefined ? this.state.pv[k] : c[0];
+const sign = v < 0 ? '-' : (c[2] ? '+' : '');
+out['p' + k] = sign + Math.abs(v).toFixed(c[1]);
+});
+Object.keys(this.state.hz).forEach((k) => {
+const h = this.state.hz[k];
+out[k + 'Hz'] = h;
+out[k + 'HzSet'] = (e) => this.setHz(k, Number(e.target.value));
+out[k + 'Ang'] = -135 + h * 5.4;
+out[k + 'Dur'] = h > 0 ? (20 / h).toFixed(2) + 's' : '1s';
+out[k + 'Play'] = run[k] && h > 0 ? 'running' : 'paused';
+});
+out.mTagTxt = run.screw ? 'RUN' : 'STOP';
+out.mTagColor = run.screw ? '#1a7f37' : '#b42318';
+return out;
+}
+}
+</script>
+</body>
+</html>

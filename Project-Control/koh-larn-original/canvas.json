@@ -1,0 +1,36 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 2000,
+      "h": 900,
+      "title": "Main – Process Overview",
+      "is_interactive": true
+    },
+    {
+      "file": "Artboard-6x2j.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 800,
+      "h": 600,
+      "title": "Artboard 1",
+      "page": "page-2bj3mq",
+      "handmade": true
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [
+    {
+      "id": "page-1",
+      "name": "Page 1"
+    },
+    {
+      "id": "page-2bj3mq",
+      "name": "Page 2"
+    }
+  ]
+}
