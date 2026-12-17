@@ -4967,6 +4967,7 @@ body:has(#modalRoot .project-detail-modal),
       <nav class="nav-list" aria-label="เมนูหลัก">
         <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>Overview</button>
         <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5h6l2 2h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><path d="M3 11h18"/></svg>Project <span class="nav-count" id="projectNavCount">6</span></button>
+        <button class="nav-item" data-view="projectSheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Project Sheet</button>
         <button class="nav-item" data-view="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/></svg>Koh Larn Monitor</button>
         <button class="nav-item" data-view="quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h5"/></svg>Quotation</button>
         <button class="nav-item" data-view="purchaseOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h4"/><path d="m14 16 2 2 4-4"/></svg>Purchase Order</button>
@@ -4984,6 +4985,7 @@ body:has(#modalRoot .project-detail-modal),
         <nav class="mobile-nav" aria-label="Mobile navigation">
       <button class="nav-item active" data-view="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span class="nav-label">Overview</span></button>
       <button class="nav-item" data-view="projects"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 7.5h6l2 2h8a1.5 1.5 0 0 1 1.5 1.5v7A1.5 1.5 0 0 1 20 19.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><path d="M3 11h18"/></svg><span class="nav-label">Project</span></button>
+       <button class="nav-item" data-view="projectSheet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><span class="nav-label">Project Sheet</span></button>
       <button class="nav-item" data-view="monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4M7 12l3-3 3 2 4-4"/></svg><span class="nav-label">Koh Larn Monitor</span></button>
       <button class="nav-item" data-view="quotation"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h5"/></svg><span class="nav-label">Quotation</span></button>
       <button class="nav-item" data-view="purchaseOrder"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 4.5h14a1.5 1.5 0 0 1 1.5 1.5v12a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 18V6A1.5 1.5 0 0 1 5 4.5Z"/><path d="M7.5 9h9M7.5 13h4"/><path d="m14 16 2 2 4-4"/></svg><span class="nav-label">Purchase Order</span></button>
@@ -5019,7 +5021,7 @@ body:has(#modalRoot .project-detail-modal),
     let currentFilter = "ทั้งหมด";
     let globalQuery = "";
 
-    const memberViews = ["overview", "projects", "team", "monitor", "quotation", "purchaseOrder", "documents"];
+    const memberViews = ["overview", "projects", "projectSheet", "team", "monitor", "quotation", "purchaseOrder", "documents"];
     let currentProfile = null;
     let supabaseSession = null;
     let currentAuthUserId = null;
@@ -6071,7 +6073,7 @@ body:has(#modalRoot .project-detail-modal),
       syncNotificationIndicator();
       if (!canAccessView(currentUser, currentView)) currentView = firstAllowedView(currentUser);
       document.querySelectorAll("[data-admin-only]").forEach(function(button) { button.classList.toggle("hidden", !isAdminAccount(currentUser)); });
-      const titles = { overview: "Overview", projects: "Project", quotation: "Quotation", purchaseOrder: "Purchase Order", documents: "Document", activity: "Activity Log", team: "Team", monitor: "Koh Larn Monitor", "no-access": "No Access" };
+      const titles = { overview: "Overview", projects: "Project", projectSheet: "Project Sheet", quotation: "Quotation", purchaseOrder: "Purchase Order", documents: "Document", activity: "Activity Log", team: "Team", monitor: "Koh Larn Monitor", "no-access": "No Access" };
       document.querySelector(".topbar")?.classList.toggle("overview-no-search", currentView === "overview");
       document.getElementById("breadcrumbCurrent").textContent = titles[currentView] || "ภาพรวม";
       document.getElementById("projectNavCount").textContent = projects.length;
@@ -6080,7 +6082,7 @@ body:has(#modalRoot .project-detail-modal),
         button.classList.toggle("hidden", !canAccessView(currentUser, button.dataset.view));
         button.classList.toggle("active", button.dataset.view === currentView);
       });
-      document.getElementById("pageContent").innerHTML = currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
+      document.getElementById("pageContent").innerHTML = currentView === "projectSheet" ? pageHeadingMarkup("Project Sheet", "") : currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
       if(currentView==="documents") loadDocumentFolder();
     }
     function setView(view) {
