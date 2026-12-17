@@ -10,12 +10,18 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden!important;background:#
 #viewport{position:relative;width:100%;height:100%;overflow:hidden;background:#e4e7eb}
 #stage{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;transform-origin:top left}
 #hmi{display:block;width:2000px;height:900px;border:0;background:#e4e7eb;transform-origin:top left;overflow:hidden}
+
+#kohLarnGoBack{position:absolute;z-index:20;top:8px;right:92px;height:34px;padding:0 12px;border:1px solid #718096;border-radius:4px;background:#344256;color:#fff;font:700 12px Arial,sans-serif;letter-spacing:.2px;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.25)}#kohLarnGoBack:hover{background:#46566d}#kohLarnGoBack:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
-<div id="viewport"><div id="stage"><iframe id="hmi" src="./koh-larn-original/Main.dc.html" title="Koh Larn Original HMI" allow="fullscreen"></iframe></div></div>
+<div id="viewport"><button id="kohLarnGoBack" type="button" aria-label="Go Back to Project Control">GO BACK</button><div id="stage"><iframe id="hmi" src="./koh-larn-original/Main.dc.html" title="Koh Larn Original HMI" allow="fullscreen"></iframe></div></div>
 <script>
 (function(){
+ const back=document.getElementById('kohLarnGoBack');
+ back.addEventListener('click',function(){
+   window.parent.postMessage({type:'koh-larn-exit'},'*');
+ });
  const stage=document.getElementById('stage');
  function fit(){
    const sx=window.innerWidth/2000;
