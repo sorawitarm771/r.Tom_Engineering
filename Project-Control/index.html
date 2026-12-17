@@ -5188,6 +5188,82 @@ body:has(#modalRoot .project-detail-modal),
 #modalRoot .owner-select-list .owner-select-row > .owner-remove-button[hidden],
 .modal .owner-select-list .owner-select-row > .owner-remove-button[hidden]{display:none!important}
 
+
+    
+    /* Match Add Project modal to the Project Details editor */
+    #modalRoot .new-project-modal{
+      width:min(100%,900px)!important;
+      max-width:900px!important;
+      max-height:min(94vh,900px)!important;
+      display:flex!important;
+      flex-direction:column!important;
+      overflow:hidden!important;
+      border:1px solid #e5eaf1!important;
+      border-radius:20px!important;
+      background:#fff!important;
+      box-shadow:0 25px 80px rgba(10,25,45,.18)!important;
+    }
+    #modalRoot .new-project-modal>.modal-head{
+      flex:0 0 auto!important;
+      padding:20px 26px 16px!important;
+      border-bottom:1px solid #e8edf3!important;
+      background:#fff!important;
+    }
+    #modalRoot .new-project-modal>.modal-head h2{
+      color:#26384f!important;font-size:21px!important;font-weight:800!important;
+    }
+    #modalRoot .new-project-modal>.modal-head p{color:#8793a3!important;font-size:13px!important}
+    #modalRoot .new-project-modal>#newProjectForm{
+      min-height:0!important;overflow:auto!important;
+      display:flex!important;flex-direction:column!important;
+      gap:16px!important;padding:24px 28px 22px!important;
+    }
+    #modalRoot .new-project-modal .form-grid{
+      display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      gap:12px!important;align-content:start!important;
+    }
+    #modalRoot .new-project-modal .form-grid>.field{
+      min-width:0!important;margin:0!important;padding:14px!important;
+      border:1px solid #e5eaf1!important;border-radius:14px!important;
+      background:#f8f9fb!important;
+    }
+    #modalRoot .new-project-modal .form-grid>.field.full{grid-column:1/-1!important}
+    #modalRoot .new-project-modal .field-label{
+      margin-bottom:8px!important;color:#536078!important;
+      font-size:14px!important;font-weight:700!important;
+    }
+    #modalRoot .new-project-modal .field input,
+    #modalRoot .new-project-modal .field select,
+    #modalRoot .new-project-modal .field textarea{
+      width:100%!important;min-width:0!important;min-height:48px!important;
+      padding:11px 13px!important;border:1px solid #d8e0eb!important;
+      border-radius:10px!important;background:#fff!important;
+      color:#253149!important;font-size:15px!important;
+    }
+    #modalRoot .new-project-modal .field textarea{min-height:100px!important}
+    #modalRoot .new-project-modal .field input:focus,
+    #modalRoot .new-project-modal .field select:focus,
+    #modalRoot .new-project-modal .field textarea:focus{
+      border-color:#e51b2b!important;box-shadow:0 0 0 3px rgba(229,27,43,.08)!important;
+    }
+    #modalRoot .new-project-modal .owner-hint{margin:8px 0 0!important;color:#8490a0!important;font-size:12px!important}
+    #modalRoot .new-project-modal .quotation-file-picker{
+      min-height:76px!important;padding:12px 14px!important;
+      border:1px solid #dfe5ed!important;border-radius:12px!important;background:#fff!important;
+    }
+    #modalRoot .new-project-modal .modal-actions{
+      position:sticky!important;bottom:-22px!important;z-index:2!important;
+      flex:0 0 auto!important;margin:0 -28px -22px!important;
+      padding:16px 28px!important;border-top:1px solid #edf0f4!important;
+      background:#fff!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .new-project-modal{width:100%!important;max-height:96vh!important;border-radius:18px!important}
+      #modalRoot .new-project-modal>#newProjectForm{padding:18px!important}
+      #modalRoot .new-project-modal .form-grid{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+      #modalRoot .new-project-modal .form-grid>.field.full{grid-column:1!important}
+      #modalRoot .new-project-modal .modal-actions{margin:0 -18px -18px!important;padding:14px 18px!important}
+    }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
