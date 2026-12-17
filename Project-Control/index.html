@@ -4857,7 +4857,7 @@
       return '<div class="page-heading"><h1>Document Library</h1><p>Organize and manage company documents in folders.</p></div>' +
         '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>Shared document storage</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
         '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docNewFolder">＋ New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">↑ Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
-        '<div id="docDropZone" class="doc-drop-zone" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon">⇧</span><strong>Drag and drop files here</strong><span>or click Upload Files to browse · Maximum 50 MB per file</span></div>' +
+        '<div id="docDropZone" class="doc-drop-zone" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon">⇧</span><strong>Drag and drop files here</strong><span>or click Upload Files to browse · Subject to Supabase storage limits</span></div>' +
         '<div id="docFolderGrid" class="doc-folder-grid"><div class="doc-loading">Loading folders...</div></div><div class="doc-section-title">Files</div><div id="docFileList" class="doc-file-list"><div class="doc-loading">Loading files...</div></div>' +
         '<p class="doc-notice">Files are stored securely in the existing Supabase Storage bucket.</p></div></section>';
     }
@@ -4899,7 +4899,6 @@
     }
     async function uploadDocumentFiles(files) {
       for(const file of Array.from(files||[])){
-        if(file.size>50*1024*1024)throw new Error(file.name+" exceeds the 50 MB limit.");
         const safeName=String(file.name||"file").replace(/[\\/]/g,"_").trim()||"file";
         const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+crypto.randomUUID()+"__"+safeName;
         const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":file.type||"application/octet-stream","x-upsert":"false"}),body:file});
