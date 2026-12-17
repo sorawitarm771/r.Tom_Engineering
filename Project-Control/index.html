@@ -5365,7 +5365,7 @@
         errorBox.textContent = error.message || "Sign-in failed. Please try again.";
       } finally {
         submitButton.disabled = false;
-        submitButton.textContent = "เข้าสู่ระบบ";
+        submitButton.textContent = "Sign In";
       }
     }
     document.getElementById("loginForm").addEventListener("submit", function(e) {
@@ -5469,7 +5469,7 @@
         showLoginMessage("Your session has expired or is invalid. Please sign in again.", true);
       } finally {
         document.body.classList.remove("auth-loading");
-        if (button) { button.disabled = false; button.textContent = "เข้าสู่ระบบ"; }
+        if (button) { button.disabled = false; button.textContent = "Sign In"; }
       }
     }
     window.addEventListener("error", function(event) {
