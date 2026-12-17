@@ -6191,6 +6191,55 @@ body:has(#modalRoot .project-detail-modal),
         setDocumentUploadProgress("Uploading "+file.name,Math.round((offset/file.size)*100));
       }
     }
+    async function ensureDocumentFolderPath(relativePath) {
+      const segments=String(relativePath||"").split("/").map(normalizeDocumentName).filter(Boolean);
+      if(!segments.length)return googleDriveAccessToken?await googleDriveParentId():"";
+      if(googleDriveAccessToken){
+        let parent=await googleDriveParentId();
+        for(const segment of segments){
+          let folder=await googleDriveFindFolder(segment,parent);
+          if(!folder){
+            const created=await googleDriveApi("files?fields=id,name",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:segment,mimeType:"application/vnd.google-apps.folder",parents:[parent]})});
+            folder=created;
+          }
+          parent=folder.id;
+        }
+        return parent;
+      }
+      let pathParts=["documents"];
+      if(documentCurrentPath)pathParts=pathParts.concat(documentCurrentPath.split("/"));
+      for(const segment of segments){
+        pathParts.push(encodeDocumentFolderSegment(segment));
+        const markerPath=pathParts.concat(".folder").map(encodeURIComponent).join("/");
+        const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+markerPath,{method:"POST",headers:docStorageHeaders({"Content-Type":"text/plain","x-upsert":"true"}),body:"folder"});
+        if(!response.ok){const data=await response.json().catch(function(){return {};});throw new Error(data.message||data.error||"Could not create folder "+segment);}
+      }
+      return pathParts.slice(1).join("/");
+    }
+    function readDroppedEntry(entry) {
+      return new Promise(function(resolve,reject){
+        if(entry.isFile){entry.file(function(file){file.__docRelativePath=entry.fullPath.replace(/^\\//,"");resolve([file]);},reject);return;}
+        if(entry.isDirectory){
+          const reader=entry.createReader(),all=[];
+          function readBatch(){
+            reader.readEntries(async function(entries){
+              if(!entries.length){resolve(all);return;}
+              try{for(const child of entries){const nested=await readDroppedEntry(child);all.push.apply(all,nested);}readBatch();}catch(error){reject(error);}
+            },reject);
+          }
+          readBatch();return;
+        }
+        resolve([]);
+      });
+    }
+    async function collectDroppedDocumentFiles(dataTransfer) {
+      const items=Array.from(dataTransfer&&dataTransfer.items||[]);
+      const entries=items.map(function(item){return item.webkitGetAsEntry?item.webkitGetAsEntry():null;}).filter(Boolean);
+      if(!entries.length)return Array.from(dataTransfer&&dataTransfer.files||[]);
+      const files=[];
+      for(const entry of entries){const found=await readDroppedEntry(entry);files.push.apply(files,found);}
+      return files;
+    }
     async function uploadDocumentFiles(files) {
       const selectedFiles=Array.from(files||[]);
       if(!selectedFiles.length)return;
@@ -6199,17 +6248,21 @@ body:has(#modalRoot .project-detail-modal),
       try{
         for(let index=0;index<selectedFiles.length;index++){
           const file=selectedFiles[index];
+          const relativePath=String(file.__docRelativePath||file.webkitRelativePath||file.name||"").replace(/^\\//,"");
+          const pathParts=relativePath.split("/").filter(Boolean),fileName=pathParts.pop()||file.name;
+          const folderPath=pathParts.join("/");
+          const targetFolder=folderPath?await ensureDocumentFolderPath(folderPath):(googleDriveAccessToken?await googleDriveParentId():"");
           if(googleDriveAccessToken){
-            const parent=await googleDriveParentId(), metadata={name:file.name,parents:[parent]};
+            const parent=targetFolder||await googleDriveParentId(), metadata={name:fileName,parents:[parent]};
             const boundary="-------mrtom"+crypto.randomUUID().replace(/-/g,"");
             const body=new Blob(["--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: "+(file.type||"application/octet-stream")+"\r\n\r\n",file,"\r\n--"+boundary+"--"]);
             const response=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",{method:"POST",headers:{Authorization:"Bearer "+googleDriveAccessToken,"Content-Type":"multipart/related; boundary="+boundary},body:body});
             const result=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(result.error&&result.error.message||"Google Drive upload failed.");
-            setDocumentUploadProgress("Uploaded "+file.name,100);continue;
+            setDocumentUploadProgress("Uploaded "+relativePath,100);continue;
           }
-          const safeName=String(file.name||"file").replace(/[\\/]/g,"_").trim()||"file";
-          const objectPath="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+crypto.randomUUID()+"__"+safeName;
-          setDocumentUploadProgress("Preparing "+file.name,0);
+          const safeName=String(fileName||"file").replace(/[\\/]/g,"_").trim()||"file";
+          const objectPath="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+(targetFolder?targetFolder.split("/").slice(documentCurrentPath?documentCurrentPath.split("/").length:0).join("/")+"/":"")+crypto.randomUUID()+"__"+safeName;
+          setDocumentUploadProgress("Preparing "+relativePath,0);
           await uploadDocumentFileResumable(file,objectPath);
         }
         showToast("Upload completed."); await loadDocumentFolder();
@@ -7009,7 +7062,7 @@ body:has(#modalRoot .project-detail-modal),
       const files=e.dataTransfer && e.dataTransfer.files;
       if(!files || !files.length)return;
       zone.classList.add("is-uploading");
-      uploadDocumentFiles(files).catch(function(error){showToast(error.message);}).finally(function(){
+      collectDroppedDocumentFiles(e.dataTransfer).then(function(files){return uploadDocumentFiles(files);}).catch(function(error){showToast(error.message);}).finally(function(){
         const currentZone=document.getElementById("docDropZone");
         if(currentZone)currentZone.classList.remove("is-uploading");
       });
