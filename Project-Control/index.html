@@ -5048,6 +5048,17 @@ body:has(#modalRoot .project-detail-modal),
       .doc-file-actions{width:100%;padding-left:51px;flex-direction:row}
     }
 
+
+    /* Document toolbar: centered labels, no decorative button symbols */
+    .doc-toolbar-redesign .doc-actions .doc-button{
+      display:inline-flex!important;align-items:center!important;justify-content:center!important;
+      text-align:center!important;gap:0!important;
+    }
+    .doc-toolbar-redesign .doc-button-symbol{display:none!important}
+    .doc-toolbar-redesign .doc-actions{align-items:center}
+    .doc-toolbar-redesign .doc-breadcrumb{display:flex;align-items:center}
+    .doc-toolbar-redesign .doc-breadcrumb button{text-align:center}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6008,9 +6019,9 @@ body:has(#modalRoot .project-detail-modal),
         '<section class="doc-workspace">' +
           '<div class="doc-workspace-head"><div><div class="doc-title-kicker">DOCUMENT MANAGEMENT</div><h2>File Manager</h2><p>พื้นที่จัดเก็บเอกสารส่วนกลางของ Mr.Tom Engineering</p></div><div class="doc-head-status"><span class="doc-storage-indicator '+(connected?'is-connected':'')+'"><i></i>'+(connected?'Google Drive Connected':'Cloud Storage')+'</span><span class="doc-count-pill" id="docItemCount">Loading...</span></div></div>' +
           '<div class="doc-toolbar doc-toolbar-redesign"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions">' +
-            '<button class="doc-button doc-connect-button '+(connected?'is-connected':'')+'" type="button" id="docConnectGoogleDrive">'+(connected?'Disconnect Google Drive':'Connect Google Drive')+'</button>' +
-            '<button class="doc-button" type="button" id="docNewFolder"><span class="doc-button-symbol">＋</span>New Folder</button>' +
-            '<button class="doc-button primary" type="button" id="docUploadButton"><span class="doc-button-symbol">↑</span>Upload Files</button>' +
+            (connected?'':'<button class="doc-button doc-connect-button" type="button" id="docConnectGoogleDrive">Connect Google Drive</button>') +
+            '<button class="doc-button" type="button" id="docNewFolder">New Folder</button>' +
+            '<button class="doc-button primary" type="button" id="docUploadButton">Upload Files</button>' +
             '<input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
           '<div id="docDropZone" class="doc-drop-zone doc-drop-zone-redesign" role="button" tabindex="0" aria-label="Drop files here to upload"><span class="doc-drop-icon"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M24 31V7m0 0L14 17M24 7l10 10"/><path d="M8 29v10a3 3 0 0 0 3 3h26a3 3 0 0 0 3-3V29"/></svg></span><strong>Drag and drop files here</strong><span>or click Upload Files to browse your device</span><small>Secure cloud storage · Multiple files supported · Resumable upload</small></div>' +
           '<section class="doc-content-section"><div class="doc-section-heading"><div><h3>Folders</h3><p>Browse your document folders</p></div><span class="doc-section-caption">FOLDER LIBRARY</span></div><div id="docFolderGrid" class="doc-folder-grid"><div class="doc-loading">Loading folders...</div></div></section>' +
