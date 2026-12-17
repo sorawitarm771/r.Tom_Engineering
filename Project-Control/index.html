@@ -31,7 +31,7 @@
     button, input, select, textarea { font: inherit; }
     button { cursor: pointer; }
     .hidden { display: none !important; }
-    body.auth-loading:before { content: "กำลังตรวจสอบการเข้าสู่ระบบ..."; position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #f4f6f2; color: #173a2d; font: 600 18px "Segoe UI", Tahoma, sans-serif; }
+    body.auth-loading:before { content: "Checking your session..."; position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #f4f6f2; color: #173a2d; font: 600 18px "Segoe UI", Tahoma, sans-serif; }
 
     /* Login */
     .login-screen { min-height: 100vh; display: grid; grid-template-columns: minmax(360px, 1.08fr) minmax(390px, .92fr); background: #f4f6f2; }
@@ -4133,18 +4133,18 @@
       <div class="login-art-copy">
         <div class="eyebrow">ENGINEERING - PROJECT CONTROL</div>
         <h1><span class="company-name">Mr.Tom Engineering Co., Ltd.</span><span class="dashboard-name">Project Dashboard</span></h1>
-        <p>พร้อมดูความคืบหน้าของทีมวิศวกรรม</p>
+        <p>Stay up to date with your engineering team.</p>
       </div>
       <div class="login-art-foot"><span>ENGINEERING · MACHINERY · ENERGY</span><span>© Mr.Tom Engineering Co., Ltd.</span></div>
     </section>
     <section class="login-panel">
       <div class="login-card">
-        <h2>เข้าสู่ระบบเพื่อดู Project</h2>
+        <h2>Sign In to View Projects</h2>
         <form id="loginForm" novalidate>
-          <label class="field"><span class="field-label">ชื่อผู้ใช้</span><input id="loginUser" type="text" placeholder="กรอกชื่อผู้ใช้" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-          <label class="field"><span class="field-label">รหัสผ่าน</span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="กรอกรหัสผ่าน" autocomplete="current-password" required><button class="password-toggle" type="button" id="togglePassword" aria-label="แสดงรหัสผ่าน" onclick="event.preventDefault();var p=document.getElementById('loginPassword');var show=p.type==='password';p.type=show?'text':'password';this.setAttribute('aria-label',show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');this.setAttribute('title',show?'ซ่อนรหัสผ่าน':'แสดงรหัสผ่าน');"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
-          <div class="login-options"><label class="check-label"><input type="checkbox" id="rememberLogin" checked> จดจำฉัน</label></div>
-          <button class="primary-button" id="loginSubmit" type="submit">เข้าสู่ระบบ</button>
+          <label class="field"><span class="field-label">Username</span><input id="loginUser" type="text" placeholder="Enter your username" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+          <label class="field"><span class="field-label">Password</span><span class="password-wrap"><input id="loginPassword" type="password" placeholder="Enter your password" autocomplete="current-password" required><button class="password-toggle" type="button" id="togglePassword" aria-label="Show password" onclick="event.preventDefault();var p=document.getElementById('loginPassword');var show=p.type==='password';p.type=show?'text':'password';this.setAttribute('aria-label',show?'Hide password':'Show password');this.setAttribute('title',show?'Hide password':'Show password');"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M2.5 12s3.3-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.3 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.7"/></svg></button></span></label>
+          <div class="login-options"><label class="check-label"><input type="checkbox" id="rememberLogin" checked> Remember me</label></div>
+          <button class="primary-button" id="loginSubmit" type="submit">Sign In</button>
           <p id="loginError" class="login-error" aria-live="polite"></p>
         </form>
         <div class="login-card-footer">MR.TOM ENGINEERING COMPANY LIMITED</div>
@@ -4234,18 +4234,18 @@
         body: JSON.stringify({ refresh_token: refreshToken })
       });
       const data = await response.json().catch(() => ({}));
-      if (!response.ok || !data.access_token || !data.refresh_token) throw new Error(data.msg || data.message || "Session หมดอายุ กรุณาเข้าสู่ระบบใหม่");
+      if (!response.ok || !data.access_token || !data.refresh_token) throw new Error(data.msg || data.message || "Your session has expired. Please sign in again.");
       return data;
     }
     async function validateAuthSession(session) {
       const response = await fetch(SUPABASE_PROJECT_URL + "/auth/v1/user", {
         headers: { "apikey": SUPABASE_PUBLISHABLE_KEY, "Authorization": "Bearer " + session.access_token }
       });
-      if (!response.ok) throw new Error("Session ไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่");
+      if (!response.ok) throw new Error("Invalid session. Please sign in again.");
       return await response.json();
     }
     async function uploadProjectFile(file, projectId, documentType) {
-      if (!supabaseSession?.access_token) throw new Error("ไม่พบ Session กรุณาเข้าสู่ระบบใหม่");
+      if (!supabaseSession?.access_token) throw new Error("No session found. Please sign in again.");
       if (!file || !file.size) return null;
       if (file.size > 20 * 1024 * 1024) throw new Error("ไฟล์มีขนาดเกิน 20 MB");
       // Use a strictly ASCII object key; keep the original filename only as display metadata.
@@ -4338,7 +4338,7 @@
       try { localStorage.setItem('project-hub-profiles', JSON.stringify(profiles)); localStorage.setItem('project-hub-users', JSON.stringify(users)); } catch (e) { /* cloud data remains available in memory */ }
     }
     async function callTeamAdminFunction(payload) {
-      if (!supabaseSession?.access_token) throw new Error("ไม่พบ Session กรุณาเข้าสู่ระบบใหม่");
+      if (!supabaseSession?.access_token) throw new Error("No session found. Please sign in again.");
       const response = await fetch(SUPABASE_PROJECT_URL + "/functions/v1/team_admin", {
         method: "POST",
         headers: {
@@ -5327,15 +5327,15 @@
       const errorBox = document.getElementById("loginError");
       const submitButton = document.getElementById("loginSubmit");
       if (!username) {
-        errorBox.textContent = "กรุณากรอก Username";
+        errorBox.textContent = "Please enter your username.";
         loginSelect.focus(); return;
       }
       if (!password) {
-        errorBox.textContent = "กรุณากรอกรหัสผ่าน";
+        errorBox.textContent = "Please enter your password.";
         document.getElementById("loginPassword").focus(); return;
       }
       submitButton.disabled = true;
-      submitButton.textContent = "กำลังเข้าสู่ระบบ...";
+      submitButton.textContent = "Signing in...";
       try {
         const response = await fetch(LOGIN_FUNCTION_URL, {
           method: "POST",
@@ -5347,7 +5347,7 @@
         });
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.success || !result.session?.access_token) {
-          throw new Error(result.error || "Username หรือ Password ไม่ถูกต้อง");
+          throw new Error(result.error || "Incorrect username or password.");
         }
         supabaseSession = result.session;
         if (document.getElementById("rememberLogin")?.checked) {
@@ -5362,7 +5362,7 @@
         errorBox.textContent = "";
       } catch (error) {
         supabaseSession = null;
-        errorBox.textContent = error.message || "เข้าสู่ระบบไม่สำเร็จ";
+        errorBox.textContent = error.message || "Sign-in failed. Please try again.";
       } finally {
         submitButton.disabled = false;
         submitButton.textContent = "เข้าสู่ระบบ";
@@ -5457,7 +5457,7 @@
         const lastUser = localStorage.getItem("project-hub-last-user");
         if (lastUser) loginSelect.value = lastUser;
         setAuthScreenVisibility(false);
-        showLoginMessage("เข้าสู่ระบบด้วยบัญชี Supabase ขององค์กร", false);
+        showLoginMessage("Sign in with your organization account.", false);
         render();
       } catch (error) {
         clearAuthSession();
@@ -5466,7 +5466,7 @@
         setAuthScreenVisibility(false);
         const lastUser = localStorage.getItem("project-hub-last-user");
         if (lastUser) loginSelect.value = lastUser;
-        showLoginMessage("Session หมดอายุหรือไม่ถูกต้อง กรุณาเข้าสู่ระบบใหม่", true);
+        showLoginMessage("Your session has expired or is invalid. Please sign in again.", true);
       } finally {
         document.body.classList.remove("auth-loading");
         if (button) { button.disabled = false; button.textContent = "เข้าสู่ระบบ"; }
