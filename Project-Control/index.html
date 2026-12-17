@@ -4739,6 +4739,47 @@ body:has(#modalRoot .project-detail-modal),
     }
     .content-wrap { position:relative; }
 
+
+    /* GLOBAL READABILITY PASS — slightly larger typography on every application page */
+    body:not(.auth-loading) { font-size:17px !important; line-height:1.7 !important; }
+    .sidebar .nav-item { font-size:16px !important; line-height:1.5 !important; }
+    .workspace-label { font-size:14px !important; }
+    .breadcrumbs { font-size:15px !important; }
+    .page-heading h1, .standard-page-heading h1,
+    .page-title, .content-title { font-size:32px !important; line-height:1.3 !important; }
+    .welcome-row h1 { font-size:clamp(38px,3vw,46px) !important; line-height:1.22 !important; }
+    .welcome-row p { font-size:19px !important; line-height:1.75 !important; }
+    .standard-page-heading p, .page-heading p { font-size:17px !important; line-height:1.7 !important; }
+    .standard-page-eyebrow, .document-page-eyebrow { font-size:13px !important; }
+    .standard-page-badge, .document-page-type { font-size:14px !important; }
+    .panel-header h2, .document-library-heading h2,
+    .section-heading, .card-heading, .page-section-title { font-size:21px !important; line-height:1.45 !important; }
+    .panel-header p, .document-library-heading p { font-size:15px !important; line-height:1.7 !important; }
+    .metric-top, .metric-label, .document-overview-label,
+    .document-version-info p, .project-info small, .member-card small,
+    .activity-time, .muted, .page-description { font-size:14px !important; line-height:1.65 !important; }
+    .metric-value strong, .document-overview-card > strong { font-size:30px !important; }
+    .solid-button, .outline-button, .filter-chip, .doc-button,
+    .member-edit, .member-delete, .owner-add-button,
+    [data-add-member], .search-box input { font-size:15px !important; line-height:1.5 !important; }
+    .project-title, .project-title-row strong, .document-project-title,
+    .document-version-info > strong, .member-top strong,
+    .activity-copy strong { font-size:16px !important; line-height:1.55 !important; }
+    .project-meta, .project-subtitle, .member-top span,
+    .document-version-info > p, .document-overview-card small,
+    .activity-copy { font-size:14px !important; line-height:1.65 !important; }
+    input, select, textarea { font-size:15px !important; }
+    @media(max-width:700px) {
+      body:not(.auth-loading) { font-size:15px !important; }
+      .page-heading h1, .standard-page-heading h1, .page-title, .content-title { font-size:27px !important; }
+      .welcome-row h1 { font-size:32px !important; }
+      .welcome-row p, .standard-page-heading p, .page-heading p { font-size:15px !important; }
+      .panel-header h2, .document-library-heading h2,
+      .section-heading, .card-heading, .page-section-title { font-size:19px !important; }
+      .metric-value strong, .document-overview-card > strong { font-size:26px !important; }
+      .sidebar .nav-item { font-size:15px !important; }
+    }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
