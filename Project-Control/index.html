@@ -5065,7 +5065,7 @@
     }
     async function renameDocumentFolder(folderPath) {
       const oldName=folderPath.split("/").pop();
-      const entered=prompt("Enter the new folder name:",oldName);
+      const entered=await showDocumentDialog({title:"Rename folder",message:"Enter a new name for this folder.",label:"New folder name",value:oldName,icon:"✎"});
       if(entered===null)return;
       const newName=entered.trim();
       if(!newName||newName==="."||newName===".."||/[\\/]/.test(newName)){showToast("Enter a valid folder name.");return;}
