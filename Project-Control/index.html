@@ -4863,6 +4863,46 @@
       }).join("");
       return '<section class="panel status-chart-panel"><div class="panel-header"><div><h2>จำนวนโครงการตามสถานะ</h2><p>ภาพรวมโครงการในแต่ละขั้นตอนการทำงาน</p></div><span class="chart-total">' + projects.length + ' โครงการ</span></div>' + (projects.length ? '<div class="status-chart-grid">' + rows + '</div>' : '<p class="chart-empty">ยังไม่มีข้อมูลโครงการสำหรับแสดง</p>') + '</section>';
     }
+    function projectDocumentHistory(project,type){
+      const currentKey=type==="quotation"?"quotationAttachment":"poAttachment";
+      const historyKey=type==="quotation"?"quotationHistory":"poHistory";
+      const history=Array.isArray(project[historyKey])?project[historyKey].slice():[];
+      const current=project[currentKey];
+      if(current&&!history.some(item=>item.path&&item.path===current.path))history.push({...current,uploadedAt:current.uploadedAt||null,uploadedBy:current.uploadedBy||"ไม่ระบุ"});
+      return history.sort((a,b)=>new Date(a.uploadedAt||0)-new Date(b.uploadedAt||0));
+    }
+    function projectDocumentPage(type){
+      const isQuote=type==="quotation",title=isQuote?"Quotation":"Purchase Order",label=isQuote?"ใบเสนอราคา":"ใบสั่งซื้อ (PO)",currentKey=isQuote?"quotationAttachment":"poAttachment";
+      const rows=[];
+      projects.forEach(project=>projectDocumentHistory(project,type).forEach((file,index)=>rows.push({project,file,index,isLatest:!!project[currentKey]&&project[currentKey].path===file.path})));
+      rows.sort((a,b)=>new Date(b.file.uploadedAt||0)-new Date(a.file.uploadedAt||0));
+      const options=projects.slice().sort((a,b)=>String(a.title||"").localeCompare(String(b.title||""),"th")).map(p=>'<option value="'+esc(p.id)+'">'+esc(p.title)+'</option>').join("");
+      const list=rows.length?rows.map(row=>{
+        const date=row.file.uploadedAt?new Date(row.file.uploadedAt).toLocaleString("th-TH"):"ไม่ระบุวันที่";
+        return '<article class="panel" style="padding:14px 18px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div style="min-width:0;flex:1"><strong>'+esc(row.project.title)+'</strong><p style="margin:4px 0;color:#718096;font-size:13px">'+esc(row.file.name||label)+' · '+esc(date)+'</p><small>เวอร์ชัน '+(row.index+1)+(row.isLatest?' · <b style="color:#16804a">ฉบับล่าสุด</b>':' · ประวัติเดิม')+'</small></div><button class="outline-button" type="button" data-project-doc-download="'+esc(row.project.id)+'" data-project-doc-type="'+type+'" data-project-doc-index="'+row.index+'">ดาวน์โหลด</button></div></article>';
+      }).join(""):'<div class="panel" style="padding:28px;text-align:center;color:#8290a3">ยังไม่มี'+label+'ที่เชื่อมกับ Project</div>';
+      return '<div class="page-heading"><h1>'+title+'</h1><p>เอกสารเชื่อมโยงกับ Project พร้อมเก็บประวัติทุกเวอร์ชัน</p></div><section class="panel" style="padding:18px;margin-bottom:18px"><div class="panel-header"><div><h2>อัปโหลด'+label+'</h2><p>เลือกโครงการ แล้วแนบเอกสาร ระบบจะเชื่อมกลับไปยังหน้า Project อัตโนมัติ</p></div></div><div class="form-grid"><label class="field"><span class="field-label">เลือก Project</span><select id="linkedDocProject"><option value="">เลือกโครงการ</option>'+options+'</select></label><label class="field"><span class="field-label">เลือกไฟล์</span><input id="linkedDocFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"></label></div><div style="display:flex;justify-content:flex-end;margin-top:14px"><button class="solid-button" id="linkedDocUpload" data-doc-type="'+type+'" type="button">อัปโหลด'+label+'</button></div><p id="linkedDocError" class="profile-error" aria-live="polite"></p></section><section class="panel" style="padding:18px"><div class="panel-header"><div><h2>รายการ'+label+'</h2><p>'+rows.length+' เวอร์ชัน · เรียงจากรายการล่าสุด</p></div></div>'+list+'</section>';
+    }
+    async function uploadLinkedProjectDocument(type){
+      const projectId=document.getElementById("linkedDocProject").value,input=document.getElementById("linkedDocFile"),button=document.getElementById("linkedDocUpload"),error=document.getElementById("linkedDocError");
+      const project=projects.find(item=>String(item.id)===String(projectId)),file=input.files&&input.files[0];
+      if(!project){error.textContent="กรุณาเลือก Project";return;}if(!file){error.textContent="กรุณาเลือกไฟล์";return;}
+      button.disabled=true;error.textContent="";
+      try{
+        const uploaded=await uploadProjectFile(file,project.id,type);uploaded.uploadedAt=new Date().toISOString();uploaded.uploadedBy=currentUser;
+        const historyKey=type==="quotation"?"quotationHistory":"poHistory",currentKey=type==="quotation"?"quotationAttachment":"poAttachment";
+        project[historyKey]=projectDocumentHistory(project,type);project[historyKey].push(uploaded);project[currentKey]=uploaded;project.updatedAt=uploaded.uploadedAt;
+        if(type==="po"&&project.status==="อยู่ในช่วงเสนอราคา")project.status="ได้รับ PO แล้ว";
+        if(!saveData())throw new Error("บันทึกข้อมูลโครงการไม่สำเร็จ");
+        addActivity(currentUser,'อัปโหลด'+(type==="quotation"?"ใบเสนอราคา":"ใบสั่งซื้อ (PO)")+' ให้ <strong>'+esc(project.title)+'</strong>');
+        render();showToast("เชื่อมเอกสารกับ Project เรียบร้อยแล้ว");
+      }catch(err){error.textContent=err.message||"อัปโหลดเอกสารไม่สำเร็จ";button.disabled=false;}
+    }
+    async function downloadLinkedProjectDocument(projectId,type,index){
+      const project=projects.find(item=>String(item.id)===String(projectId));if(!project)return;
+      const file=projectDocumentHistory(project,type)[index];if(!file)return;
+      const url=await getProjectFileUrl(file);if(!url)throw new Error("ไม่สามารถสร้างลิงก์ดาวน์โหลดได้");window.open(url,"_blank","noopener");
+    }
     function renderOverview() {
       const isQuotation = currentView === "quotation";
       const isProjects = currentView === "projects";
@@ -4870,15 +4910,13 @@
       const filterLabels = ["ทั้งหมด", "วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"];
       const filterRow = '<div class="filter-row">' + filterLabels.map(function(label) { const count = label === "ทั้งหมด" ? projects.length : projects.filter(project => project.status === label).length; return '<button class="filter-chip ' + (currentFilter === label ? 'active' : '') + '" data-filter="' + label + '">' + label + ' <span class="filter-count">' + count + '</span></button>'; }).join("") + '</div>';
       const projectPanel = '<section class="panel"><div class="panel-header"><div><h2>' + (isQuotation ? 'Quotation' : 'รายการโปรเจ็กต์') + '</h2><p>' + (isQuotation ? 'รายการโปรเจ็กต์ที่อยู่ในช่วงเสนอราคา' : 'อัปเดตล่าสุดจากสมาชิกในทีม') + '</p></div></div>' + (isQuotation ? '' : filterRow) + '<div id="projectList" class="project-list">' + projectRows(rows) + '</div></section>';
-      if (isQuotation) return '<div class="page-heading"><h1>Quotation</h1></div>';
+      if (isQuotation) return projectDocumentPage("quotation");
       if (isProjects) {
         return '<div class="page-heading"><h1>Project</h1></div><div class="welcome-actions project-page-actions"><button class="solid-button" id="newProjectButton">Add New Project</button></div>' + projectPanel;
       }
       return '<div class="welcome-row"><div><div class="welcome-kicker">MR.TOM ENGINEERING - PROJECT CONTROL</div><h1>Overview Project</h1><p>ติดตามสถานะ ความคืบหน้า ของงาน Project</p></div></div>' + metricMarkup() + statusChartMarkup();
     }
-    function renderPurchaseOrder() {
-      return '<div class="page-heading"><h1>Purchase Order</h1></div>';
-    }
+    function renderPurchaseOrder() { return projectDocumentPage("po"); }
     let documentCurrentPath = "";
     function renderDocuments() {
       const parts = documentCurrentPath ? documentCurrentPath.split("/") : [];
@@ -5723,7 +5761,7 @@
         try { localStorage.setItem("project-hub-filter", currentFilter); } catch (error) { /* keep filter for this session */ }
         render(); return;
       }
-      if (e.target.closest("#newProjectButton")) { showNewProjectModal(); return; }
+      const linkedUpload=e.target.closest("#linkedDocUpload"); if(linkedUpload){uploadLinkedProjectDocument(linkedUpload.dataset.docType).catch(error=>showToast(error.message));return;}\n      const linkedDownload=e.target.closest("[data-project-doc-download]"); if(linkedDownload){downloadLinkedProjectDocument(linkedDownload.dataset.projectDocDownload,linkedDownload.dataset.projectDocType,Number(linkedDownload.dataset.projectDocIndex)).catch(error=>showToast(error.message));return;}\n      if (e.target.closest("#newProjectButton")) { showNewProjectModal(); return; }
       if (e.target.closest("#activityJump")) { setView("activity"); return; }
       const menu = e.target.closest("[data-project-menu]");
       if (menu) { e.stopPropagation(); showProjectDetail(menu.dataset.projectMenu); return; }
