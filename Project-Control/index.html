@@ -5783,10 +5783,11 @@ body:has(#modalRoot .project-detail-modal),
     }
     function disconnectGoogleDrive() {
       if(googleDriveAccessToken&&window.google&&google.accounts&&google.accounts.oauth2)google.accounts.oauth2.revoke(googleDriveAccessToken,function(){});
-      googleDriveAccessToken="";googleDriveTokenExpiresAt=0;googleDriveRootFolderId="";try{sessionStorage.removeItem("mrtom_gdrive_root_id");}catch(error){}render();showToast("ตัดการเชื่อมต่อ Google Drive แล้ว");
+      googleDriveAccessToken="";googleDriveTokenExpiresAt=0;googleDriveRootFolderId="";googleDriveFolderStack=[];googleDriveFolderNames=[];try{sessionStorage.removeItem("mrtom_gdrive_root_id");}catch(error){}render();showToast("ตัดการเชื่อมต่อ Google Drive แล้ว");
     }
     let documentCurrentPath = "";
     let googleDriveFolderStack = [];
+    let googleDriveFolderNames = [];
     async function googleDriveListChildren(parentId) {
       const q=encodeURIComponent("'"+parentId+"' in parents and trashed=false");
       const data=await googleDriveApi("files?q="+q+"&pageSize=1000&orderBy=folder,name&fields=files(id,name,mimeType,size,modifiedTime,parents)");
@@ -5812,8 +5813,8 @@ body:has(#modalRoot .project-detail-modal),
       await googleDriveApi("files/"+fileId,{method:"DELETE"});
     }
     function renderDocuments() {
-      const parts = documentCurrentPath ? documentCurrentPath.split("/") : [];
-      const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).join("/")) + '">' + esc(decodeDocumentFolderSegment(part)) + '</button>';})).join("");
+      const parts = googleDriveAccessToken ? googleDriveFolderNames : (documentCurrentPath ? documentCurrentPath.split("/") : []);
+      const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).map(function(_,i){return i;}).join("/")) + '">' + esc(googleDriveAccessToken?part:decodeDocumentFolderSegment(part)) + '</button>';})).join("");
       return pageHeadingMarkup("Document Library", "จัดระเบียบและจัดการเอกสารของบริษัทภายในโฟลเดอร์") +
         '<section class="panel page-panel"><div class="panel-header"><div><h2>File Manager</h2><p>พื้นที่จัดเก็บเอกสารส่วนกลาง</p></div><span class="status" id="docItemCount">Loading...</span></div>' +
         '<div style="padding:0 18px 18px"><div class="doc-toolbar"><div class="doc-breadcrumb">' + crumbs + '</div><div class="doc-actions"><button class="doc-button" type="button" id="docConnectGoogleDrive">'+(googleDriveAccessToken?"Disconnect Google Drive":"Connect Google Drive")+'</button><button class="doc-button" type="button" id="docNewFolder">New Folder</button><button class="doc-button primary" type="button" id="docUploadButton">Upload Files</button><input class="doc-hidden-input" type="file" id="docFileInput" multiple></div></div>' +
@@ -6695,8 +6696,8 @@ body:has(#modalRoot .project-detail-modal),
       }
       const docRename=e.target.closest("[data-doc-rename]"); if(docRename){docRename.closest(".doc-folder-menu").hidden=true;renameDocumentFolder(docRename.dataset.docRename).catch(function(error){showToast(error.message);});return;}
       const docFolderDelete=e.target.closest("[data-doc-folder-delete]"); if(docFolderDelete){deleteDocumentFolder(docFolderDelete.dataset.docFolderDelete).catch(function(error){showToast(error.message);});return;}
-      const docOpen=e.target.closest("[data-doc-open]"); if(docOpen){if(googleDriveAccessToken){googleDriveFolderStack.push(docOpen.dataset.docOpen);}else{documentCurrentPath+=(documentCurrentPath?"/":"")+docOpen.dataset.docOpen;}render();loadDocumentFolder();return;}
-      const docPath=e.target.closest("[data-doc-path]"); if(docPath){if(googleDriveAccessToken){const depth=(docPath.dataset.docPath||"").split("/").filter(Boolean).length;googleDriveFolderStack=googleDriveFolderStack.slice(0,depth);}else{documentCurrentPath=docPath.dataset.docPath||"";}render();loadDocumentFolder();return;}
+      const docOpen=e.target.closest("[data-doc-open]"); if(docOpen){if(googleDriveAccessToken){googleDriveFolderStack.push(docOpen.dataset.docOpen);googleDriveFolderNames.push(docOpen.closest(".doc-folder-card").querySelector(".doc-folder-meta strong").textContent);}else{documentCurrentPath+=(documentCurrentPath?"/":"")+docOpen.dataset.docOpen;}render();loadDocumentFolder();return;}
+      const docPath=e.target.closest("[data-doc-path]"); if(docPath){if(googleDriveAccessToken){const depth=(docPath.dataset.docPath||"").split("/").filter(Boolean).length;googleDriveFolderStack=googleDriveFolderStack.slice(0,depth);googleDriveFolderNames=googleDriveFolderNames.slice(0,depth);}else{documentCurrentPath=docPath.dataset.docPath||"";}render();loadDocumentFolder();return;}
       const docDownload=e.target.closest("[data-doc-download]"); if(docDownload){downloadDocumentFile(docDownload.dataset.docDownload,docDownload.dataset.docFilename).catch(function(error){showToast(error.message);});return;}
       const docDelete=e.target.closest("[data-doc-delete]"); if(docDelete){deleteDocumentFile(docDelete.dataset.docDelete).catch(function(error){showToast(error.message);});return;}
       if (e.target.closest("[data-add-member]")) { showAddMemberModal(); return; }
