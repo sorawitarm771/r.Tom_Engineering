@@ -48,7 +48,6 @@ Deno.serve(async (req) => {
     const action = String(body.action || "");
 
     if (action === "exchange_code") {
-      if (req.headers.get("X-Requested-With") !== "XmlHttpRequest") return json({ error: "Invalid authorization request." }, 400);
       const code = String(body.code || "");
       if (!code) return json({ error: "Authorization code is required." }, 400);
 
