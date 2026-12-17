@@ -4516,6 +4516,104 @@ body:has(#modalRoot .project-detail-modal),
       text-align: left !important;
     }
   
+
+    /* GLOBAL TYPOGRAPHY SYSTEM — consistent hierarchy across every page */
+    :root {
+      --font-ui: "Leelawadee UI", "Noto Sans Thai", "Tahoma", "Segoe UI", sans-serif;
+      --heading-ink: #17243b;
+      --body-ink: #34445c;
+      --body-muted: #718096;
+    }
+    html, body, button, input, select, textarea {
+      font-family: var(--font-ui) !important;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    body {
+      color: var(--body-ink);
+      font-size: 15px !important;
+      line-height: 1.65 !important;
+      font-weight: 400;
+    }
+    /* Primary page titles: one consistent size, weight and baseline */
+    .page-heading h1,
+    .welcome-row h1,
+    .page-title,
+    .content-title {
+      color: var(--heading-ink);
+      font-size: clamp(25px, 1.9vw, 30px) !important;
+      font-weight: 800 !important;
+      letter-spacing: -.45px !important;
+      line-height: 1.35 !important;
+      margin-top: 0;
+    }
+    .welcome-row h1 { color: #fff !important; }
+    .page-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      min-width: 0;
+    }
+    .page-heading > div { min-width: 0; }
+    .page-heading p,
+    .welcome-row p {
+      font-size: 15px !important;
+      font-weight: 400 !important;
+      line-height: 1.7 !important;
+    }
+    /* Section headings */
+    .panel-header h2,
+    .document-library-heading h2,
+    .section-heading,
+    .card-heading,
+    .page-section-title {
+      color: #20314b !important;
+      font-size: 19px !important;
+      font-weight: 750 !important;
+      letter-spacing: -.2px !important;
+      line-height: 1.45 !important;
+      margin: 0;
+    }
+    .panel-header p,
+    .document-library-heading p {
+      color: var(--body-muted);
+      font-size: 14px !important;
+      line-height: 1.65 !important;
+    }
+    /* Readable content and metadata */
+    .metric-top, .metric-label, .document-overview-label,
+    .document-version-info p, .project-info small,
+    .member-card small, .activity-time, .muted,
+    .page-description {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .metric-value strong,
+    .document-overview-card > strong {
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+    .nav-item, .solid-button, .outline-button, .filter-chip,
+    .search-box input, .field-label, .document-download-button {
+      font-size: 14px !important;
+      line-height: 1.45 !important;
+      font-weight: 600;
+    }
+    .welcome-kicker, .document-page-eyebrow {
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      letter-spacing: 1.1px !important;
+      line-height: 1.5 !important;
+    }
+    @media (max-width: 700px) {
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .page-heading h1, .welcome-row h1 { font-size: 24px !important; }
+      .panel-header h2, .document-library-heading h2 { font-size: 18px !important; }
+      body { font-size: 14px !important; }
+    }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
