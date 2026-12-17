@@ -5083,7 +5083,8 @@
       if(!response.ok)throw new Error(data.message||data.error||("Could not move "+sourcePath));
     }
     async function renameDocumentFolder(folderPath) {
-      const oldStorageName=folderPath.split("/").pop();\n      const oldName=decodeDocumentFolderSegment(oldStorageName);
+      const oldStorageName=folderPath.split("/").pop();
+      const oldName=decodeDocumentFolderSegment(oldStorageName);
       const entered=await showDocumentDialog({title:"Rename folder",message:"Enter a new name for this folder.",label:"New folder name",value:oldName,icon:"✎"});
       if(entered===null)return;
       const newName=entered.trim();
