@@ -5048,6 +5048,12 @@ body:has(#modalRoot .project-detail-modal),
       .doc-file-actions{width:100%;padding-left:51px;flex-direction:row}
     }
 
+
+    /* Koh Larn HMI viewport — source screen runs as an isolated page */
+    .koh-larn-hmi-host{width:100%;height:calc(100vh - 112px);min-height:540px;overflow:hidden;border:1px solid #cbd3dc;border-radius:10px;background:#e5e7eb}
+    .koh-larn-hmi-frame{display:block;width:100%;height:100%;border:0;background:#e5e7eb}
+    @media(max-width:760px){.koh-larn-hmi-host{height:calc(100vh - 150px);min-height:560px;border-radius:7px}}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6287,163 +6293,9 @@ body:has(#modalRoot .project-detail-modal),
       showToast("File deleted."); await loadDocumentFolder();
     }
     function renderMonitor() {
-      window.kohLarnSetTab = function(tab) {
-        document.querySelectorAll("[data-kl-panel]").forEach(function(panel){panel.hidden=panel.dataset.klPanel!==tab;});
-        document.querySelectorAll("[data-kl-tab]").forEach(function(button){button.classList.toggle("active",button.dataset.klTab===tab);});
-        const title=document.getElementById("klScreenTitle");
-        if(title){const names={flow:"Process Overview",operate:"Operation Control",instrument:"Instrument Status",trend:"Trend Chart",alarm:"Alarm History"};title.textContent=names[tab]||"Process Overview";}
-      };
-      window.kohLarnToggle = function(button) {
-        if(!button)return;
-        const on=button.dataset.state!=="on";
-        button.dataset.state=on?"on":"off";
-        button.classList.toggle("is-on",on);
-        button.querySelector("b").textContent=on?"RUN":"STOP";
-      };
-      const instruments=[["T1","Primary Chamber","896","°C","Normal"],["T2","Primary Outlet","795","°C","Normal"],["T3","Primary Zone","600","°C","Normal"],["T4","Secondary Chamber","900","°C","Normal"],["T5","Secondary Outlet","809","°C","Normal"],["T6","Flue Gas","500","°C","Normal"],["T8","Quench Outlet","400","°C","Normal"],["T9","Scrubber Outlet","290","°C","Normal"],["T10","Stack Inlet","135","°C","Normal"],["P1","Primary Air Pressure","-0.07","kPa","Normal"],["P3","Chamber Pressure","-0.12","kPa","Normal"],["O2","Oxygen","16.9","%","Normal"]];
-      const instrumentRows=instruments.map(function(row){return '<tr><td><strong>'+row[0]+'</strong></td><td>'+row[1]+'</td><td class="kl-value">'+row[2]+' <small>'+row[3]+'</small></td><td><span class="kl-normal">'+row[4]+'</span></td></tr>';}).join("");
-      const controlRows=["Screw Feeder","No.1 Rotary Valve","No.2 Rotary Valve","Primary Air Fan","Secondary Air Fan","Induced Draft Fan","Circulating Water Pump","Quench Water Pump","Cooling Tower","Activated Carbon Feeder","Lime Feeder"].map(function(name,i){return '<div class="kl-control-row"><span>'+name+'</span><button type="button" class="kl-run-toggle '+(i===0||i===3||i===4||i===5||i===6||i===7||i===8||i===9?'is-on':'')+'" data-state="'+(i===0||i===3||i===4||i===5||i===6||i===7||i===8||i===9?'on':'off')+'" onclick="kohLarnToggle(this)"><i></i><b>'+(i===0||i===3||i===4||i===5||i===6||i===7||i===8||i===9?'RUN':'STOP')+'</b></button></div>';}).join("");
-      return pageHeadingMarkup("Koh Larn Monitor", "ระบบแสดงภาพรวมกระบวนการและติดตามสถานะเครื่องจักร")+
-      '<section class="kl-hmi">'+
-        '<header class="kl-hmi-header"><div class="kl-brand"><span class="kl-brand-icon">KL</span><div><strong>KOH LARN WASTE INCINERATOR</strong><small>RDF GASIFICATION · PROCESS CONTROL SYSTEM</small></div></div><div class="kl-header-center"><strong>ระบบเตาเผาขยะ RDF Gasification — เกาะล้าน</strong><small>Mr. Tom Engineering · Line 1</small></div><div class="kl-header-right"><span class="kl-demo-badge"><i></i> DEMO / SIMULATION</span><span class="kl-clock" id="klClock">--:--:--</span></div></header>'+
-        '<div class="kl-warning"><strong>SIMULATION MODE</strong><span>หน้าจอนี้เป็นต้นแบบจำลองเพื่อแสดงผลและทดสอบ UI เท่านั้น ยังไม่ได้เชื่อมต่อ PLC, Sensor หรือระบบควบคุมเครื่องจักรจริง</span></div>'+
-        '<div class="kl-summary"><div><span>Plant Status</span><strong class="kl-status-running"><i></i> Monitoring Demo</strong></div><div><span>Operation Mode</span><strong>Manual / Demo</strong></div><div><span>Active Equipment</span><strong>08 <small>/ 11</small></strong></div><div><span>Active Alarms</span><strong class="kl-zero">00</strong></div><div><span>Last Update</span><strong id="klLastUpdate">--:--:--</strong></div></div>'+
-        '<div class="kl-main-grid"><aside class="kl-side-panel"><div class="kl-panel-title"><div><strong>Equipment Control</strong><small>สถานะจำลองอุปกรณ์</small></div><span>LINE 1</span></div><div class="kl-control-list">'+controlRows+'</div><div class="kl-side-note">หมายเหตุ: ปุ่มควบคุมเป็นเพียงการเปลี่ยนสถานะบนหน้าจอ ไม่ส่งคำสั่งไปยังอุปกรณ์จริง</div></aside>'+
-        '<main class="kl-process-area"><div class="kl-process-head"><div><strong id="klScreenTitle">Process Overview</strong><small>Process flow diagram · RDF Gasification & Flue Gas Treatment</small></div><span class="kl-live-pill"><i></i> DEMO DATA</span></div>'+
-        '<div class="kl-tab-panel" data-kl-panel="flow"><div class="kl-flow-scroll"><svg class="kl-flow-svg" viewBox="0 0 1120 570" role="img" aria-label="Process flow diagram of RDF gasification plant"><defs><marker id="klArrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6" fill="#6d8797"/></marker><linearGradient id="klTank" x2="0" y2="1"><stop stop-color="#edf3f5"/><stop offset="1" stop-color="#cbd7dc"/></linearGradient></defs>'+
-        '<g fill="none" stroke="#78909c" stroke-width="5" marker-end="url(#klArrow)"><path d="M115 190H190"/><path d="M330 190H390"/><path d="M535 190H605"/><path d="M730 190H790"/><path d="M915 190H1000"/><path d="M460 290V370H650V290"/><path d="M850 290V390H1010V290"/></g>'+
-        '<g font-family="Arial,sans-serif" text-anchor="middle" fill="#304653"><rect x="25" y="140" width="90" height="100" rx="12" fill="#f3eadc" stroke="#b99b70" stroke-width="2"/><text x="70" y="180" font-size="14" font-weight="700">RDF</text><text x="70" y="202" font-size="12">Feeding</text>'+
-        '<rect x="190" y="120" width="140" height="140" rx="14" fill="url(#klTank)" stroke="#718995" stroke-width="2"/><path d="M205 205H315" stroke="#c47b3e" stroke-width="8"/><text x="260" y="155" font-size="15" font-weight="700">Gasifier</text><text x="260" y="180" font-size="12">Primary Chamber</text><text x="260" y="235" font-size="12">T1 · 896 °C</text>'+
-        '<rect x="390" y="120" width="145" height="140" rx="14" fill="url(#klTank)" stroke="#718995" stroke-width="2"/><path d="M405 205H520" stroke="#d68c35" stroke-width="8"/><text x="462" y="155" font-size="15" font-weight="700">2nd Chamber</text><text x="462" y="180" font-size="12">Secondary Burner</text><text x="462" y="235" font-size="12">T4 · 900 °C</text>'+
-        '<rect x="605" y="120" width="125" height="140" rx="14" fill="#e8f2f8" stroke="#6994b0" stroke-width="2"/><path d="M620 205H715" stroke="#5b9fc4" stroke-width="8"/><text x="667" y="160" font-size="15" font-weight="700">Quench</text><text x="667" y="183" font-size="12">Tower</text><text x="667" y="235" font-size="12">T8 · 400 °C</text>'+
-        '<rect x="790" y="120" width="125" height="140" rx="14" fill="#e8f2f8" stroke="#6994b0" stroke-width="2"/><path d="M805 205H900" stroke="#5b9fc4" stroke-width="8"/><text x="852" y="160" font-size="15" font-weight="700">Scrubber</text><text x="852" y="183" font-size="12">Gas Treatment</text><text x="852" y="235" font-size="12">T9 · 290 °C</text>'+
-        '<rect x="1000" y="120" width="95" height="140" rx="14" fill="#e9edf0" stroke="#718995" stroke-width="2"/><path d="M1047 135V215" stroke="#78838c" stroke-width="9"/><text x="1047" y="235" font-size="12" font-weight="700">Stack</text>'+
-        '<rect x="370" y="370" width="180" height="105" rx="12" fill="#f1f3f4" stroke="#87949c" stroke-width="2"/><text x="460" y="410" font-size="14" font-weight="700">Bag Filter</text><text x="460" y="435" font-size="12">Dust Collection</text>'+
-        '<rect x="650" y="370" width="180" height="105" rx="12" fill="#eaf4ed" stroke="#6b9b79" stroke-width="2"/><text x="740" y="410" font-size="14" font-weight="700">Activated Carbon</text><text x="740" y="435" font-size="12">Chemical Dosing</text>'+
-        '<rect x="30" y="370" width="145" height="105" rx="12" fill="#edf4fa" stroke="#7d9db6" stroke-width="2"/><text x="102" y="410" font-size="14" font-weight="700">Primary Air Fan</text><text x="102" y="435" font-size="12">P1 · -0.07 kPa</text>'+
-        '<rect x="870" y="370" width="180" height="105" rx="12" fill="#edf4fa" stroke="#7d9db6" stroke-width="2"/><text x="960" y="410" font-size="14" font-weight="700">Induced Draft Fan</text><text x="960" y="435" font-size="12">ID Fan · Running</text></g>'+
-        '<g fill="#627783" font-size="12" font-family="Arial,sans-serif"><text x="120" y="175">Solid fuel</text><text x="550" y="175">Flue gas</text><text x="940" y="175">Clean gas</text><text x="545" y="355">Dust / Ash</text><text x="740" y="505" text-anchor="middle">Gas cleaning and emission treatment</text></g></svg></div><div class="kl-legend"><span><i class="kl-leg-gas"></i> Flue Gas</span><span><i class="kl-leg-air"></i> Air</span><span><i class="kl-leg-water"></i> Water</span><span><i class="kl-leg-chem"></i> Chemical</span></div></div>'+
-        '<div class="kl-tab-panel" data-kl-panel="operate" hidden><div class="kl-tab-heading">Operation Control <small>Equipment status overview · Demo only</small></div><div class="kl-operation-grid">'+controlRows+'</div></div>'+
-        '<div class="kl-tab-panel" data-kl-panel="instrument" hidden><div class="kl-tab-heading">Instrument Status <small>ค่าตัวอย่างจากแบบจำลอง ไม่ใช่ค่าจาก Sensor จริง</small></div><div class="kl-table-wrap"><table class="kl-instrument-table"><thead><tr><th>TAG</th><th>DESCRIPTION</th><th>VALUE</th><th>STATUS</th></tr></thead><tbody>'+instrumentRows+'</tbody></table></div></div>'+
-        '<div class="kl-tab-panel" data-kl-panel="trend" hidden><div class="kl-tab-heading">Trend Chart <small>Illustrative trend · Sample data</small></div><div class="kl-trend-grid"><div class="kl-trend-card"><strong>Chamber Temperature · °C</strong><svg viewBox="0 0 500 190"><path d="M30 15V160H480M30 50H480M30 90H480M30 125H480" stroke="#e5ebef" fill="none"/><polyline points="30,140 80,125 130,112 180,95 230,82 280,75 330,66 380,58 430,62 480,48" fill="none" stroke="#d78a38" stroke-width="3"/><text x="32" y="180" fill="#87949c" font-size="11">08:00</text><text x="440" y="180" fill="#87949c" font-size="11">Now</text></svg></div><div class="kl-trend-card"><strong>System Pressure · kPa</strong><svg viewBox="0 0 500 190"><path d="M30 15V160H480M30 50H480M30 90H480M30 125H480" stroke="#e5ebef" fill="none"/><polyline points="30,80 80,88 130,78 180,91 230,85 280,95 330,82 380,89 430,78 480,84" fill="none" stroke="#4d91b4" stroke-width="3"/><text x="32" y="180" fill="#87949c" font-size="11">08:00</text><text x="440" y="180" fill="#87949c" font-size="11">Now</text></svg></div></div></div>'+
-        '<div class="kl-tab-panel" data-kl-panel="alarm" hidden><div class="kl-tab-heading">Alarm History <small>Demo alarm list</small></div><div class="kl-alarm-empty"><span>✓</span><strong>No active alarms</strong><p>ไม่มี Alarm ที่กำลังทำงานในข้อมูลตัวอย่าง</p></div></div>'+
-        '</main></div><footer class="kl-hmi-footer"><nav><button type="button" data-kl-tab="flow" class="active" onclick="kohLarnSetTab(&quot;flow&quot;)">Flow Chart</button><button type="button" data-kl-tab="operate" onclick="kohLarnSetTab(&quot;operate&quot;)">Operate</button><button type="button" data-kl-tab="instrument" onclick="kohLarnSetTab(&quot;instrument&quot;)">Instrument</button><button type="button" data-kl-tab="trend" onclick="kohLarnSetTab(&quot;trend&quot;)">Trend Chart</button><button type="button" data-kl-tab="alarm" onclick="kohLarnSetTab(&quot;alarm&quot;)">Alarm</button></nav><span>KOHLARN WASTE INCINERATOR · HMI CONCEPT</span></footer></section>'+
-      '<script> (function(){function tick(){var d=new Date();var t=d.toLocaleTimeString("th-TH",{hour12:false});var c=document.getElementById("klClock"),u=document.getElementById("klLastUpdate");if(c)c.textContent=t;if(u)u.textContent=t;}tick();if(window.klClockTimer)clearInterval(window.klClockTimer);window.klClockTimer=setInterval(tick,1000);})();<\/script>';
+      return '<section class="koh-larn-hmi-host" aria-label="Koh Larn HMI"><iframe class="koh-larn-hmi-frame" src="./koh-larn-hmi.html" title="Koh Larn RDF Gasification HMI" loading="eager" allow="fullscreen"></iframe></section>';
     }
-    function renderActivity() {
-      const clearButton = isAdminAccount(currentUser) ? '<button class="outline-button" type="button" data-clear-log>ล้างข้อมูล</button>' : "";
-      return pageHeadingMarkup("Activity Log", "ประวัติการใช้งานและกิจกรรมในระบบ") + '<section class="panel page-panel"><div class="panel-header"><div><h2>Activity History</h2><p>บันทึกเหตุการณ์ล่าสุดในระบบ</p></div><div class="team-head-actions"><span class="status">' + activity.length + ' รายการ</span>' + clearButton + '</div></div><div class="activity-page-list">' + activityMarkup(activity, true) + '</div></section>';
-    }
-    function clearActivityLog() {
-      if (!isAdminAccount(currentUser)) return;
-      if (!activity.length) { showToast("ไม่มี Log ให้ล้าง"); return; }
-      if (!window.confirm("ยืนยันลบ Log ทั้งหมดหรือไม่? การลบนี้ย้อนกลับไม่ได้")) return;
-      activity = [];
-      saveData();
-      render();
-      showToast("ล้าง Log ทั้งหมดแล้ว");
-    }
-    function renderTeam() {
-      const isAdmin = isAdminAccount(currentUser);
-      const addMemberAction = isAdmin ? '<button class="solid-button" type="button" data-add-member>เพิ่มสมาชิก</button>' : "";
-      const cards = users.map(function(user, i) {
-        const role = isAdminAccount(user) ? "ผู้ดูแลระบบ" : "สมาชิกทีม";
-        const tint = ["", "a2", "a3", "a4", "a5"][i % 5];
-        const profile = profiles[user] || {};
-        const detail = [(displayName(user) !== user ? user : ""), profile.jobTitle || role].filter(Boolean).join(" · ");
-        const deleteAction = !isAdmin || isAdminAccount(user) ? "" : '<button class="member-delete" type="button" data-delete-member="' + esc(user) + '">ลบสมาชิก</button>';
-        const editProfileAction = isAdmin || user === currentUser ? '<button class="member-edit" data-edit-profile="' + esc(user) + '">แก้ไขข้อมูลส่วนตัว</button>' : "";
-        return '<article class="member-card"><div class="member-top">' + avatarMarkup(user, tint) + '<div><strong>' + esc(displayName(user)) + '</strong><span>' + esc(detail) + '</span></div></div><div class="member-actions">' + editProfileAction + deleteAction + '</div></article>';
-      }).join("");
-      return pageHeadingMarkup("Team Members", "จัดการสมาชิกและข้อมูลผู้ใช้งานในระบบ") + '<section class="panel page-panel"><div class="panel-header"><div><h2>All Members</h2><p>แก้ไขชื่อที่แสดงและข้อมูลส่วนตัว โดยคงรหัสบัญชีเดิมไว้</p></div><div class="team-head-actions"><span class="status">' + users.length + ' สมาชิก</span>' + addMemberAction + '</div></div><div class="team-grid">' + cards + '</div></section>';
-    }
-    function nextMemberId() {
-      let highest = Math.max(10, ...users.map(user => { const match = user.match(/^MrTom(\d+)$/); return match ? Number(match[1]) : 0; }));
-      try { highest = Math.max(highest, Number(localStorage.getItem("project-hub-next-member-number")) - 1 || 0); } catch (error) { /* use the current account list */ }
-      return "MrTom" + (highest + 1);
-    }
-    function refreshLoginOptions(selectedUser) {
-      // Username is entered manually; preserve the text field instead of rebuilding a dropdown.
-      if (typeof selectedUser === "string" && selectedUser) loginSelect.value = selectedUser;
-    }
-    function showAddMemberModal() {
-      if (!isAdminAccount(currentUser)) return;
-      const newId = nextMemberId();
-      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มสมาชิกทีม</h2><p>สร้างบัญชีใหม่สำหรับใช้งานระบบ</p></div><button class="icon-button" id="closeModal" aria-label="ปิด"><svg class="centered-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><form id="addMemberForm" class="modal-body"><div class="form-grid"><div class="field full"><span class="field-label">รหัสบัญชีใหม่</span><div class="profile-id">' + esc(newId) + '</div></div><label class="field full"><span class="field-label">ชื่อที่แสดง</span><input name="displayName" required maxlength="60" value="' + esc(newId) + '"></label><label class="field full"><span class="field-label">ตำแหน่ง / แผนก</span><input name="jobTitle" maxlength="60" placeholder="เช่น วิศวกรโครงการ"></label><label class="field full"><span class="field-label">ตั้งรหัสผ่าน</span><input name="newPassword" type="password" minlength="8" required placeholder="กำหนดรหัสผ่านให้สมาชิก"></label><p class="profile-error full" id="addMemberError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">Go Back</button><button type="submit" class="solid-button">เพิ่มสมาชิก</button></div></form></section></div>';
-      document.getElementById("closeModal").addEventListener("click", closeModal);
-      document.getElementById("cancelModal").addEventListener("click", closeModal);
-      document.getElementById("modalBackdrop").addEventListener("click", function(event) { if (event.target.id === "modalBackdrop") closeModal(); });
-      document.getElementById("addMemberForm").addEventListener("submit", async function(event) {
-        event.preventDefault();
-        const submitButton = event.currentTarget.querySelector('button[type="submit"]');
-        const data = new FormData(event.currentTarget);
-        const newPassword = String(data.get("newPassword") || "");
-        const display = String(data.get("displayName") || newId).trim() || newId;
-        const jobTitle = String(data.get("jobTitle") || "").trim();
-        if (newPassword.length < 8) { document.getElementById("addMemberError").textContent = "รหัสผ่านต้องมีอย่างน้อย 8 ตัวอักษร"; return; }
-        if (submitButton) { submitButton.disabled = true; submitButton.textContent = "กำลังสร้างบัญชี..."; }
-        try {
-          const createdMember = await callTeamAdminFunction({ action: "create", username: newId, password: newPassword, display_name: display, job_title: jobTitle });
-          const savedUsername = String(createdMember.username || newId).toLowerCase();
-          await loadSharedProfiles();
-          if (!users.includes(savedUsername)) users.push(savedUsername);
-          try { localStorage.setItem("project-hub-next-member-number", String(Number(newId.replace("MrTom", "")) + 1)); } catch (error) {}
-          addActivity(currentUser, 'เพิ่มสมาชิก <strong>' + esc(display) + '</strong> (' + esc(savedUsername) + ')');
-          closeModal(); render(); showToast("สร้างบัญชีสมาชิก " + savedUsername + " บนระบบกลางแล้ว");
-        } catch (error) {
-          document.getElementById("addMemberError").textContent = error.message || "สร้างบัญชีไม่สำเร็จ";
-          if (submitButton) { submitButton.disabled = false; submitButton.textContent = "เพิ่มสมาชิก"; }
-        }
-      });
-    }
-    async function deleteMember(userId) {
-      if (!isAdminAccount(currentUser) || isAdminAccount(userId) || !users.includes(userId)) return;
-      if (!window.confirm("ยืนยันลบบัญชีสมาชิก " + displayName(userId) + " (" + userId + ") ออกจากระบบกลางหรือไม่? การดำเนินการนี้ไม่สามารถย้อนกลับได้")) return;
-      try {
-        await callTeamAdminFunction({ action: "delete", username: userId });
-      } catch (error) {
-        showToast(error.message || "ลบบัญชีสมาชิกไม่สำเร็จ");
-        return;
-      }
-      const previousUsers = users;
-      users = users.filter(user => user !== userId);
-      if (!saveUsers()) { users = previousUsers; showToast("บันทึกการลบสมาชิกไม่ได้ในเบราว์เซอร์นี้"); return; }
-      delete profiles[userId];
-      delete passwordHashes[userId];
-      projects.forEach(function(project) {
-        const remaining = projectOwners(project).filter(owner => owner !== userId);
-        if (Array.isArray(project.owners)) project.owners = remaining;
-        else if (project.owner === userId) project.owners = remaining;
-        if (project.owner === userId || Array.isArray(project.owners)) project.owner = remaining[0] || "";
-      });
-      try {
-        localStorage.setItem("project-hub-profiles", JSON.stringify(profiles));
-        localStorage.setItem("project-hub-passwords", JSON.stringify(passwordHashes));
-      } catch (error) { /* session data still reflects the removal */ }
-      saveData();
-      addActivity(currentUser, 'ลบสมาชิก <strong>' + esc(displayName(userId)) + '</strong> (' + esc(userId) + ')');
-      refreshLoginOptions(loginSelect.value);
-      render(); showToast("ลบสมาชิกแล้ว");
-    }
-    function render() {
-      syncNotificationIndicator();
-      if (!canAccessView(currentUser, currentView)) currentView = firstAllowedView(currentUser);
-      document.querySelectorAll("[data-admin-only]").forEach(function(button) { button.classList.toggle("hidden", !isAdminAccount(currentUser)); });
-      const titles = { overview: "Overview", projects: "Project", projectSheet: "Project Sheet", quotation: "Quotation", purchaseOrder: "Purchase Order", documents: "Document", activity: "Activity Log", team: "Team", monitor: "Koh Larn Monitor", "no-access": "No Access" };
-      document.querySelector(".topbar")?.classList.toggle("overview-no-search", currentView === "overview");
-      document.getElementById("breadcrumbCurrent").textContent = titles[currentView] || "ภาพรวม";
-      document.getElementById("projectNavCount").textContent = projects.length;
-      document.getElementById("teamNavCount").textContent = users.length;
-      document.querySelectorAll(".nav-item[data-view]").forEach(function(button) {
-        button.classList.toggle("hidden", !canAccessView(currentUser, button.dataset.view));
-        button.classList.toggle("active", button.dataset.view === currentView);
-      });
-      document.getElementById("pageContent").innerHTML = currentView === "monitor" && !monitorPinUnlocked ? renderMonitorPin() : currentView === "projectSheet" ? pageHeadingMarkup("Project Sheet", "") : currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
-      if(currentView==="documents") loadDocumentFolder();
-    }
-    let monitorPinUnlocked = false;
-    let monitorPinEntry = "";
-    const MONITOR_PIN_HASH = "83e19a9ce479dc064bab4bd50134db14918cc967debd3ad223bb8993c523788d";
+
     function renderMonitorPin() {
       const dots = Array.from({length:4},(_,i)=>'<span class="monitor-pin-dot '+(i<monitorPinEntry.length?'filled':'')+'"></span>').join("");
       const keys = [1,2,3,4,5,6,7,8,9].map(n=>'<button type="button" class="monitor-pin-key" data-monitor-pin="'+n+'">'+n+'</button>').join("");
