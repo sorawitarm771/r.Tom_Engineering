@@ -7475,7 +7475,7 @@ body:not(.auth-loading) {
         box.innerHTML = '<div class="global-search-message">ไม่พบไฟล์หรือข้อมูลที่ตรงกัน</div>';
       } else {
         box.innerHTML = items.slice(0, 30).map(function(item) {
-          return '<button type="button" class="global-search-result" data-global-result-type="' + esc(item.type) + '" data-global-result-id="' + esc(item.id || "") + '" data-global-result-path="' + esc(item.path || "") + '" data-global-result-name="' + esc(item.name || "") + '" data-global-folder-stack="' + esc(JSON.stringify(item.folderStack || [])) + '">' +
+          return '<button type="button" class="global-search-result" data-global-result-type="' + esc(item.type) + '" data-global-result-id="' + esc(item.id || "") + '" data-global-result-path="' + esc(item.path || "") + '" data-global-result-name="' + esc(item.name || "") + '" data-global-folder-stack="' + esc(JSON.stringify(item.folderStack || [])) + '" data-global-folder-names="' + esc(JSON.stringify(item.folderNames || [])) + '">' +
             '<span class="global-search-result-icon">' + (item.type === "project" ? "▦" : item.type === "gdrive" ? "G" : "▤") + '</span>' +
             '<span class="global-search-result-copy"><strong>' + esc(item.name) + '</strong><small>' + esc(item.location || (item.type === "gdrive" ? "Google Drive" : item.type === "project" ? "Project" : "Company Cloud")) + '</small></span>' +
             '<span class="global-search-result-kind">' + (item.type === "project" ? "PROJECT" : "FILE") + '</span></button>';
@@ -7501,7 +7501,7 @@ body:not(.auth-loading) {
         await searchSupabaseDocumentTree(next, query, output);
       }
     }
-    async function searchGoogleDriveTree(parentId, query, output, parentPath, depth, ancestorIds) {
+    async function searchGoogleDriveTree(parentId, query, output, parentPath, depth, ancestorIds, ancestorNames) {
       if (depth > 12) return;
       const q = encodeURIComponent("'" + parentId + "' in parents and trashed=false");
       const data = await googleDriveApi("files?q=" + q + "&pageSize=1000&orderBy=folder,name&fields=nextPageToken,files(id,name,mimeType,size,modifiedTime,parents)");
@@ -7510,9 +7510,9 @@ body:not(.auth-loading) {
         const path = parentPath ? parentPath + " / " + row.name : row.name;
         const isFolder = row.mimeType === "application/vnd.google-apps.folder";
         if (String(row.name || "").toLowerCase().includes(query)) {
-          output.push({type:isFolder ? "gdrive-folder" : "gdrive",id:row.id,name:row.name,location:"Google Drive / " + path,folderStack:(ancestorIds||[]).concat(isFolder ? [row.id] : [])});
+          output.push({type:isFolder ? "gdrive-folder" : "gdrive",id:row.id,name:row.name,location:"Google Drive / " + path,folderStack:(ancestorIds||[]).concat(isFolder ? [row.id] : []),folderNames:(ancestorNames||[]).concat(isFolder ? [row.name] : [])});
         }
-        if (isFolder) await searchGoogleDriveTree(row.id, query, output, path, depth + 1, (ancestorIds||[]).concat([row.id]));
+        if (isFolder) await searchGoogleDriveTree(row.id, query, output, path, depth + 1, (ancestorIds||[]).concat([row.id]), (ancestorNames||[]).concat([row.name]));
       }
     }
     async function runGlobalFileSearch(rawQuery) {
@@ -7537,7 +7537,7 @@ body:not(.auth-loading) {
         if (!driveReady) driveReady = await restoreGoogleDriveSession();
         if (driveReady) {
           if (!googleDriveRootFolderId) await ensureGoogleDriveRoot();
-          tasks.push(searchGoogleDriveTree(googleDriveRootFolderId, query, results, "MrTom Project Control", 0, []));
+          tasks.push(searchGoogleDriveTree(googleDriveRootFolderId, query, results, "MrTom Project Control", 0, [], []));
         }
         await Promise.all(tasks);
       } catch (error) {
@@ -7569,16 +7569,17 @@ body:not(.auth-loading) {
           return;
         }
         if (type === "folder") {
-          setView("documents");
           documentCurrentPath = result.dataset.globalResultPath || "";
           googleDriveFolderStack = [];
           googleDriveFolderNames = [];
+          setView("documents");
           return;
         }
         if (type === "gdrive-folder") {
-          setView("documents");
           googleDriveFolderStack = JSON.parse(result.dataset.globalFolderStack || "[]");
-          googleDriveFolderNames = ["MrTom Project Control"].concat(googleDriveFolderStack.map(function(id){return id;}));
+          googleDriveFolderNames = ["MrTom Project Control"].concat(JSON.parse(result.dataset.globalFolderNames || "[]"));
+          documentCurrentPath = "";
+          setView("documents");
           return;
         }
         if (type === "storage") {
