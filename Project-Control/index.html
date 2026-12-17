@@ -5950,11 +5950,11 @@ body:has(#modalRoot .project-detail-modal),
       const metadata={name:String(file.name||"document"),mimeType:file.type||"application/octet-stream",parents:[projectFolder.id],description:"Mr.Tom Project Control | "+category+" | Project: "+String(project.title||project.id)};
       const boundary="mrtom_"+crypto.randomUUID().replace(/-/g,"");
       const body=new Blob([
-        "--"+boundary+"\\r\\nContent-Type: application/json; charset=UTF-8\\r\\n\\r\\n",
+        "--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n",
         JSON.stringify(metadata),
-        "\\r\\n--"+boundary+"\\r\\nContent-Type: "+(file.type||"application/octet-stream")+"\\r\\n\\r\\n",
+        "\r\n--"+boundary+"\r\nContent-Type: "+(file.type||"application/octet-stream")+"\r\n\r\n",
         file,
-        "\\r\\n--"+boundary+"--"
+        "\r\n--"+boundary+"--"
       ],{type:"multipart/related; boundary="+boundary});
       const response=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,mimeType,webViewLink,parents",{
         method:"POST",
