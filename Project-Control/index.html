@@ -4131,9 +4131,14 @@
     .doc-button.primary{background:#c8102e;border-color:#c8102e;color:#fff}
     .doc-folder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:13px}
     .doc-folder-card,.doc-file-row{border:1px solid #e4e9f0;border-radius:13px;background:#fff}
-    .doc-folder-card{display:flex;align-items:center;gap:13px;padding:16px;text-align:left;cursor:pointer;color:#26354d}
+    .doc-folder-card{display:flex;align-items:center;gap:13px;padding:13px;text-align:left;color:#26354d}
     .doc-folder-card:hover,.doc-file-row:hover{border-color:#bdcde1;box-shadow:0 5px 18px rgba(25,48,80,.06)}
-    .doc-folder-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:#eef3fb;color:#5276a8;font-size:22px;flex:0 0 44px}
+    .doc-folder-open{display:flex;align-items:center;gap:11px;min-width:0;flex:1;padding:3px;border:0;background:transparent;text-align:left;cursor:pointer;color:inherit}
+    .doc-folder-actions{display:flex;gap:5px;flex-shrink:0}
+    .doc-folder-action{padding:6px 8px;border:1px solid #e4e9f0;border-radius:7px;background:#fff;color:#59677b;font-size:12px;font-weight:700;cursor:pointer}
+    .doc-folder-action:hover{background:#f5f8fc;border-color:#bdcde1}
+    .doc-folder-action.danger{color:#b42318}
+    .doc-folder-icon{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:#eef3fb;color:#5276a8;font-size:21px;flex:0 0 40px}
     .doc-folder-meta{min-width:0;flex:1}.doc-folder-meta strong,.doc-folder-meta span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .doc-folder-meta span{font-size:12px;color:#8b96a6;margin-top:3px}
     .doc-section-title{font-size:16px;font-weight:800;color:#25344c;margin:20px 0 11px}
@@ -4880,7 +4885,10 @@
         const rows=await docStorageList(documentCurrentPath);
         const folders=rows.filter(function(row){return row.id===null || (row.metadata===null && !row.name.includes("."));});
         const files=rows.filter(function(row){return row.id!==null && row.name!==".folder";});
-        folderBox.innerHTML=folders.length?folders.map(function(row){return '<button class="doc-folder-card" type="button" data-doc-open="' + esc(row.name) + '"><span class="doc-folder-icon">📁</span><span class="doc-folder-meta"><strong>' + esc(row.name) + '</strong><span>Folder</span></span></button>';}).join(""):'<div class="doc-empty">No folders yet. Create a folder to get started.</div>';
+        folderBox.innerHTML=folders.length?folders.map(function(row){
+          const folderPath=(documentCurrentPath?documentCurrentPath+"/":"")+row.name;
+          return '<div class="doc-folder-card"><button class="doc-folder-open" type="button" data-doc-open="' + esc(row.name) + '"><span class="doc-folder-icon">📁</span><span class="doc-folder-meta"><strong>' + esc(row.name) + '</strong><span>Folder</span></span></button><span class="doc-folder-actions"><button class="doc-folder-action" type="button" data-doc-rename="' + esc(folderPath) + '">Rename</button><button class="doc-folder-action danger" type="button" data-doc-folder-delete="' + esc(folderPath) + '">Delete</button></span></div>';
+        }).join(""):'<div class="doc-empty">No folders yet. Create a folder to get started.</div>';
         fileBox.innerHTML=files.length?files.map(function(row){
           const path=(documentCurrentPath?documentCurrentPath+"/":"")+row.name, size=Number(row.metadata&&row.metadata.size||0), displayName=row.name.replace(/^[0-9a-f]{8}-[0-9a-f-]{27}__/i,"");
           return '<div class="doc-file-row"><span class="doc-file-icon">▤</span><span class="doc-file-info"><strong title="' + esc(displayName) + '">' + esc(displayName) + '</strong><span>' + (size?formatFileSize(size):"File") + '</span></span><span class="doc-file-actions"><button class="doc-icon-button" type="button" data-doc-download="' + esc(path) + '" data-doc-filename="' + esc(displayName) + '">Download</button><button class="doc-icon-button" type="button" data-doc-delete="' + esc(path) + '">Delete</button></span></div>';
@@ -4984,6 +4992,51 @@
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/sign/project-files/documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"application/json"}),body:JSON.stringify({expiresIn:3600,download:downloadName||path.split("/").pop()})});
       const data=await response.json().catch(function(){return {};}); if(!response.ok||!data.signedURL)throw new Error(data.message||data.error||"Could not create download link.");
       const url=data.signedURL.startsWith("http")?data.signedURL:SUPABASE_PROJECT_URL+data.signedURL; window.open(url,"_blank","noopener");
+    }
+    async function listDocumentTree(folderPath) {
+      const rows=await docStorageList(folderPath);
+      let objects=rows.filter(function(row){return row.id!==null && row.name!==".folder";}).map(function(row){return folderPath+"/"+row.name;});
+      const folders=rows.filter(function(row){return row.id===null || (row.metadata===null && !row.name.includes("."));});
+      for(const folder of folders){
+        objects=objects.concat(await listDocumentTree(folderPath+"/"+folder.name));
+      }
+      if(rows.some(function(row){return row.name===".folder";}))objects.push(folderPath+"/.folder");
+      return objects;
+    }
+    async function moveDocumentObject(sourcePath,destinationPath) {
+      const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/move",{
+        method:"POST",headers:docStorageHeaders({"Content-Type":"application/json"}),
+        body:JSON.stringify({bucketId:"project-files",sourceKey:sourcePath,destinationKey:destinationPath})
+      });
+      const data=await response.json().catch(function(){return {};});
+      if(!response.ok)throw new Error(data.message||data.error||("Could not move "+sourcePath));
+    }
+    async function renameDocumentFolder(folderPath) {
+      const oldName=folderPath.split("/").pop();
+      const entered=prompt("Enter the new folder name:",oldName);
+      if(entered===null)return;
+      const newName=entered.trim();
+      if(!newName||newName==="."||newName===".."||/[\\/]/.test(newName)){showToast("Enter a valid folder name.");return;}
+      if(newName===oldName)return;
+      const parent=folderPath.split("/").slice(0,-1).join("/");
+      const destination=(parent?parent+"/":"")+newName;
+      const objects=await listDocumentTree(folderPath);
+      if(!objects.length)throw new Error("This folder is empty or could not be read.");
+      for(const source of objects){
+        const suffix=source.slice(folderPath.length);
+        await moveDocumentObject("documents/"+source,"documents/"+destination+suffix);
+      }
+      showToast("Folder renamed.");await loadDocumentFolder();
+    }
+    async function deleteDocumentFolder(folderPath) {
+      const objects=await listDocumentTree(folderPath);
+      if(!confirm("Delete this folder and all "+objects.length+" item(s) inside it? This cannot be undone."))return;
+      for(const objectPath of objects){
+        const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+("documents/"+objectPath).split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:docStorageHeaders()});
+        const data=await response.json().catch(function(){return {};});
+        if(!response.ok)throw new Error(data.message||data.error||("Could not delete "+objectPath));
+      }
+      showToast("Folder deleted.");await loadDocumentFolder();
     }
     async function deleteDocumentFile(path) {
       if(!confirm("Delete this file? This cannot be undone."))return;
@@ -5569,6 +5622,8 @@
       if (e.target.closest("#docNewFolder")) { createDocumentFolder().catch(function(error){showToast(error.message);}); return; }
       if (e.target.closest("#docUploadButton")) { document.getElementById("docFileInput").click(); return; }
       if (e.target.closest("#docDropZone")) { document.getElementById("docFileInput").click(); return; }
+      const docRename=e.target.closest("[data-doc-rename]"); if(docRename){renameDocumentFolder(docRename.dataset.docRename).catch(function(error){showToast(error.message);});return;}
+      const docFolderDelete=e.target.closest("[data-doc-folder-delete]"); if(docFolderDelete){deleteDocumentFolder(docFolderDelete.dataset.docFolderDelete).catch(function(error){showToast(error.message);});return;}
       const docOpen=e.target.closest("[data-doc-open]"); if(docOpen){documentCurrentPath+=(documentCurrentPath?"/":"")+docOpen.dataset.docOpen;render();loadDocumentFolder();return;}
       const docPath=e.target.closest("[data-doc-path]"); if(docPath){documentCurrentPath=docPath.dataset.docPath||"";render();loadDocumentFolder();return;}
       const docDownload=e.target.closest("[data-doc-download]"); if(docDownload){downloadDocumentFile(docDownload.dataset.docDownload,docDownload.dataset.docFilename).catch(function(error){showToast(error.message);});return;}
