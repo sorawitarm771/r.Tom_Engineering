@@ -4842,6 +4842,24 @@ body:has(#modalRoot .project-detail-modal),
       }
     }
 
+
+    /* Softer blush background: very light red tint with a near-white base */
+    body:not(.auth-loading) {
+      background:
+        radial-gradient(ellipse at 88% 4%, rgba(244, 114, 132, .055) 0%, transparent 36%),
+        radial-gradient(ellipse at 8% 94%, rgba(225, 120, 145, .035) 0%, transparent 40%),
+        linear-gradient(135deg, #fffdfd 0%, #fff8f9 52%, #fcf6f7 100%) !important;
+    }
+    .main-area {
+      background:
+        radial-gradient(ellipse at 92% 0%, rgba(244, 114, 132, .035) 0%, transparent 38%),
+        linear-gradient(145deg, rgba(255,255,255,.94) 0%, rgba(255,249,250,.96) 100%) !important;
+    }
+    .topbar {
+      background:rgba(255,255,255,.88) !important;
+      border-bottom-color:rgba(190,24,52,.07) !important;
+    }
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
