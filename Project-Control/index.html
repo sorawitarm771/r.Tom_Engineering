@@ -6888,8 +6888,12 @@ body:has(#modalRoot .project-detail-modal),
         const projectId = Date.now();
         let quotationAttachment = null;
         if (quoteFile && quoteFile.size) {
-          try { quotationAttachment = await uploadProjectFile(quoteFile, projectId, "quotation"); }
-          catch (uploadError) { error.textContent = uploadError.message || "อัปโหลดไฟล์ไม่สำเร็จ"; return; }
+          try {
+            const projectForDrive={id:projectId,title:String(data.get("title")||"").trim()};
+            const driveCopy=await uploadProjectDocumentToGoogleDrive(quoteFile,projectForDrive,"quotation");
+            quotationAttachment = await uploadProjectFile(quoteFile, projectId, "quotation");
+            quotationAttachment.googleDrive=driveCopy;
+          } catch (uploadError) { error.textContent = uploadError.message || "อัปโหลดไฟล์ไม่สำเร็จ"; return; }
         }
         if (quotationAttachment) { quotationAttachment.uploadedAt = new Date().toISOString(); quotationAttachment.uploadedBy = currentUser; }
         const project = { id: projectId, title: String(data.get("title") || "").trim(), category: String(data.get("category") || "").trim(), owners: owners, owner: owners[0] || "", startDate: startDate, endDate: endDate, due: endDate ? formatDateValue(endDate) : "", status: data.get("status"), progress: 0, description: String(data.get("description") || "").trim(), quotationAttachment: quotationAttachment, quotationHistory: quotationAttachment ? [quotationAttachment] : [], poHistory: [], icon: "folder", tone: "green", priority: "ปกติ" };
@@ -6965,8 +6969,16 @@ body:has(#modalRoot .project-detail-modal),
         let nextQuotation = p.quotationAttachment || null;
         let nextPo = p.poAttachment || null;
         try {
-          if (pendingAttachmentFiles.quotationAttachment) nextQuotation = await uploadProjectFile(pendingAttachmentFiles.quotationAttachment, p.id, "quotation");
-          if (pendingAttachmentFiles.poAttachment) nextPo = await uploadProjectFile(pendingAttachmentFiles.poAttachment, p.id, "po");
+          if (pendingAttachmentFiles.quotationAttachment) {
+            const driveCopy=await uploadProjectDocumentToGoogleDrive(pendingAttachmentFiles.quotationAttachment,p,"quotation");
+            nextQuotation = await uploadProjectFile(pendingAttachmentFiles.quotationAttachment, p.id, "quotation");
+            nextQuotation.googleDrive=driveCopy;
+          }
+          if (pendingAttachmentFiles.poAttachment) {
+            const driveCopy=await uploadProjectDocumentToGoogleDrive(pendingAttachmentFiles.poAttachment,p,"po");
+            nextPo = await uploadProjectFile(pendingAttachmentFiles.poAttachment, p.id, "po");
+            nextPo.googleDrive=driveCopy;
+          }
         } catch (uploadError) {
           error.textContent = uploadError.message || "อัปโหลดไฟล์ไม่สำเร็จ";
           saveButton.disabled = false;
