@@ -5063,7 +5063,7 @@ body:has(#modalRoot .project-detail-modal),
 
 
     /* Koh Larn original HMI viewport: isolated from the Project Control shell */
-    .kl-hmi-embed{width:100%;height:calc(100vh - 118px);min-height:560px;overflow:hidden;background:#e4e7eb;border:1px solid #aeb8c2;border-radius:8px}
+    .kl-hmi-embed{width:100%;height:calc(100vh - 118px);min-height:560px;overflow:hidden!important;background:#e4e7eb;border:1px solid #aeb8c2;border-radius:8px;overscroll-behavior:none;touch-action:pan-x pan-y}
     .kl-hmi-embed-frame{display:block;width:100%;height:100%;border:0;background:#e4e7eb}
     @media(max-width:760px){.kl-hmi-embed{height:calc(100vh - 148px);min-height:520px;border-radius:5px}}
 
