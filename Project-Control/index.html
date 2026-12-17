@@ -4222,6 +4222,24 @@
   background:#f5f7fa!important;border-color:#cbd4df!important;
 }
 
+
+/* Remove empty scrollbar corner / arrow box in Project Update modal */
+#modalRoot .project-detail-modal,
+#modalRoot .project-detail-modal .project-detail-body{
+  scrollbar-gutter:auto!important;
+  overflow-x:hidden!important;
+}
+#modalRoot .project-detail-modal::-webkit-scrollbar-button,
+#modalRoot .project-detail-modal .project-detail-body::-webkit-scrollbar-button,
+#modalRoot .project-detail-modal::-webkit-scrollbar-corner,
+#modalRoot .project-detail-modal .project-detail-body::-webkit-scrollbar-corner{
+  display:none!important;width:0!important;height:0!important;
+}
+#modalRoot .project-detail-modal::-webkit-resizer,
+#modalRoot .project-detail-modal .project-detail-body::-webkit-resizer{
+  display:none!important;
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
