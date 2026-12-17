@@ -4887,12 +4887,34 @@ body:has(#modalRoot .project-detail-modal),
     .document-project-collapsible > summary::-webkit-details-marker { display:none; }
     .document-project-collapsible > summary::marker { content:""; }
     .document-project-collapsible > summary:hover { background:rgba(190,24,52,.035); }
+    /* QT / PO: compact, centered and crisp expand control */
+    .document-project-collapsible > summary {
+      justify-content:flex-start;
+      text-align:left;
+    }
     .document-project-chevron {
-      margin-left:8px;
-      color:#8b98aa;
-      font-size:22px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex:0 0 38px;
+      width:38px;
+      height:38px;
+      margin-left:auto;
+      border:1px solid #e1e6ee;
+      border-radius:11px;
+      color:#53647c;
+      background:#f8fafc;
+      font-size:24px;
+      font-weight:700;
       line-height:1;
-      transition:transform .18s ease;
+      text-align:center;
+      transition:transform .18s ease, background .18s ease, border-color .18s ease;
+      -webkit-font-smoothing:antialiased;
+    }
+    .document-project-collapsible > summary:hover .document-project-chevron {
+      color:#b81726;
+      border-color:#efc5ca;
+      background:#fff3f4;
     }
     .document-project-collapsible[open] .document-project-chevron { transform:rotate(180deg); }
     .document-project-collapsible .document-project-history { padding-top:8px; }
