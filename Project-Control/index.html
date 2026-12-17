@@ -5778,7 +5778,7 @@ body:has(#modalRoot .project-detail-modal),
       if(!supabaseSession?.access_token)throw new Error("กรุณาเข้าสู่ระบบใหม่ก่อนเชื่อม Google Drive");
       const response=await fetch(GOOGLE_DRIVE_AUTH_FUNCTION,{
         method:"POST",
-        headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+supabaseSession.access_token,"Content-Type":"application/json"},
+        headers:{apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:"Bearer "+supabaseSession.access_token,"Content-Type":"application/json","X-Requested-With":"XmlHttpRequest"},
         body:JSON.stringify(Object.assign({action:action},extra||{}))
       });
       const data=await response.json().catch(function(){return {};});
