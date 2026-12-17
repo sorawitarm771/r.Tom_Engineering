@@ -5264,6 +5264,26 @@ body:has(#modalRoot .project-detail-modal),
       #modalRoot .new-project-modal .form-grid>.field.full{grid-column:1!important}
       #modalRoot .new-project-modal .modal-actions{margin:0 -18px -18px!important;padding:14px 18px!important}
     }
+
+    
+    /* Make editable dropdown controls visibly identifiable */
+    #modalRoot .project-detail-modal .owner-select-row select,
+    #modalRoot .project-detail-modal .detail-status-select{
+      appearance:none!important;
+      -webkit-appearance:none!important;
+      padding-right:48px!important;
+      background-color:#fff!important;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%2353657d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
+      background-repeat:no-repeat!important;
+      background-position:right 16px center!important;
+      background-size:16px 16px!important;
+      cursor:pointer!important;
+    }
+    #modalRoot .project-detail-modal .owner-select-row select:focus,
+    #modalRoot .project-detail-modal .detail-status-select:focus{
+      border-color:#d84a5c!important;
+      box-shadow:0 0 0 3px rgba(216,74,92,.09)!important;
+    }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
