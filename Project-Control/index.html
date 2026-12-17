@@ -5319,6 +5319,42 @@ body:has(#modalRoot .project-detail-modal),
 .topbar.no-global-search .search-box { display: none !important; }
 .topbar.no-global-search .top-actions { margin-left: auto !important; }
 
+
+/* ENGINEERING CANVAS — consistent professional background across application pages */
+:root {
+  --canvas: #edf1f5 !important;
+  --paper: #ffffff !important;
+  --ink: #1d2b3d !important;
+  --muted: #718096 !important;
+  --line: #dce3eb !important;
+}
+html, body {
+  background: #edf1f5 !important;
+}
+body:not(.auth-loading) {
+  background:
+    radial-gradient(ellipse at 88% 2%, rgba(148,163,184,.13) 0%, transparent 34%),
+    linear-gradient(145deg, #f2f5f8 0%, #e9eef3 52%, #eef2f6 100%) !important;
+  color: #1d2b3d !important;
+}
+.app-shell {
+  background: transparent !important;
+}
+.main-area {
+  background: transparent !important;
+  min-height: 100vh;
+}
+.content-wrap,
+#pageContent {
+  background: transparent !important;
+}
+/* Maintain clean white work surfaces over the cool engineering canvas */
+.panel, .metric-card, .page-panel, .member-card,
+.document-library-section, .doc-workspace {
+  border-color: #dfe6ee;
+  box-shadow: 0 5px 18px rgba(31,48,73,.035);
+}
+
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
