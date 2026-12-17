@@ -5786,6 +5786,31 @@ body:has(#modalRoot .project-detail-modal),
       googleDriveAccessToken="";googleDriveTokenExpiresAt=0;googleDriveRootFolderId="";try{sessionStorage.removeItem("mrtom_gdrive_root_id");}catch(error){}render();showToast("ตัดการเชื่อมต่อ Google Drive แล้ว");
     }
     let documentCurrentPath = "";
+    let googleDriveFolderStack = [];
+    async function googleDriveListChildren(parentId) {
+      const q=encodeURIComponent("'"+parentId+"' in parents and trashed=false");
+      const data=await googleDriveApi("files?q="+q+"&pageSize=1000&orderBy=folder,name&fields=files(id,name,mimeType,size,modifiedTime,parents)");
+      return data.files||[];
+    }
+    async function googleDriveFindFolder(name,parentId) {
+      const rows=await googleDriveListChildren(parentId);
+      return rows.find(function(row){return row.mimeType==="application/vnd.google-apps.folder"&&row.name===name;})||null;
+    }
+    async function googleDriveParentId() {
+      if(!googleDriveRootFolderId)await ensureGoogleDriveRoot();
+      let parent=googleDriveRootFolderId;
+      for(const id of googleDriveFolderStack)parent=id;
+      return parent;
+    }
+    async function googleDriveCreateFolder(name) {
+      const parent=await googleDriveParentId();
+      await googleDriveApi("files?fields=id,name",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name,mimeType:"application/vnd.google-apps.folder",parents:[parent]})});
+    }
+    async function googleDriveDeleteTree(fileId) {
+      const children=await googleDriveListChildren(fileId);
+      for(const child of children){if(child.mimeType==="application/vnd.google-apps.folder")await googleDriveDeleteTree(child.id);else await googleDriveApi("files/"+child.id,{method:"DELETE"});}
+      await googleDriveApi("files/"+fileId,{method:"DELETE"});
+    }
     function renderDocuments() {
       const parts = documentCurrentPath ? documentCurrentPath.split("/") : [];
       const crumbs = ['<button type="button" data-doc-path="">My Documents</button>'].concat(parts.map(function(part,index){return '<span>/</span><button type="button" data-doc-path="' + esc(parts.slice(0,index+1).join("/")) + '">' + esc(decodeDocumentFolderSegment(part)) + '</button>';})).join("");
@@ -5812,6 +5837,16 @@ body:has(#modalRoot .project-detail-modal),
       if (!folderBox || !fileBox) return;
       folderBox.innerHTML='<div class="doc-loading">Loading folders...</div>'; fileBox.innerHTML='<div class="doc-loading">Loading files...</div>';
       try {
+        if(googleDriveAccessToken){
+          if(!googleDriveRootFolderId)await ensureGoogleDriveRoot();
+          const parent=await googleDriveParentId(), rows=await googleDriveListChildren(parent);
+          const folders=rows.filter(function(row){return row.mimeType==="application/vnd.google-apps.folder";});
+          const files=rows.filter(function(row){return row.mimeType!=="application/vnd.google-apps.folder";});
+          folderBox.innerHTML=folders.length?folders.map(function(row){return '<div class="doc-folder-card"><button class="doc-folder-open" type="button" data-doc-open="'+esc(row.id)+'"><span class="doc-folder-icon">📁</span><span class="doc-folder-meta"><strong>'+esc(row.name)+'</strong><span>Google Drive folder</span></span></button><span class="doc-folder-actions"><button class="doc-folder-menu-trigger" type="button" aria-label="Folder options" aria-expanded="false" data-doc-folder-menu="gdrive:'+esc(row.id)+'">⋮</button><span class="doc-folder-menu" hidden><button type="button" data-doc-rename="gdrive:'+esc(row.id)+'">Rename</button><button type="button" class="danger" data-doc-folder-delete="gdrive:'+esc(row.id)+'">Delete</button></span></span></div>';}).join(""):'<div class="doc-empty">No folders yet. Create a folder to get started.</div>';
+          fileBox.innerHTML=files.length?files.map(function(row){return '<div class="doc-file-row"><span class="doc-file-icon">▤</span><span class="doc-file-info"><strong title="'+esc(row.name)+'">'+esc(row.name)+'</strong><span>'+(Number(row.size)?formatFileSize(Number(row.size)):"File")+'</span></span><span class="doc-file-actions"><button class="doc-icon-button" type="button" data-doc-download="gdrive:'+esc(row.id)+'" data-doc-filename="'+esc(row.name)+'">Download</button><button class="doc-icon-button" type="button" data-doc-delete="gdrive:'+esc(row.id)+'">Delete</button></span></div>';}).join(""):'<div class="doc-empty">No files in this folder.</div>';
+          document.getElementById("docItemCount").textContent=folders.length+" folders · "+files.length+" files";
+          return;
+        }
         const rows=await docStorageList(documentCurrentPath);
         const folders=rows.filter(function(row){return row.id===null || (row.metadata===null && !row.name.includes("."));});
         const files=rows.filter(function(row){return row.id!==null && row.name!==".folder";});
@@ -5877,6 +5912,7 @@ body:has(#modalRoot .project-detail-modal),
     async function createDocumentFolder() {
       const name=await showDocumentDialog({title:"Create new folder",message:"Add a folder to your Document Library.",label:"Folder name",placeholder:"e.g. MCC",icon:"📁"}); if(name===null)return;
       const clean=normalizeDocumentName(name); if(!clean || clean==="." || clean===".." || /[\\/]/.test(clean) || /[\x00-\x1F\x7F]/.test(clean)){showToast("Enter a valid folder name. Thai and English names are supported.");return;}
+      if(googleDriveAccessToken){await googleDriveCreateFolder(clean);showToast("Google Drive folder created.");await loadDocumentFolder();return;}
       const path="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+encodeDocumentFolderSegment(clean)+"/.folder";
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"text/plain","x-upsert":"false"}),body:"folder"});
       const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||"Could not create folder.");
@@ -5950,6 +5986,14 @@ body:has(#modalRoot .project-detail-modal),
       try{
         for(let index=0;index<selectedFiles.length;index++){
           const file=selectedFiles[index];
+          if(googleDriveAccessToken){
+            const parent=await googleDriveParentId(), metadata={name:file.name,parents:[parent]};
+            const boundary="-------mrtom"+crypto.randomUUID().replace(/-/g,"");
+            const body=new Blob(["--"+boundary+"\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n"+JSON.stringify(metadata)+"\r\n--"+boundary+"\r\nContent-Type: "+(file.type||"application/octet-stream")+"\r\n\r\n",file,"\r\n--"+boundary+"--"]);
+            const response=await fetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name",{method:"POST",headers:{Authorization:"Bearer "+googleDriveAccessToken,"Content-Type":"multipart/related; boundary="+boundary},body:body});
+            const result=await response.json().catch(function(){return {};});if(!response.ok)throw new Error(result.error&&result.error.message||"Google Drive upload failed.");
+            setDocumentUploadProgress("Uploaded "+file.name,100);continue;
+          }
           const safeName=String(file.name||"file").replace(/[\\/]/g,"_").trim()||"file";
           const objectPath="documents/"+(documentCurrentPath?documentCurrentPath+"/":"")+crypto.randomUUID()+"__"+safeName;
           setDocumentUploadProgress("Preparing "+file.name,0);
@@ -5966,6 +6010,11 @@ body:has(#modalRoot .project-detail-modal),
       }
     }
     async function downloadDocumentFile(path, downloadName) {
+      if(googleDriveAccessToken&&String(path).startsWith("gdrive:")){
+        const id=String(path).slice(7), response=await fetch("https://www.googleapis.com/drive/v3/files/"+encodeURIComponent(id)+"?alt=media",{headers:{Authorization:"Bearer "+googleDriveAccessToken}});
+        if(!response.ok)throw new Error("Could not download file from Google Drive.");
+        const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=downloadName||"download";document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);return;
+      }
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/sign/project-files/documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"POST",headers:docStorageHeaders({"Content-Type":"application/json"}),body:JSON.stringify({expiresIn:3600,download:downloadName||path.split("/").pop()})});
       const data=await response.json().catch(function(){return {};}); if(!response.ok||!data.signedURL)throw new Error(data.message||data.error||"Could not create download link.");
       const url=data.signedURL.startsWith("http")?data.signedURL:SUPABASE_PROJECT_URL+data.signedURL; window.open(url,"_blank","noopener");
@@ -5989,6 +6038,11 @@ body:has(#modalRoot .project-detail-modal),
       if(!response.ok)throw new Error(data.message||data.error||("Could not move "+sourcePath));
     }
     async function renameDocumentFolder(folderPath) {
+      if(googleDriveAccessToken&&String(folderPath).startsWith("gdrive:")){
+        const id=String(folderPath).slice(7), current=(await googleDriveApi("files/"+id+"?fields=id,name")).name;
+        const entered=await showDocumentDialog({title:"Rename folder",message:"Enter a new name for this folder.",label:"New folder name",value:current,icon:"✎"});if(entered===null)return;
+        const name=entered.trim();if(!name||/[\\/]/.test(name))throw new Error("Enter a valid folder name.");await googleDriveApi("files/"+id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:name})});showToast("Folder renamed.");await loadDocumentFolder();return;
+      }
       const oldStorageName=folderPath.split("/").pop();
       const oldName=decodeDocumentFolderSegment(oldStorageName);
       const entered=await showDocumentDialog({title:"Rename folder",message:"Enter a new name for this folder.",label:"New folder name",value:oldName,icon:"✎"});
@@ -6007,6 +6061,10 @@ body:has(#modalRoot .project-detail-modal),
       showToast("Folder renamed.");await loadDocumentFolder();
     }
     async function deleteDocumentFolder(folderPath) {
+      if(googleDriveAccessToken&&String(folderPath).startsWith("gdrive:")){
+        const id=String(folderPath).slice(7), confirmed=await showDocumentDialog({type:"confirm",title:"Delete folder?",message:"This permanently deletes this folder and all contents.",confirmText:"Delete folder",danger:true,icon:"!"});if(!confirmed)return;
+        await googleDriveDeleteTree(id);showToast("Google Drive folder deleted.");await loadDocumentFolder();return;
+      }
       const objects=await listDocumentTree(folderPath);
       const confirmed=await showDocumentDialog({type:"confirm",title:"Delete folder?",message:"This will permanently delete this folder and all "+objects.length+" item(s) inside it. This action cannot be undone.",confirmText:"Delete folder",danger:true,icon:"!"}); if(!confirmed)return;
       for(const objectPath of objects){
@@ -6017,6 +6075,10 @@ body:has(#modalRoot .project-detail-modal),
       showToast("Folder deleted.");await loadDocumentFolder();
     }
     async function deleteDocumentFile(path) {
+      if(googleDriveAccessToken&&String(path).startsWith("gdrive:")){
+        const id=String(path).slice(7), confirmed=await showDocumentDialog({type:"confirm",title:"Delete file?",message:"This file will be permanently deleted.",confirmText:"Delete file",danger:true,icon:"!"});if(!confirmed)return;
+        await googleDriveApi("files/"+id,{method:"DELETE"});showToast("Google Drive file deleted.");await loadDocumentFolder();return;
+      }
       const confirmed=await showDocumentDialog({type:"confirm",title:"Delete file?",message:"This file will be permanently deleted. This action cannot be undone.",confirmText:"Delete file",danger:true,icon:"!"}); if(!confirmed)return;
       const response=await fetch(SUPABASE_PROJECT_URL+"/storage/v1/object/project-files/documents/"+path.split("/").map(encodeURIComponent).join("/"),{method:"DELETE",headers:docStorageHeaders()});
       const data=await response.json().catch(function(){return {};}); if(!response.ok)throw new Error(data.message||data.error||"Could not delete file.");
@@ -6633,8 +6695,8 @@ body:has(#modalRoot .project-detail-modal),
       }
       const docRename=e.target.closest("[data-doc-rename]"); if(docRename){docRename.closest(".doc-folder-menu").hidden=true;renameDocumentFolder(docRename.dataset.docRename).catch(function(error){showToast(error.message);});return;}
       const docFolderDelete=e.target.closest("[data-doc-folder-delete]"); if(docFolderDelete){deleteDocumentFolder(docFolderDelete.dataset.docFolderDelete).catch(function(error){showToast(error.message);});return;}
-      const docOpen=e.target.closest("[data-doc-open]"); if(docOpen){documentCurrentPath+=(documentCurrentPath?"/":"")+docOpen.dataset.docOpen;render();loadDocumentFolder();return;}
-      const docPath=e.target.closest("[data-doc-path]"); if(docPath){documentCurrentPath=docPath.dataset.docPath||"";render();loadDocumentFolder();return;}
+      const docOpen=e.target.closest("[data-doc-open]"); if(docOpen){if(googleDriveAccessToken){googleDriveFolderStack.push(docOpen.dataset.docOpen);}else{documentCurrentPath+=(documentCurrentPath?"/":"")+docOpen.dataset.docOpen;}render();loadDocumentFolder();return;}
+      const docPath=e.target.closest("[data-doc-path]"); if(docPath){if(googleDriveAccessToken){const depth=(docPath.dataset.docPath||"").split("/").filter(Boolean).length;googleDriveFolderStack=googleDriveFolderStack.slice(0,depth);}else{documentCurrentPath=docPath.dataset.docPath||"";}render();loadDocumentFolder();return;}
       const docDownload=e.target.closest("[data-doc-download]"); if(docDownload){downloadDocumentFile(docDownload.dataset.docDownload,docDownload.dataset.docFilename).catch(function(error){showToast(error.message);});return;}
       const docDelete=e.target.closest("[data-doc-delete]"); if(docDelete){deleteDocumentFile(docDelete.dataset.docDelete).catch(function(error){showToast(error.message);});return;}
       if (e.target.closest("[data-add-member]")) { showAddMemberModal(); return; }
