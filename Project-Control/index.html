@@ -4931,6 +4931,21 @@ body:has(#modalRoot .project-detail-modal),
       @keyframes documentExpand { from { opacity:0; transform:translateY(-4px); } to { opacity:1; transform:translateY(0); } }
     }
 
+    /* Koh Larn Monitor PIN keypad */
+    .monitor-pin-wrap{max-width:430px;margin:48px auto;padding:30px 26px;border:1px solid #e5eaf1;border-radius:22px;background:#fff;box-shadow:0 12px 34px rgba(26,45,75,.08);text-align:center}
+    .monitor-pin-icon{width:54px;height:54px;margin:0 auto 14px;display:grid;place-items:center;border-radius:16px;background:#fff0f2;color:#c52f4c;font-size:25px}
+    .monitor-pin-wrap h2{margin:0;color:#26384f;font-size:23px;font-weight:800}
+    .monitor-pin-wrap p{margin:7px 0 20px;color:#8491a2;font-size:13px}
+    .monitor-pin-display{height:52px;display:flex;justify-content:center;align-items:center;gap:14px;margin:0 auto 20px}
+    .monitor-pin-dot{width:13px;height:13px;border:1.5px solid #b9c4d1;border-radius:50%;background:#fff}
+    .monitor-pin-dot.filled{border-color:#bd2944;background:#bd2944}
+    .monitor-pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:300px;margin:0 auto}
+    .monitor-pin-key{height:54px;border:1px solid #e3e8ef;border-radius:13px;background:#f8fafc;color:#29394f;font-size:20px;font-weight:750;cursor:pointer;transition:.15s}
+    .monitor-pin-key:hover{border-color:#d98b9b;background:#fff3f5}
+    .monitor-pin-key:active{transform:scale(.97)}
+    .monitor-pin-key.utility{font-size:13px;color:#718096}
+    .monitor-pin-error{min-height:20px;margin:13px 0 0!important;color:#c52f4c!important;font-weight:650}
+    @media(max-width:600px){.monitor-pin-wrap{margin:24px 8px;padding:25px 18px}}
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -6082,11 +6097,37 @@ body:has(#modalRoot .project-detail-modal),
         button.classList.toggle("hidden", !canAccessView(currentUser, button.dataset.view));
         button.classList.toggle("active", button.dataset.view === currentView);
       });
-      document.getElementById("pageContent").innerHTML = currentView === "projectSheet" ? pageHeadingMarkup("Project Sheet", "") : currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
+      document.getElementById("pageContent").innerHTML = currentView === "monitor" && !monitorPinUnlocked ? renderMonitorPin() : currentView === "projectSheet" ? pageHeadingMarkup("Project Sheet", "") : currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
       if(currentView==="documents") loadDocumentFolder();
     }
+    let monitorPinUnlocked = false;
+    let monitorPinEntry = "";
+    const MONITOR_PIN_HASH = "83e19a9ce479dc064bab4bd50134db14918cc967debd3ad223bb8993c523788d";
+    function renderMonitorPin() {
+      const dots = Array.from({length:4},(_,i)=>'<span class="monitor-pin-dot '+(i<monitorPinEntry.length?'filled':'')+'"></span>').join("");
+      const keys = [1,2,3,4,5,6,7,8,9].map(n=>'<button type="button" class="monitor-pin-key" data-monitor-pin="'+n+'">'+n+'</button>').join("");
+      return '<section class="monitor-pin-wrap"><div class="monitor-pin-icon">🔒</div><h2>Koh Larn Monitor</h2><p>กรุณาใส่รหัสผ่าน 4 หลักเพื่อเข้าใช้งาน</p><div class="monitor-pin-display" aria-label="กรอกรหัสผ่าน">'+dots+'</div><div class="monitor-pin-pad">'+keys+'<button type="button" class="monitor-pin-key utility" data-monitor-pin-clear>ล้าง</button><button type="button" class="monitor-pin-key" data-monitor-pin="0">0</button><button type="button" class="monitor-pin-key utility" data-monitor-pin-back>⌫</button></div><p class="monitor-pin-error" id="monitorPinError" aria-live="polite"></p></section>';
+    }
+    async function verifyMonitorPin() {
+      const bytes = new TextEncoder().encode(monitorPinEntry);
+      const digest = await crypto.subtle.digest("SHA-256", bytes);
+      const hash = Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,"0")).join("");
+      if(hash===MONITOR_PIN_HASH){monitorPinUnlocked=true;monitorPinEntry="";render();return;}
+      monitorPinEntry="";
+      render();
+      const error=document.getElementById("monitorPinError");
+      if(error)error.textContent="รหัสผ่านไม่ถูกต้อง กรุณาลองอีกครั้ง";
+    }
+    document.addEventListener("click",function(event){
+      if(currentView!=="monitor"||monitorPinUnlocked)return;
+      const key=event.target.closest("[data-monitor-pin]");
+      if(event.target.closest("[data-monitor-pin-clear]")){monitorPinEntry="";render();return;}
+      if(event.target.closest("[data-monitor-pin-back]")){monitorPinEntry=monitorPinEntry.slice(0,-1);render();return;}
+      if(key&&monitorPinEntry.length<4){monitorPinEntry+=key.dataset.monitorPin;render();if(monitorPinEntry.length===4)verifyMonitorPin().catch(()=>{monitorPinEntry="";render();});}
+    });
     function setView(view) {
       if (!canAccessView(currentUser, view)) { showToast("เมนูนี้สำหรับ Admin"); return; }
+      if (view !== "monitor") { monitorPinUnlocked = false; monitorPinEntry = ""; }
       currentView = view;
       try { localStorage.setItem("project-hub-view-" + currentUser, currentView); } catch (error) { /* keep the current view for this session */ }
       render(); window.scrollTo({ top: 0, behavior: "smooth" });
