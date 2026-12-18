@@ -5943,6 +5943,34 @@ body:not(.auth-loading) {
       }
     }
 
+  
+    /* Add Project modal layout fix: separate fixed actions from scrollable form */
+    #modalRoot .new-project-modal{
+      height:auto!important;min-height:0!important;max-height:94dvh!important;
+      flex:0 1 auto!important;overflow:hidden!important;justify-content:flex-start!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm{
+      display:block!important;flex:0 1 auto!important;height:auto!important;min-height:0!important;
+      max-height:calc(94dvh - 150px)!important;overflow-y:auto!important;overflow-x:hidden!important;
+      padding:24px 28px 18px!important;margin:0!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm .form-grid{align-content:start!important}
+    #modalRoot .new-project-modal>.new-project-actions{
+      position:relative!important;inset:auto!important;display:flex!important;flex:0 0 auto!important;
+      width:100%!important;min-height:0!important;margin:0!important;padding:14px 28px!important;
+      box-sizing:border-box!important;justify-content:flex-end!important;background:#fff!important;
+      border-top:1px solid #e8edf3!important;box-shadow:none!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .new-project-modal{width:100%!important;max-height:96dvh!important}
+      #modalRoot .new-project-modal>#newProjectForm{
+        max-height:calc(96dvh - 135px)!important;padding:18px!important;
+      }
+      #modalRoot .new-project-modal>.new-project-actions{
+        padding:12px 18px calc(12px + env(safe-area-inset-bottom))!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7647,7 +7675,7 @@ body:not(.auth-loading) {
     }
     function showNewProjectModal() {
       const selectedOwners = [currentUser];
-      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal new-project-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มโปรเจ็กต์ใหม่</h2><p>กรอกรายละเอียดเพื่อเริ่มติดตามงาน</p></div></div><form id="newProjectForm" class="modal-body"><div class="form-grid"><label class="field full"><span class="field-label">Project</span><input name="title" required placeholder="ชื่อ บริษัทลูกค้า"></label><label class="field"><span class="field-label">หมวดหมู่</span><input name="category"></label><label class="field"><span class="field-label">สถานะ</span><select name="status"><option>อยู่ในช่วงเสนอราคา</option><option>ได้รับ PO แล้ว</option><option>กำลังปฏิบัติงานหน้างาน</option><option>Completed</option><option>Cancelled</option></select></label><div class="field full"><span class="field-label">ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "newProjectOwners", "newProjectOwner") + '<p class="owner-hint">เลือกผู้รับผิดชอบได้มากกว่าหนึ่งคน</p></div><label class="field"><span class="field-label">กำหนดวันเริ่มงาน</span><input name="startDate" type="date" lang="en-GB"></label><label class="field"><span class="field-label">กำหนดวันจบงาน</span><input name="endDate" type="date" lang="en-GB"></label><div class="field full quotation-upload-field"><span class="field-label">แนบใบเสนอราคา</span><label class="quotation-file-picker" id="quotationFilePicker" for="quotationFileInput"><span class="quotation-file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></span><span class="quotation-file-text"><strong>แนบใบเสนอราคา</strong><small id="quotationFileName">ยังไม่ได้เลือกไฟล์</small></span><span class="quotation-file-browse">เลือกไฟล์</span></label><input class="visually-hidden" id="quotationFileInput" name="quotationFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"><p class="owner-hint">รองรับ PDF, Word, Excel และรูปภาพ</p></div><label class="field full"><span class="field-label">รายละเอียด</span><textarea name="description" placeholder="รายละเอียดเพิ่มเติม"></textarea></label><p class="profile-error full" id="projectFormError" aria-live="polite"></p></div><div class="modal-actions"><button type="button" class="outline-button" id="cancelModal">Cancel</button><button type="submit" class="solid-button">Save</button></div></form></section></div>';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal new-project-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="modal-head"><div><h2 id="modalTitle">เพิ่มโปรเจ็กต์ใหม่</h2><p>กรอกรายละเอียดเพื่อเริ่มติดตามงาน</p></div></div><form id="newProjectForm" class="modal-body"><div class="form-grid"><label class="field full"><span class="field-label">Project</span><input name="title" required placeholder="ชื่อ บริษัทลูกค้า"></label><label class="field"><span class="field-label">หมวดหมู่</span><input name="category"></label><label class="field"><span class="field-label">สถานะ</span><select name="status"><option>อยู่ในช่วงเสนอราคา</option><option>ได้รับ PO แล้ว</option><option>กำลังปฏิบัติงานหน้างาน</option><option>Completed</option><option>Cancelled</option></select></label><div class="field full"><span class="field-label">ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "newProjectOwners", "newProjectOwner") + '<p class="owner-hint">เลือกผู้รับผิดชอบได้มากกว่าหนึ่งคน</p></div><label class="field"><span class="field-label">กำหนดวันเริ่มงาน</span><input name="startDate" type="date" lang="en-GB"></label><label class="field"><span class="field-label">กำหนดวันจบงาน</span><input name="endDate" type="date" lang="en-GB"></label><div class="field full quotation-upload-field"><span class="field-label">แนบใบเสนอราคา</span><label class="quotation-file-picker" id="quotationFilePicker" for="quotationFileInput"><span class="quotation-file-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 14v5a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"/></svg></span><span class="quotation-file-text"><strong>แนบใบเสนอราคา</strong><small id="quotationFileName">ยังไม่ได้เลือกไฟล์</small></span><span class="quotation-file-browse">เลือกไฟล์</span></label><input class="visually-hidden" id="quotationFileInput" name="quotationFile" type="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png"><p class="owner-hint">รองรับ PDF, Word, Excel และรูปภาพ</p></div><label class="field full"><span class="field-label">รายละเอียด</span><textarea name="description" placeholder="รายละเอียดเพิ่มเติม"></textarea></label><p class="profile-error full" id="projectFormError" aria-live="polite"></p></div></form><div class="modal-actions new-project-actions"><button type="button" class="outline-button" id="cancelModal">Cancel</button><button type="submit" form="newProjectForm" class="solid-button">Save</button></div></section></div>';
       document.getElementById("cancelModal").addEventListener("click", closeModal);
       document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
       connectOwnerSelectRows("newProjectOwners", "newProjectOwner");
