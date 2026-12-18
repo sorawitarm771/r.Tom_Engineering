@@ -5694,6 +5694,38 @@ body:not(.auth-loading) {
       }
     }
 
+  
+    /* Final correction: eliminate blank strip below Add Project buttons */
+    #modalRoot .new-project-modal{
+      padding:0!important;
+      overflow:hidden!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm{
+      padding-bottom:0!important;
+      margin-bottom:0!important;
+      gap:12px!important;
+      overflow-y:auto!important;
+    }
+    #modalRoot .new-project-modal .modal-actions{
+      position:sticky!important;
+      bottom:0!important;
+      margin:0 -30px 0!important;
+      padding:14px 30px!important;
+      min-height:0!important;
+      flex:0 0 auto!important;
+      transform:none!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .new-project-modal>#newProjectForm{
+        padding-bottom:0!important;
+        gap:10px!important;
+      }
+      #modalRoot .new-project-modal .modal-actions{
+        margin:0 -18px 0!important;
+        padding:12px 18px calc(12px + env(safe-area-inset-bottom))!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
