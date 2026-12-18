@@ -5644,6 +5644,32 @@ body:not(.auth-loading) {
       .project-card > .status{min-width:130px!important;min-height:36px!important;font-size:13px!important;padding:6px 9px!important}
     }
 
+  
+    /* Make modal action footer span the full dialog width */
+    #modalRoot .new-project-modal .modal-actions,
+    #modalRoot .project-detail-modal .modal-actions{
+      display:flex!important;
+      box-sizing:border-box!important;
+      width:calc(100% + 56px)!important;
+      max-width:none!important;
+      align-self:stretch!important;
+      margin-left:-28px!important;
+      margin-right:-28px!important;
+      padding-left:28px!important;
+      padding-right:28px!important;
+      border-radius:0!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .new-project-modal .modal-actions,
+      #modalRoot .project-detail-modal .modal-actions{
+        width:calc(100% + 36px)!important;
+        margin-left:-18px!important;
+        margin-right:-18px!important;
+        padding-left:18px!important;
+        padding-right:18px!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
