@@ -5385,7 +5385,19 @@ body:not(.auth-loading) {
 .global-search-result-kind{color:#8794a5;font-size:9px;font-weight:800;letter-spacing:.7px}
 .global-search-message{padding:17px 12px;color:#758397;text-align:center;font-size:12px}
 
-</style>
+
+    /* Document Library folders: force one full-width vertical row per folder */
+    #pageContent .doc-folder-grid {
+      display: grid !important;
+      grid-template-columns: minmax(0, 1fr) !important;
+      width: 100% !important;
+      gap: 11px !important;
+    }
+    #pageContent .doc-folder-grid .doc-folder-card {
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+  </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
