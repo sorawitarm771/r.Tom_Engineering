@@ -6983,6 +6983,15 @@ body:not(.auth-loading) {
       document.getElementById("closeModal").addEventListener("click", closeModal);
       document.getElementById("modalBackdrop").addEventListener("click", function(e) { if (e.target.id === "modalBackdrop") closeModal(); });
     }
+    // Modal dialogs must only close through their explicit Close/Cancel controls.
+    // Ignore clicks on the backdrop so accidental outside clicks never discard a form.
+    document.addEventListener("click", function(event) {
+      const backdrop = event.target;
+      if (backdrop && backdrop.classList && backdrop.classList.contains("modal-backdrop")) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+      }
+    }, true);
     function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
     function showProfileModal(userId) {
       if (!isAdminAccount(currentUser) && userId !== currentUser) return;
