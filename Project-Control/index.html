@@ -6052,6 +6052,22 @@ body:not(.auth-loading) {
       }
     }
 
+  
+    /* Digital Circuit workspace background */
+    .main-area{
+      background-color:#f3f7fc!important;
+      background-image:
+        radial-gradient(circle at 12% 8%,rgba(37,99,235,.075),transparent 27%),
+        radial-gradient(circle at 88% 34%,rgba(14,165,233,.055),transparent 25%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cg fill='none' stroke='%2394a3b8' stroke-opacity='.17' stroke-width='1'%3E%3Cpath d='M0 34h28v18h24v-18h22 M180 118h-32V94h-20V72h-22 M22 180v-34h20v-20h26v-20h18 M180 20h-22v18h-18v18h-20'/%3E%3Cpath d='M74 0v18h18v18h18 M0 118h18v-18h18V82h18 M116 180v-18h18v-18h18'/%3E%3C/g%3E%3Cg fill='%233b82f6' fill-opacity='.23'%3E%3Ccircle cx='74' cy='34' r='2.5'/%3E%3Ccircle cx='126' cy='72' r='2.5'/%3E%3Ccircle cx='66' cy='106' r='2.5'/%3E%3Ccircle cx='42' cy='126' r='2.5'/%3E%3Ccircle cx='134' cy='144' r='2.5'/%3E%3C/g%3E%3C/svg%3E");
+      background-size:auto,auto,180px 180px!important;
+      background-repeat:no-repeat,no-repeat,repeat!important;
+      background-attachment:scroll,scroll,fixed!important;
+    }
+    @media(max-width:760px){
+      .main-area{background-size:auto,auto,150px 150px!important}
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
