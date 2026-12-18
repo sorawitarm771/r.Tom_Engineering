@@ -6747,14 +6747,31 @@ body:not(.auth-loading) {
       const clearButton = isAdminAccount(currentUser) ? '<button class="outline-button" type="button" data-clear-log>ล้างข้อมูล</button>' : "";
       return pageHeadingMarkup("Activity Log", "ประวัติการใช้งานและกิจกรรมในระบบ") + '<section class="panel page-panel"><div class="panel-header"><div><h2>Activity History</h2><p>บันทึกเหตุการณ์ล่าสุดในระบบ</p></div><div class="team-head-actions"><span class="status">' + activity.length + ' รายการ</span>' + clearButton + '</div></div><div class="activity-page-list">' + activityMarkup(activity, true) + '</div></section>';
     }
-    function clearActivityLog() {
-      if (!isAdminAccount(currentUser)) return;
-      if (!activity.length) { showToast("ไม่มี Log ให้ล้าง"); return; }
-      if (!window.confirm("ยืนยันลบ Log ทั้งหมดหรือไม่? การลบนี้ย้อนกลับไม่ได้")) return;
-      activity = [];
-      saveData();
-      render();
-      showToast("ล้าง Log ทั้งหมดแล้ว");
+    let activityClearBusy = false;
+    async function clearActivityLog() {
+      if (!isAdminAccount(currentUser) || activityClearBusy) return;
+      if (!window.confirm("ยืนยันลบ Activity Log ทั้งหมดหรือไม่? รายการในฐานข้อมูลกลางจะถูกลบด้วย และไม่สามารถกู้คืนได้")) return;
+      activityClearBusy = true;
+      const button = document.querySelector("[data-clear-log]");
+      if (button) { button.disabled = true; button.textContent = "กำลังล้าง..."; }
+      try {
+        if (supabaseSession?.access_token) {
+          await supabaseRequest("activity_logs?id=not.is.null", {
+            method: "DELETE",
+            headers: { "Prefer": "return=minimal" }
+          });
+        }
+        activity = [];
+        try { localStorage.setItem("project-hub-activity", "[]"); } catch (error) { /* cloud data is already cleared */ }
+        render();
+        showToast("ล้าง Activity Log ทั้งหมดเรียบร้อยแล้ว");
+      } catch (error) {
+        console.error("Activity Log clear failed:", error);
+        showToast("ล้าง Log ไม่สำเร็จ: " + (error.message || "ตรวจสอบสิทธิ์ฐานข้อมูล"));
+        if (button) { button.disabled = false; button.textContent = "ล้างข้อมูล"; }
+      } finally {
+        activityClearBusy = false;
+      }
     }
     function renderTeam() {
       const isAdmin = isAdminAccount(currentUser);
