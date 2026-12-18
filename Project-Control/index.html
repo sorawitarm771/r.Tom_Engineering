@@ -5795,6 +5795,49 @@ body:not(.auth-loading) {
       }
     }
 
+  
+    /* Pin Update Project footer actions while project details scroll */
+    #modalRoot .project-detail-modal{
+      display:flex!important;
+      flex-direction:column!important;
+      max-height:92vh!important;
+      max-height:92dvh!important;
+      min-height:0!important;
+      overflow:hidden!important;
+    }
+    #modalRoot .project-detail-modal>.project-detail-body{
+      display:flex!important;
+      flex:1 1 auto!important;
+      flex-direction:column!important;
+      min-height:0!important;
+      overflow-y:auto!important;
+      overscroll-behavior:contain!important;
+    }
+    #modalRoot .project-detail-modal .project-detail-actions{
+      position:sticky!important;
+      bottom:0!important;
+      z-index:20!important;
+      flex:0 0 auto!important;
+      margin-top:0!important;
+      background:rgba(255,255,255,.98)!important;
+      border-top:1px solid #e2e8f0!important;
+      box-shadow:0 -8px 18px rgba(25,40,60,.06)!important;
+      -webkit-backdrop-filter:blur(10px)!important;
+      backdrop-filter:blur(10px)!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .project-detail-modal{
+        max-height:96dvh!important;
+      }
+      #modalRoot .project-detail-modal>.project-detail-body{
+        padding-bottom:0!important;
+      }
+      #modalRoot .project-detail-modal .project-detail-actions{
+        margin-bottom:0!important;
+        padding-bottom:calc(13px + env(safe-area-inset-bottom))!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
