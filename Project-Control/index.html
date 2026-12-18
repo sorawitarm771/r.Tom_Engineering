@@ -260,6 +260,8 @@
     .mobile-nav { display: none; }
 
     /* Modal */
+    /* Keep the global project search behind modal dialogs. */
+    body:has(.modal-backdrop) .topbar .search-box { visibility: hidden !important; pointer-events: none !important; }
     .modal-backdrop { position: fixed; inset: 0; z-index: 10; display: grid; place-items: center; padding: 20px; background: rgba(17, 34, 25, .42); backdrop-filter: blur(3px); }
     .modal { width: min(100%, 520px); max-height: min(90vh, 760px); overflow: auto; border: 1px solid #e7ece7; border-radius: 18px; background: white; box-shadow: 0 25px 80px rgba(10, 25, 16, .22); }
     .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 15px; padding: 21px 23px 15px; border-bottom: 1px solid #eff2ef; }
