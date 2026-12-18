@@ -966,6 +966,29 @@
     .status-chart-bar.onsite { background: #c8101e; }
     .status-chart-bar.completed { background: #5a9b72; }
     .status-chart-bar.cancelled { background: #a0a7b1; }
+    /* High-contrast status colors with distinct tinted tracks */
+    .status-chart-row { padding: 13px 14px; border: 1px solid #e2e8f0; border-left: 5px solid transparent; border-radius: 12px; background: #fff; gap: 10px; }
+    .status-chart-row:has(.status-chart-bar.planning) { border-left-color: #64748b; background: #f1f5f9; }
+    .status-chart-row:has(.status-chart-bar.quotation) { border-left-color: #d97706; background: #fffbeb; }
+    .status-chart-row:has(.status-chart-bar.purchase-order) { border-left-color: #2563eb; background: #eff6ff; }
+    .status-chart-row:has(.status-chart-bar.onsite) { border-left-color: #dc2626; background: #fef2f2; }
+    .status-chart-row:has(.status-chart-bar.completed) { border-left-color: #16a34a; background: #f0fdf4; }
+    .status-chart-row:has(.status-chart-bar.cancelled) { border-left-color: #475569; background: #f1f5f9; }
+    .status-chart-row:has(.status-chart-bar.planning) .status-chart-track { background: #dbe3ec; }
+    .status-chart-row:has(.status-chart-bar.quotation) .status-chart-track { background: #fde7b0; }
+    .status-chart-row:has(.status-chart-bar.purchase-order) .status-chart-track { background: #bfdbfe; }
+    .status-chart-row:has(.status-chart-bar.onsite) .status-chart-track { background: #fecaca; }
+    .status-chart-row:has(.status-chart-bar.completed) .status-chart-track { background: #bbf7d0; }
+    .status-chart-row:has(.status-chart-bar.cancelled) .status-chart-track { background: #cbd5e1; }
+    .status-chart-bar.planning { background: #64748b; }
+    .status-chart-bar.quotation { background: #d97706; }
+    .status-chart-bar.purchase-order { background: #2563eb; }
+    .status-chart-bar.onsite { background: #dc2626; }
+    .status-chart-bar.completed { background: #16a34a; }
+    .status-chart-bar.cancelled { background: #475569; }
+    .status-chart-heading { color: #263449; font-weight: 650; }
+    .status-chart-heading strong { color: #111827; }
+
     .chart-empty { margin: 0; padding: 8px 20px 22px; color: #7b8798; font-size: 16px; }
     @media (max-width: 560px) {
       .status-chart-grid { grid-template-columns: 1fr; gap: 17px; padding: 0 15px 18px; }
