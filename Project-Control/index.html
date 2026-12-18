@@ -5863,6 +5863,46 @@ body:not(.auth-loading) {
       }
     }
 
+  
+    /* Stable Update Project dialog: file selection must not resize the modal or create a blank tail */
+    #modalRoot .project-detail-modal{
+      display:flex!important;flex-direction:column!important;
+      height:auto!important;min-height:0!important;max-height:92dvh!important;
+      overflow:hidden!important;
+    }
+    #modalRoot .project-detail-modal>.project-detail-body{
+      display:flex!important;flex:0 1 auto!important;flex-direction:column!important;
+      min-height:0!important;max-height:calc(92dvh - 150px)!important;
+      overflow-y:auto!important;overflow-x:hidden!important;
+      padding-bottom:16px!important;overscroll-behavior:contain!important;
+    }
+    #modalRoot .project-detail-modal>.project-detail-actions{
+      position:relative!important;inset:auto!important;display:flex!important;
+      flex:0 0 auto!important;width:100%!important;margin:0!important;
+      padding:14px 24px!important;box-sizing:border-box!important;
+      background:#fff!important;border-top:1px solid #e7ecf3!important;
+      box-shadow:0 -5px 16px rgba(24,42,70,.05)!important;z-index:5!important;
+    }
+    #modalRoot .project-detail-modal>.project-detail-actions #deleteProject{margin-right:auto!important}
+    @media(max-width:700px){
+      #modalRoot .project-detail-modal{height:auto!important;max-height:96dvh!important}
+      #modalRoot .project-detail-modal>.project-detail-body{
+        max-height:calc(96dvh - 145px)!important;padding-bottom:12px!important;
+      }
+      #modalRoot .project-detail-modal>.project-detail-actions{
+        padding:12px 16px calc(12px + env(safe-area-inset-bottom))!important;
+        display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr)!important;
+        gap:8px!important;
+      }
+      #modalRoot .project-detail-modal>.project-detail-actions #deleteProject{
+        grid-column:1/-1!important;margin:0!important;
+      }
+    }
+    @media(max-width:420px){
+      #modalRoot .project-detail-modal{height:auto!important;max-height:96dvh!important}
+      #modalRoot .project-detail-modal>.project-detail-body{max-height:calc(96dvh - 145px)!important}
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -7656,7 +7696,7 @@ body:not(.auth-loading) {
       if (!p) return;
       const statusOptions = ["อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"].map(s => '<option ' + (p.status === s ? "selected" : "") + '>' + s + '</option>').join("");
       const selectedOwners = projectOwners(p);
-      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal project-detail-modal" role="dialog" aria-modal="true" aria-label="รายละเอียดโปรเจ็กต์"><div class="modal-head"><div><h2 id="modalTitle">' + esc(p.title) + '</h2><p>' + esc(p.category || "โปรเจ็กต์") + ' · อัปเดตในทีม</p></div></div><div class="modal-body project-detail-body"><div class="detail-grid"><label class="detail-cell detail-project-title"><span>ชื่อบริษัท / ชื่อลูกค้า</span><input class="detail-date-input" id="detailProjectTitle" type="text" maxlength="180" value="' + esc(p.title || "") + '"></label><div class="detail-cell detail-owners"><span>ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "detailOwners", "detailProjectOwner") + '<p class="owner-hint">เพิ่มช่องเพื่อเลือกผู้รับผิดชอบหลายคน</p></div><label class="detail-cell"><span>กำหนดวันเริ่มงาน</span><input class="detail-date-input" id="detailStartDate" type="date" lang="en-GB" value="' + esc(p.startDate || "") + '"></label><label class="detail-cell"><span>กำหนดวันจบงาน</span><input class="detail-date-input" id="detailEndDate" type="date" lang="en-GB" value="' + esc(p.endDate || "") + '"></label><label class="detail-cell detail-status-cell"><span>สถานะ</span><select class="detail-status-select" id="detailStatus">' + statusOptions + '</select></label></div><section class="project-documents"><div class="documents-heading"><h3>เอกสารประกอบโครงการ</h3><p>จัดเก็บเอกสารสำคัญสำหรับการดำเนินงาน</p></div><div class="project-attachment-grid">' + projectAttachmentCard(p, "quotationAttachment", "ใบเสนอราคา", "detailQuotationFile") + projectAttachmentCard(p, "poAttachment", "ใบสั่งซื้อ (PO)", "detailPoFile") + '</div></section><section class="project-description-block"><h3>รายละเอียดเพิ่มเติม</h3><textarea class="detail-description-input" id="detailDescription" rows="4" placeholder="กรอกรายละเอียดเพิ่มเติมของโครงการ">' + esc(p.description || "") + '</textarea></section><p class="profile-error" id="detailError" aria-live="polite"></p><div class="modal-actions project-detail-actions"><button class="delete-button hidden" id="deleteProject">Delete Project</button><button class="outline-button" id="closeDetail">Cancel</button><button class="solid-button" id="saveDetail">Save</button></div></div></section></div>';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal project-detail-modal" role="dialog" aria-modal="true" aria-label="รายละเอียดโปรเจ็กต์"><div class="modal-head"><div><h2 id="modalTitle">' + esc(p.title) + '</h2><p>' + esc(p.category || "โปรเจ็กต์") + ' · อัปเดตในทีม</p></div></div><div class="modal-body project-detail-body"><div class="detail-grid"><label class="detail-cell detail-project-title"><span>ชื่อบริษัท / ชื่อลูกค้า</span><input class="detail-date-input" id="detailProjectTitle" type="text" maxlength="180" value="' + esc(p.title || "") + '"></label><div class="detail-cell detail-owners"><span>ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "detailOwners", "detailProjectOwner") + '<p class="owner-hint">เพิ่มช่องเพื่อเลือกผู้รับผิดชอบหลายคน</p></div><label class="detail-cell"><span>กำหนดวันเริ่มงาน</span><input class="detail-date-input" id="detailStartDate" type="date" lang="en-GB" value="' + esc(p.startDate || "") + '"></label><label class="detail-cell"><span>กำหนดวันจบงาน</span><input class="detail-date-input" id="detailEndDate" type="date" lang="en-GB" value="' + esc(p.endDate || "") + '"></label><label class="detail-cell detail-status-cell"><span>สถานะ</span><select class="detail-status-select" id="detailStatus">' + statusOptions + '</select></label></div><section class="project-documents"><div class="documents-heading"><h3>เอกสารประกอบโครงการ</h3><p>จัดเก็บเอกสารสำคัญสำหรับการดำเนินงาน</p></div><div class="project-attachment-grid">' + projectAttachmentCard(p, "quotationAttachment", "ใบเสนอราคา", "detailQuotationFile") + projectAttachmentCard(p, "poAttachment", "ใบสั่งซื้อ (PO)", "detailPoFile") + '</div></section><section class="project-description-block"><h3>รายละเอียดเพิ่มเติม</h3><textarea class="detail-description-input" id="detailDescription" rows="4" placeholder="กรอกรายละเอียดเพิ่มเติมของโครงการ">' + esc(p.description || "") + '</textarea></section><p class="profile-error" id="detailError" aria-live="polite"></p></div><div class="modal-actions project-detail-actions"><button class="delete-button hidden" id="deleteProject">Delete Project</button><button class="outline-button" id="closeDetail">Cancel</button><button class="solid-button" id="saveDetail">Save</button></div></section></div>';
       document.getElementById("closeDetail").addEventListener("click", closeModal);
       connectOwnerSelectRows("detailOwners", "detailProjectOwner");
       const deleteButton = document.getElementById("deleteProject");
