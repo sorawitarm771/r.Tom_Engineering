@@ -6068,6 +6068,21 @@ body:not(.auth-loading) {
       .main-area{background-size:auto,auto,150px 150px!important}
     }
 
+  
+    /* Digital Circuit background - stronger visible pattern */
+    .main-area{
+      background-color:#f1f6fd!important;
+      background-image:
+        radial-gradient(ellipse at 14% 12%,rgba(37,99,235,.12),transparent 32%),
+        radial-gradient(ellipse at 86% 55%,rgba(14,165,233,.09),transparent 30%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cg fill='none' stroke='%23647791' stroke-opacity='.38' stroke-width='1.35'%3E%3Cpath d='M0 42h34v22h28V42h26 M220 146h-38v-28h-26V92h-28 M28 220v-42h26v-24h32v-26h24 M220 28h-30v24h-24v24h-28 M108 0v28h22v22h28 M0 142h24v-24h24V94h30 M148 220v-26h24v-24h24'/%3E%3C/g%3E%3Cg fill='none' stroke='%233b82f6' stroke-opacity='.42' stroke-width='1.2'%3E%3Ccircle cx='62' cy='64' r='5'/%3E%3Ccircle cx='130' cy='50' r='5'/%3E%3Ccircle cx='88' cy='128' r='5'/%3E%3Ccircle cx='172' cy='118' r='5'/%3E%3Ccircle cx='54' cy='154' r='5'/%3E%3Ccircle cx='172' cy='170' r='5'/%3E%3C/g%3E%3C/svg%3E");
+      background-size:auto,auto,220px 220px!important;
+      background-repeat:no-repeat,no-repeat,repeat!important;
+      background-attachment:scroll,scroll,fixed!important;
+    }
+    .main-area #pageContent{background:transparent!important}
+    @media(max-width:760px){.main-area{background-size:auto,auto,180px 180px!important}}
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
