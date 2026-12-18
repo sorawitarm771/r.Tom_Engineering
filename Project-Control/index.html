@@ -5433,6 +5433,181 @@ body:not(.auth-loading) {
       white-space: normal !important;
       line-height: 1.35 !important;
     }
+  
+    /* Readability refresh: Add Project and Update Project dialogs */
+    #modalRoot .new-project-modal,
+    #modalRoot .project-detail-modal{
+      width:min(96vw,960px)!important;
+      max-width:960px!important;
+      max-height:94vh!important;
+      border:1px solid #dce3ec!important;
+      border-radius:22px!important;
+      box-shadow:0 28px 85px rgba(15,30,50,.22)!important;
+      font-family:Inter,"Noto Sans Thai",Tahoma,sans-serif!important;
+      color:#1e293b!important;
+    }
+    #modalRoot .new-project-modal>.modal-head,
+    #modalRoot .project-detail-modal>.modal-head{
+      padding:24px 30px 20px!important;
+      border-bottom:1px solid #e5eaf0!important;
+      background:linear-gradient(180deg,#fff 0%,#fbfcfe 100%)!important;
+    }
+    #modalRoot .new-project-modal>.modal-head h2,
+    #modalRoot .project-detail-modal>.modal-head h2{
+      margin:0 0 6px!important;color:#17263d!important;
+      font-size:25px!important;font-weight:800!important;line-height:1.4!important;
+      letter-spacing:-.25px!important;
+    }
+    #modalRoot .new-project-modal>.modal-head p,
+    #modalRoot .project-detail-modal>.modal-head p{
+      color:#68778b!important;font-size:15px!important;line-height:1.55!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm{
+      gap:18px!important;padding:26px 30px 28px!important;
+    }
+    #modalRoot .new-project-modal .form-grid{
+      gap:16px!important;
+    }
+    #modalRoot .new-project-modal .form-grid>.field,
+    #modalRoot .project-detail-modal .detail-cell,
+    #modalRoot .project-detail-modal .project-description-block{
+      padding:18px!important;border:1px solid #dfe6ef!important;
+      border-radius:15px!important;background:#f7f9fc!important;
+    }
+    #modalRoot .new-project-modal .field-label,
+    #modalRoot .project-detail-modal .detail-cell>span,
+    #modalRoot .project-detail-modal .project-description-block h3{
+      display:block!important;margin:0 0 10px!important;
+      color:#26364d!important;font-size:16px!important;
+      font-weight:750!important;line-height:1.55!important;
+    }
+    #modalRoot .new-project-modal .field input,
+    #modalRoot .new-project-modal .field select,
+    #modalRoot .new-project-modal .field textarea,
+    #modalRoot .project-detail-modal .detail-date-input,
+    #modalRoot .project-detail-modal .detail-status-select,
+    #modalRoot .project-detail-modal .owner-select-row select,
+    #modalRoot .project-detail-modal .detail-description-input{
+      min-height:56px!important;padding:13px 16px!important;
+      border:1px solid #cfd8e3!important;border-radius:12px!important;
+      background:#fff!important;color:#1f2d40!important;
+      font-family:inherit!important;font-size:17px!important;
+      font-weight:500!important;line-height:1.55!important;
+    }
+    #modalRoot .new-project-modal .field textarea,
+    #modalRoot .project-detail-modal .detail-description-input{
+      min-height:125px!important;
+    }
+    #modalRoot .new-project-modal .field input::placeholder,
+    #modalRoot .new-project-modal .field textarea::placeholder,
+    #modalRoot .project-detail-modal .detail-description-input::placeholder{
+      color:#98a3b2!important;opacity:1!important;
+    }
+    #modalRoot .new-project-modal .field input:focus,
+    #modalRoot .new-project-modal .field select:focus,
+    #modalRoot .new-project-modal .field textarea:focus,
+    #modalRoot .project-detail-modal .detail-date-input:focus,
+    #modalRoot .project-detail-modal .detail-status-select:focus,
+    #modalRoot .project-detail-modal .owner-select-row select:focus,
+    #modalRoot .project-detail-modal .detail-description-input:focus{
+      border-color:#d33a4b!important;
+      box-shadow:0 0 0 4px rgba(211,58,75,.11)!important;outline:none!important;
+    }
+    #modalRoot .new-project-modal .owner-hint,
+    #modalRoot .project-detail-modal .owner-hint,
+    #modalRoot .new-project-modal .field small{
+      margin-top:9px!important;color:#718096!important;
+      font-size:14px!important;line-height:1.55!important;
+    }
+    #modalRoot .new-project-modal .quotation-file-picker,
+    #modalRoot .project-detail-modal .project-attachment-upload-only{
+      min-height:82px!important;border:1px solid #d5dee9!important;
+      border-radius:13px!important;background:#fff!important;
+    }
+    #modalRoot .new-project-modal .quotation-file-text strong,
+    #modalRoot .project-detail-modal .project-attachment-info strong{
+      color:#26364d!important;font-size:16px!important;font-weight:750!important;
+    }
+    #modalRoot .new-project-modal .quotation-file-text small,
+    #modalRoot .project-detail-modal .project-attachment-info small{
+      color:#718096!important;font-size:14px!important;
+    }
+    #modalRoot .new-project-modal .modal-actions,
+    #modalRoot .project-detail-modal .modal-actions{
+      gap:12px!important;padding-top:18px!important;
+      border-top:1px solid #e5eaf0!important;background:#fff!important;
+    }
+    #modalRoot .new-project-modal .modal-actions button,
+    #modalRoot .project-detail-modal .modal-actions button{
+      min-height:52px!important;min-width:112px!important;
+      padding:12px 22px!important;border-radius:12px!important;
+      font-family:inherit!important;font-size:16px!important;
+      font-weight:750!important;
+    }
+    #modalRoot .project-detail-modal .project-detail-body{
+      gap:18px!important;padding:26px 30px 28px!important;
+    }
+    #modalRoot .project-detail-modal .detail-grid{
+      grid-template-columns:repeat(2,minmax(0,1fr))!important;
+      gap:16px!important;
+    }
+    #modalRoot .project-detail-modal .detail-owners,
+    #modalRoot .project-detail-modal .detail-project-title,
+    #modalRoot .project-detail-modal .detail-status-cell{
+      grid-column:1/-1!important;
+    }
+    #modalRoot .project-detail-modal .documents-heading h3{
+      color:#26364d!important;font-size:19px!important;font-weight:800!important;
+    }
+    #modalRoot .project-detail-modal .documents-heading p{
+      color:#718096!important;font-size:14px!important;line-height:1.55!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .new-project-modal,
+      #modalRoot .project-detail-modal{
+        width:calc(100vw - 20px)!important;max-height:96vh!important;
+        border-radius:17px!important;
+      }
+      #modalRoot .new-project-modal>.modal-head,
+      #modalRoot .project-detail-modal>.modal-head{
+        padding:18px 18px 15px!important;
+      }
+      #modalRoot .new-project-modal>.modal-head h2,
+      #modalRoot .project-detail-modal>.modal-head h2{font-size:21px!important}
+      #modalRoot .new-project-modal>#newProjectForm,
+      #modalRoot .project-detail-modal .project-detail-body{
+        padding:18px!important;gap:13px!important;
+      }
+      #modalRoot .new-project-modal .form-grid,
+      #modalRoot .project-detail-modal .detail-grid{
+        grid-template-columns:minmax(0,1fr)!important;gap:12px!important;
+      }
+      #modalRoot .new-project-modal .form-grid>.field,
+      #modalRoot .project-detail-modal .detail-cell,
+      #modalRoot .project-detail-modal .project-description-block{
+        grid-column:1!important;padding:14px!important;
+      }
+      #modalRoot .new-project-modal .field input,
+      #modalRoot .new-project-modal .field select,
+      #modalRoot .new-project-modal .field textarea,
+      #modalRoot .project-detail-modal .detail-date-input,
+      #modalRoot .project-detail-modal .detail-status-select,
+      #modalRoot .project-detail-modal .owner-select-row select,
+      #modalRoot .project-detail-modal .detail-description-input{
+        min-height:52px!important;font-size:16px!important;
+      }
+      #modalRoot .new-project-modal .modal-actions,
+      #modalRoot .project-detail-modal .modal-actions{
+        position:sticky!important;bottom:0!important;
+        margin:0 -18px -18px!important;padding:13px 18px!important;
+      }
+      #modalRoot .new-project-modal .modal-actions button,
+      #modalRoot .project-detail-modal .modal-actions button{
+        min-height:48px!important;min-width:0!important;flex:1 1 auto!important;
+        font-size:15px!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
