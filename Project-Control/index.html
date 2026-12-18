@@ -5757,6 +5757,49 @@ body:not(.auth-loading) {
       }
     }
 
+  
+    /* Hard reset Add Project dialog sizing: no viewport-height stretch */
+    #modalRoot .modal-backdrop:has(>.new-project-modal){
+      align-items:center!important;
+      overflow-y:auto!important;
+    }
+    #modalRoot .new-project-modal{
+      display:flex!important;
+      flex-direction:column!important;
+      height:auto!important;
+      min-height:0!important;
+      max-height:calc(100dvh - 40px)!important;
+      overflow:hidden!important;
+      align-self:center!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm{
+      display:flex!important;
+      flex:0 1 auto!important;
+      flex-direction:column!important;
+      height:auto!important;
+      min-height:0!important;
+      max-height:calc(100dvh - 150px)!important;
+      overflow-y:auto!important;
+      align-content:flex-start!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm>.modal-actions{
+      position:relative!important;
+      flex:0 0 auto!important;
+      margin-top:0!important;
+      margin-bottom:0!important;
+      bottom:auto!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .modal-backdrop:has(>.new-project-modal){align-items:end!important}
+      #modalRoot .new-project-modal{
+        width:calc(100vw - 16px)!important;
+        max-height:calc(100dvh - 16px)!important;
+      }
+      #modalRoot .new-project-modal>#newProjectForm{
+        max-height:calc(100dvh - 105px)!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
