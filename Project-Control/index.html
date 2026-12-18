@@ -5903,6 +5903,46 @@ body:not(.auth-loading) {
       #modalRoot .project-detail-modal>.project-detail-body{max-height:calc(96dvh - 145px)!important}
     }
 
+  
+    /* Final override: Update Project dialog must shrink-wrap content after file picker closes */
+    #modalRoot .project-detail-modal{
+      height:fit-content!important;
+      min-height:0!important;
+      max-height:92dvh!important;
+      flex:0 1 auto!important;
+      align-self:center!important;
+      justify-content:flex-start!important;
+      overflow:hidden!important;
+    }
+    #modalRoot .project-detail-modal>.project-detail-body{
+      height:auto!important;
+      min-height:0!important;
+      max-height:calc(92dvh - 170px)!important;
+      flex:0 1 auto!important;
+      flex-grow:0!important;
+      flex-shrink:1!important;
+      overflow-y:auto!important;
+    }
+    #modalRoot .project-detail-modal>.project-detail-actions{
+      height:auto!important;
+      min-height:0!important;
+      flex:0 0 auto!important;
+      position:relative!important;
+      inset:auto!important;
+      margin:0!important;
+      align-self:stretch!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .project-detail-modal{
+        height:fit-content!important;
+        max-height:96dvh!important;
+      }
+      #modalRoot .project-detail-modal>.project-detail-body{
+        max-height:calc(96dvh - 155px)!important;
+        flex-grow:0!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
