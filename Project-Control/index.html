@@ -5610,6 +5610,10 @@ body:not(.auth-loading) {
 
   
     /* Strong, high-contrast project status badges in Project List */
+
+    #modalRoot .project-detail-modal .detail-status-select option[value="วางแผน"]{display:none!important}
+    .project-card>.status.unknown{color:#475569!important;background:#e2e8f0!important;border:1px solid #cbd5e1!important}
+
     .project-card > .status{
       min-width:145px!important;min-height:38px!important;
       padding:7px 13px!important;border:1px solid transparent!important;
@@ -6188,11 +6192,11 @@ body:not(.auth-loading) {
       return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + (paths[name] || paths.folder) + '</svg>';
     }
     function statusClass(status) {
-      return ({ "วางแผน":"planning", "อยู่ในช่วงเสนอราคา":"proposal", "ได้รับ PO แล้ว":"po", "กำลังปฏิบัติงานหน้างาน":"onsite", "Completed":"done", "Cancelled":"cancelled" })[status] || "planning";
+      return ({ "อยู่ในช่วงเสนอราคา":"proposal", "ได้รับ PO แล้ว":"po", "กำลังปฏิบัติงานหน้างาน":"onsite", "Completed":"done", "Cancelled":"cancelled" })[status] || "unknown";
     }
     function progressTone(project) {
       if (project.status === "อยู่ในช่วงเสนอราคา") return "orange";
-      if (project.status === "วางแผน") return "orange";
+      
       if (project.status === "ได้รับ PO แล้ว") return "blue";
       if (project.status === "Cancelled") return "red";
       return "";
@@ -6294,7 +6298,7 @@ body:not(.auth-loading) {
     function projectRows(list) {
       if (!list.length) return '<div class="empty-state">ไม่พบโปรเจ็กต์ที่ตรงกับการค้นหา</div>';
       return list.map(function(p) {
-        return '<article class="project-card" data-project-id="' + p.id + '" tabindex="0" role="button" aria-label="ดูรายละเอียด ' + esc(p.title) + '"><div class="project-title-row"><span class="project-mark ' + esc(p.tone || "green") + '">' + icon(p.icon || "folder") + '</span><div class="project-info"><strong>' + esc(p.title) + '</strong><span>' + esc(p.category || "โปรเจ็กต์") + ' · ' + esc(projectOwnerNames(p)) + ' · ' + esc(projectDateSummary(p)) + '</span></div></div><span class="status ' + statusClass(p.status) + '">' + esc(p.status) + '</span><button class="more-button" data-project-menu="' + p.id + '" aria-label="เปิดรายละเอียด">' + icon("dots") + '</button></article>';
+        return '<article class="project-card" data-project-id="' + p.id + '" tabindex="0" role="button" aria-label="ดูรายละเอียด ' + esc(p.title) + '"><div class="project-title-row"><span class="project-mark ' + esc(p.tone || "green") + '">' + icon(p.icon || "folder") + '</span><div class="project-info"><strong>' + esc(p.title) + '</strong><span>' + esc(p.category || "โปรเจ็กต์") + ' · ' + esc(projectOwnerNames(p)) + ' · ' + esc(projectDateSummary(p)) + '</span></div></div><span class="status ' + statusClass(p.status) + '">' + esc(p.status === "วางแผน" ? "ไม่ระบุสถานะ" : p.status) + '</span><button class="more-button" data-project-menu="' + p.id + '" aria-label="เปิดรายละเอียด">' + icon("dots") + '</button></article>';
       }).join("");
     }
     function filteredProjects() {
@@ -6328,7 +6332,7 @@ body:not(.auth-loading) {
     }
     function statusChartMarkup() {
       const statuses = [
-        { label: "วางแผน", tone: "planning" },
+        
         { label: "อยู่ในช่วงเสนอราคา", tone: "quotation" },
         { label: "ได้รับ PO แล้ว", tone: "purchase-order" },
         { label: "กำลังปฏิบัติงานหน้างาน", tone: "onsite" },
@@ -6490,7 +6494,7 @@ body:not(.auth-loading) {
       const isQuotation = currentView === "quotation";
       const isProjects = currentView === "projects";
       const rows = isQuotation ? projects.filter(project => project.status === "อยู่ในช่วงเสนอราคา" && (!globalQuery || (String(project.title || "") + " " + String(project.category || "") + " " + String(project.description || "")).toLowerCase().includes(globalQuery.toLowerCase()))) : filteredProjects();
-      const filterLabels = ["ทั้งหมด", "วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"];
+      const filterLabels = ["ทั้งหมด", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"];
       const filterRow = '<div class="filter-row">' + filterLabels.map(function(label) { const count = label === "ทั้งหมด" ? projects.length : projects.filter(project => project.status === label).length; return '<button class="filter-chip ' + (currentFilter === label ? 'active' : '') + '" data-filter="' + label + '">' + label + ' <span class="filter-count">' + count + '</span></button>'; }).join("") + '</div>';
       const projectPanel = '<section class="panel"><div class="panel-header"><div><h2>' + (isQuotation ? 'Quotation' : 'Project List') + '</h2><p>' + (isQuotation ? 'รายการโปรเจ็กต์ที่อยู่ในช่วงเสนอราคา' : 'อัปเดตล่าสุดจากสมาชิกในทีม') + '</p></div></div>' + (isQuotation ? '' : filterRow) + '<div id="projectList" class="project-list">' + projectRows(rows) + '</div></section>';
       if (isQuotation) return projectDocumentPage("quotation");
@@ -7431,7 +7435,7 @@ body:not(.auth-loading) {
     async function showProjectDetail(id) {
       const p = projects.find(project => String(project.id) === String(id));
       if (!p) return;
-      const statusOptions = ["วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"].map(s => '<option ' + (p.status === s ? "selected" : "") + '>' + s + '</option>').join("");
+      const statusOptions = ["อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"].map(s => '<option ' + (p.status === s ? "selected" : "") + '>' + s + '</option>').join("");
       const selectedOwners = projectOwners(p);
       document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal project-detail-modal" role="dialog" aria-modal="true" aria-label="รายละเอียดโปรเจ็กต์"><div class="modal-head"><div><h2 id="modalTitle">' + esc(p.title) + '</h2><p>' + esc(p.category || "โปรเจ็กต์") + ' · อัปเดตในทีม</p></div></div><div class="modal-body project-detail-body"><div class="detail-grid"><label class="detail-cell detail-project-title"><span>ชื่อบริษัท / ชื่อลูกค้า</span><input class="detail-date-input" id="detailProjectTitle" type="text" maxlength="180" value="' + esc(p.title || "") + '"></label><div class="detail-cell detail-owners"><span>ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "detailOwners", "detailProjectOwner") + '<p class="owner-hint">เพิ่มช่องเพื่อเลือกผู้รับผิดชอบหลายคน</p></div><label class="detail-cell"><span>กำหนดวันเริ่มงาน</span><input class="detail-date-input" id="detailStartDate" type="date" lang="en-GB" value="' + esc(p.startDate || "") + '"></label><label class="detail-cell"><span>กำหนดวันจบงาน</span><input class="detail-date-input" id="detailEndDate" type="date" lang="en-GB" value="' + esc(p.endDate || "") + '"></label><label class="detail-cell detail-status-cell"><span>สถานะ</span><select class="detail-status-select" id="detailStatus">' + statusOptions + '</select></label></div><section class="project-documents"><div class="documents-heading"><h3>เอกสารประกอบโครงการ</h3><p>จัดเก็บเอกสารสำคัญสำหรับการดำเนินงาน</p></div><div class="project-attachment-grid">' + projectAttachmentCard(p, "quotationAttachment", "ใบเสนอราคา", "detailQuotationFile") + projectAttachmentCard(p, "poAttachment", "ใบสั่งซื้อ (PO)", "detailPoFile") + '</div></section><section class="project-description-block"><h3>รายละเอียดเพิ่มเติม</h3><textarea class="detail-description-input" id="detailDescription" rows="4" placeholder="กรอกรายละเอียดเพิ่มเติมของโครงการ">' + esc(p.description || "") + '</textarea></section><p class="profile-error" id="detailError" aria-live="polite"></p><div class="modal-actions project-detail-actions"><button class="delete-button hidden" id="deleteProject">Delete Project</button><button class="outline-button" id="closeDetail">Cancel</button><button class="solid-button" id="saveDetail">Save</button></div></div></section></div>';
       document.getElementById("closeDetail").addEventListener("click", closeModal);
