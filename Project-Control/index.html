@@ -5971,6 +5971,87 @@ body:not(.auth-loading) {
       }
     }
 
+
+    /* FIX: Add Project quotation picker must never resize the modal.
+       The generic .field input rules were overriding the visually-hidden file input
+       with a large min-height and padding, creating an extra row below the picker. */
+    #modalRoot .new-project-modal .quotation-upload-field{
+      position:relative!important;
+      min-width:0!important;
+      overflow:hidden!important;
+    }
+    #modalRoot .new-project-modal .quotation-upload-field > input[type="file"]{
+      position:absolute!important;
+      width:1px!important;
+      height:1px!important;
+      min-width:1px!important;
+      min-height:1px!important;
+      max-width:1px!important;
+      max-height:1px!important;
+      padding:0!important;
+      margin:-1px!important;
+      border:0!important;
+      overflow:hidden!important;
+      clip:rect(0,0,0,0)!important;
+      clip-path:inset(50%)!important;
+      white-space:nowrap!important;
+      opacity:0!important;
+      pointer-events:none!important;
+      flex:none!important;
+    }
+    #modalRoot .new-project-modal .quotation-file-picker{
+      display:flex!important;
+      box-sizing:border-box!important;
+      width:100%!important;
+      height:82px!important;
+      min-height:82px!important;
+      max-height:82px!important;
+      flex:0 0 82px!important;
+      overflow:hidden!important;
+      align-items:center!important;
+    }
+    #modalRoot .new-project-modal .quotation-file-text{
+      display:flex!important;
+      flex:1 1 0!important;
+      flex-direction:column!important;
+      justify-content:center!important;
+      min-width:0!important;
+      max-width:0!important;
+      overflow:hidden!important;
+    }
+    #modalRoot .new-project-modal .quotation-file-text strong,
+    #modalRoot .new-project-modal .quotation-file-text small{
+      display:block!important;
+      max-width:100%!important;
+      overflow:hidden!important;
+      text-overflow:ellipsis!important;
+      white-space:nowrap!important;
+    }
+    #modalRoot .new-project-modal .quotation-file-browse{
+      flex:0 0 auto!important;
+      white-space:nowrap!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm,
+    #modalRoot .new-project-modal .form-grid{
+      min-width:0!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .new-project-modal .quotation-file-picker{
+        height:76px!important;
+        min-height:76px!important;
+        max-height:76px!important;
+        flex-basis:76px!important;
+        padding:10px 11px!important;
+        gap:9px!important;
+      }
+      #modalRoot .new-project-modal .quotation-file-icon{
+        width:38px!important;height:38px!important;flex-basis:38px!important;
+      }
+      #modalRoot .new-project-modal .quotation-file-browse{
+        padding:8px 10px!important;font-size:13px!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
