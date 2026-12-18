@@ -5726,6 +5726,37 @@ body:not(.auth-loading) {
       }
     }
 
+  
+    /* Keep Add Project dialog fitted to its actual content, including file attachment fields */
+    #modalRoot .new-project-modal{
+      height:fit-content!important;
+      max-height:min(94vh,900px)!important;
+      align-self:center!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm{
+      flex:0 1 auto!important;
+      height:auto!important;
+      min-height:0!important;
+      overflow-y:auto!important;
+      padding-top:18px!important;
+    }
+    #modalRoot .new-project-modal .modal-actions{
+      position:relative!important;
+      inset:auto!important;
+      flex:0 0 auto!important;
+      margin-top:0!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .new-project-modal{
+        max-height:94dvh!important;
+        align-self:end!important;
+      }
+      #modalRoot .new-project-modal>#newProjectForm{
+        flex:0 1 auto!important;
+        padding-top:14px!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
