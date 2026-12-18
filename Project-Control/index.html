@@ -5608,6 +5608,38 @@ body:not(.auth-loading) {
       }
     }
 
+  
+    /* Strong, high-contrast project status badges in Project List */
+    .project-card > .status{
+      min-width:145px!important;min-height:38px!important;
+      padding:7px 13px!important;border:1px solid transparent!important;
+      border-radius:999px!important;font-size:14px!important;
+      font-weight:800!important;line-height:1.35!important;
+      letter-spacing:.05px!important;box-sizing:border-box!important;
+      text-align:center!important;
+    }
+    .project-card > .status.planning{
+      color:#805900!important;background:#fff1a8!important;border-color:#e8c94c!important;
+    }
+    .project-card > .status.proposal{
+      color:#a31559!important;background:#ffd5e9!important;border-color:#ed8fbd!important;
+    }
+    .project-card > .status.po{
+      color:#174ea6!important;background:#cfe2ff!important;border-color:#83b3f5!important;
+    }
+    .project-card > .status.onsite{
+      color:#5b21b6!important;background:#e4d5ff!important;border-color:#b99af5!important;
+    }
+    .project-card > .status.done{
+      color:#146c3b!important;background:#c9f2d8!important;border-color:#78d49a!important;
+    }
+    .project-card > .status.cancelled{
+      color:#a3131b!important;background:#ffd2d2!important;border-color:#f09a9e!important;
+    }
+    @media(max-width:820px){
+      .project-card > .status{min-width:130px!important;min-height:36px!important;font-size:13px!important;padding:6px 9px!important}
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
