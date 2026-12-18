@@ -7120,7 +7120,7 @@ body:not(.auth-loading) {
         const endDate = String(data.get("endDate") || "");
         const error = document.getElementById("projectFormError");
         if (!owners.length) { error.textContent = "เลือกผู้รับผิดชอบอย่างน้อยหนึ่งคน"; return; }
-        if (!startDate || !endDate) { error.textContent = "กรุณาเลือกวันเริ่มงานและวันจบงานจากปฏิทิน"; return; }
+        
         if (startDate && endDate && endDate < startDate) { error.textContent = "วันจบงานต้องไม่อยู่ก่อนวันเริ่มงาน"; return; }
         const quoteFile = data.get("quotationFile");
         const projectId = Date.now();
@@ -7190,7 +7190,7 @@ body:not(.auth-loading) {
       if (!p) return;
       const statusOptions = ["วางแผน", "อยู่ในช่วงเสนอราคา", "ได้รับ PO แล้ว", "กำลังปฏิบัติงานหน้างาน", "Completed", "Cancelled"].map(s => '<option ' + (p.status === s ? "selected" : "") + '>' + s + '</option>').join("");
       const selectedOwners = projectOwners(p);
-      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal project-detail-modal" role="dialog" aria-modal="true" aria-label="รายละเอียดโปรเจ็กต์"><div class="modal-head"><div><h2 id="modalTitle">' + esc(p.title) + '</h2><p>' + esc(p.category || "โปรเจ็กต์") + ' · อัปเดตในทีม</p></div></div><div class="modal-body project-detail-body"><div class="detail-grid"><div class="detail-cell detail-owners"><span>ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "detailOwners", "detailProjectOwner") + '<p class="owner-hint">เพิ่มช่องเพื่อเลือกผู้รับผิดชอบหลายคน</p></div><label class="detail-cell"><span>กำหนดวันเริ่มงาน</span><input class="detail-date-input" id="detailStartDate" type="date" lang="en-GB" value="' + esc(p.startDate || "") + '"></label><label class="detail-cell"><span>กำหนดวันจบงาน</span><input class="detail-date-input" id="detailEndDate" type="date" lang="en-GB" value="' + esc(p.endDate || "") + '"></label><label class="detail-cell detail-status-cell"><span>สถานะ</span><select class="detail-status-select" id="detailStatus">' + statusOptions + '</select></label></div><section class="project-documents"><div class="documents-heading"><h3>เอกสารประกอบโครงการ</h3><p>จัดเก็บเอกสารสำคัญสำหรับการดำเนินงาน</p></div><div class="project-attachment-grid">' + projectAttachmentCard(p, "quotationAttachment", "ใบเสนอราคา", "detailQuotationFile") + projectAttachmentCard(p, "poAttachment", "ใบสั่งซื้อ (PO)", "detailPoFile") + '</div></section><section class="project-description-block"><h3>รายละเอียดเพิ่มเติม</h3><textarea class="detail-description-input" id="detailDescription" rows="4" placeholder="กรอกรายละเอียดเพิ่มเติมของโครงการ">' + esc(p.description || "") + '</textarea></section><p class="profile-error" id="detailError" aria-live="polite"></p><div class="modal-actions project-detail-actions"><button class="delete-button hidden" id="deleteProject">Delete Project</button><button class="outline-button" id="closeDetail">Cancel</button><button class="solid-button" id="saveDetail">Save</button></div></div></section></div>';
+      document.getElementById("modalRoot").innerHTML = '<div class="modal-backdrop" id="modalBackdrop"><section class="modal project-detail-modal" role="dialog" aria-modal="true" aria-label="รายละเอียดโปรเจ็กต์"><div class="modal-head"><div><h2 id="modalTitle">' + esc(p.title) + '</h2><p>' + esc(p.category || "โปรเจ็กต์") + ' · อัปเดตในทีม</p></div></div><div class="modal-body project-detail-body"><div class="detail-grid"><label class="detail-cell detail-project-title"><span>ชื่อบริษัท / ชื่อลูกค้า</span><input class="detail-date-input" id="detailProjectTitle" type="text" maxlength="180" value="' + esc(p.title || "") + '"></label><div class="detail-cell detail-owners"><span>ผู้รับผิดชอบงานนี้</span>' + ownerSelectRows(selectedOwners, "detailOwners", "detailProjectOwner") + '<p class="owner-hint">เพิ่มช่องเพื่อเลือกผู้รับผิดชอบหลายคน</p></div><label class="detail-cell"><span>กำหนดวันเริ่มงาน</span><input class="detail-date-input" id="detailStartDate" type="date" lang="en-GB" value="' + esc(p.startDate || "") + '"></label><label class="detail-cell"><span>กำหนดวันจบงาน</span><input class="detail-date-input" id="detailEndDate" type="date" lang="en-GB" value="' + esc(p.endDate || "") + '"></label><label class="detail-cell detail-status-cell"><span>สถานะ</span><select class="detail-status-select" id="detailStatus">' + statusOptions + '</select></label></div><section class="project-documents"><div class="documents-heading"><h3>เอกสารประกอบโครงการ</h3><p>จัดเก็บเอกสารสำคัญสำหรับการดำเนินงาน</p></div><div class="project-attachment-grid">' + projectAttachmentCard(p, "quotationAttachment", "ใบเสนอราคา", "detailQuotationFile") + projectAttachmentCard(p, "poAttachment", "ใบสั่งซื้อ (PO)", "detailPoFile") + '</div></section><section class="project-description-block"><h3>รายละเอียดเพิ่มเติม</h3><textarea class="detail-description-input" id="detailDescription" rows="4" placeholder="กรอกรายละเอียดเพิ่มเติมของโครงการ">' + esc(p.description || "") + '</textarea></section><p class="profile-error" id="detailError" aria-live="polite"></p><div class="modal-actions project-detail-actions"><button class="delete-button hidden" id="deleteProject">Delete Project</button><button class="outline-button" id="closeDetail">Cancel</button><button class="solid-button" id="saveDetail">Save</button></div></div></section></div>';
       document.getElementById("closeDetail").addEventListener("click", closeModal);
       connectOwnerSelectRows("detailOwners", "detailProjectOwner");
       const deleteButton = document.getElementById("deleteProject");
@@ -7210,6 +7210,7 @@ body:not(.auth-loading) {
       document.getElementById("saveDetail").addEventListener("click", async function() {
         const saveButton = this;
         const oldState = { status: p.status, owners: p.owners, owner: p.owner, startDate: p.startDate, endDate: p.endDate, due: p.due, progress: p.progress, description: p.description, quotationAttachment: p.quotationAttachment, poAttachment: p.poAttachment, quotationHistory: Array.isArray(p.quotationHistory) ? p.quotationHistory.slice() : [], poHistory: Array.isArray(p.poHistory) ? p.poHistory.slice() : [] };
+        const oldTitle = p.title || "";
         const oldStatus = p.status;
         const oldOwners = JSON.stringify(projectOwners(p));
         const oldStartDate = p.startDate || "";
@@ -7219,6 +7220,8 @@ body:not(.auth-loading) {
         const startDate = document.getElementById("detailStartDate").value;
         const endDate = document.getElementById("detailEndDate").value;
         const description = document.getElementById("detailDescription").value.trim();
+        const projectTitle = document.getElementById("detailProjectTitle").value.trim();
+        if (!projectTitle) { error.textContent = "กรุณากรอกชื่อบริษัท / ชื่อลูกค้า"; return; }
         const error = document.getElementById("detailError");
         if (!owners.length) { error.textContent = "เลือกผู้รับผิดชอบอย่างน้อยหนึ่งคน"; return; }
         if (!startDate || !endDate) { error.textContent = "กรุณาเลือกวันเริ่มงานและวันจบงานจากปฏิทิน"; return; }
@@ -7243,6 +7246,7 @@ body:not(.auth-loading) {
           saveButton.disabled = false;
           return;
         }
+        p.title = projectTitle;
         p.status = document.getElementById("detailStatus").value;
         p.owners = owners;
         p.owner = owners[0] || "";
@@ -7263,6 +7267,7 @@ body:not(.auth-loading) {
           return;
         }
         const changes = [];
+        if (oldTitle !== p.title) changes.push('แก้ไขชื่อบริษัท / ชื่อลูกค้า จาก <strong>' + esc(oldTitle) + '</strong> เป็น <strong>' + esc(p.title) + '</strong>');
         if (oldStatus !== p.status) changes.push('เปลี่ยนสถานะ <strong>' + esc(p.title) + '</strong> เป็น ' + esc(p.status));
         if (oldOwners !== JSON.stringify(projectOwners(p))) changes.push('มอบหมาย <strong>' + esc(p.title) + '</strong> ให้ ' + esc(projectOwnerNames(p)));
         if (oldStartDate !== startDate || oldEndDate !== endDate) changes.push('อัปเดตกำหนดการของ <strong>' + esc(p.title) + '</strong>');
