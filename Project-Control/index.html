@@ -5759,6 +5759,42 @@ body:not(.auth-loading) {
 
   
 
+  
+    /* Keep Add Project Save and Cancel actions pinned while the form scrolls */
+    #modalRoot .new-project-modal{
+      display:flex!important;
+      flex-direction:column!important;
+      max-height:92vh!important;
+      max-height:92dvh!important;
+      overflow:hidden!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm{
+      display:flex!important;
+      flex:1 1 auto!important;
+      flex-direction:column!important;
+      min-height:0!important;
+      overflow-y:auto!important;
+      overscroll-behavior:contain!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm>.modal-actions{
+      position:sticky!important;
+      bottom:0!important;
+      z-index:20!important;
+      flex:0 0 auto!important;
+      margin:0 -30px -28px!important;
+      padding:14px 30px calc(14px + env(safe-area-inset-bottom))!important;
+      background:rgba(255,255,255,.98)!important;
+      border-top:1px solid #e2e8f0!important;
+      box-shadow:0 -8px 18px rgba(25,40,60,.06)!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .new-project-modal{max-height:96dvh!important}
+      #modalRoot .new-project-modal>#newProjectForm>.modal-actions{
+        margin:0 -18px -18px!important;
+        padding:12px 18px calc(12px + env(safe-area-inset-bottom))!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
