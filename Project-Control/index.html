@@ -5670,6 +5670,30 @@ body:not(.auth-loading) {
       }
     }
 
+  
+    /* Remove unused bottom inset below Add Project action bar */
+    #modalRoot .new-project-modal{
+      padding-bottom:0!important;
+    }
+    #modalRoot .new-project-modal>#newProjectForm{
+      padding-bottom:28px!important;
+    }
+    #modalRoot .new-project-modal .modal-actions{
+      margin-bottom:-28px!important;
+      min-height:76px!important;
+      align-items:center!important;
+      box-sizing:border-box!important;
+    }
+    @media(max-width:700px){
+      #modalRoot .new-project-modal>#newProjectForm{
+        padding-bottom:18px!important;
+      }
+      #modalRoot .new-project-modal .modal-actions{
+        margin-bottom:-18px!important;
+        min-height:68px!important;
+      }
+    }
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
