@@ -6209,6 +6209,30 @@ body:not(.auth-loading) {
     @media(hover:none){.metric-card:hover,.project-card:hover,.document-card:hover,.member-card:hover{transform:none;box-shadow:none}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
+  
+    /* Fix Add New Project click target above adjacent project content */
+    #pageContent .project-page-actions{
+      position:relative!important;
+      z-index:20!important;
+      display:flex!important;
+      align-items:center!important;
+      min-height:54px!important;
+      margin:0 0 16px!important;
+      pointer-events:auto!important;
+    }
+    #pageContent #newProjectButton{
+      position:relative!important;
+      z-index:21!important;
+      display:inline-flex!important;
+      visibility:visible!important;
+      opacity:1!important;
+      pointer-events:auto!important;
+      cursor:pointer!important;
+      transform:none;
+    }
+    #pageContent #newProjectButton::before,
+    #pageContent #newProjectButton::after{pointer-events:none!important}
+
   </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
