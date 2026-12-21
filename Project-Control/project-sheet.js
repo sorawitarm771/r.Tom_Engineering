@@ -64,7 +64,7 @@ function renderProjectSheet(){
  host.querySelectorAll("[data-ps-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.psGroup;renderProjectSheet();});
  host.querySelectorAll("[data-ps-edit]").forEach(b=>b.onclick=()=>openTaskPS(tasks.find(t=>t.id===b.dataset.psEdit)));
  host.querySelectorAll("[data-ps-delete]").forEach(b=>b.onclick=()=>deleteTaskPS(b.dataset.psDelete));
- setupProjectSheetColumnResize();
+ 
  if(!loaded&&!busy){busy=true;loadPS().finally(()=>busy=false);}
 }
 
