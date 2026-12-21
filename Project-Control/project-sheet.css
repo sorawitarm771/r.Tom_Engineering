@@ -96,3 +96,25 @@
 body.ps-column-resizing{cursor:col-resize!important;user-select:none!important}
 body.ps-column-resizing *{cursor:col-resize!important;user-select:none!important}
 @media(max-width:760px){.ps-col-resizer{width:12px;right:-4px}}
+
+
+/* Center Project Sheet table cell content and resize handles */
+.ps-table th,
+.ps-table td{
+  text-align:center!important;
+  vertical-align:middle!important;
+}
+.ps-table .ps-detail,
+.ps-table .ps-summary{
+  text-align:center!important;
+}
+.ps-table .ps-row-actions{
+  justify-content:center!important;
+  align-items:center!important;
+}
+.ps-table th.ps-resizable-th{
+  text-align:center!important;
+}
+.ps-col-resizer{
+  right:-4px!important;
+}
