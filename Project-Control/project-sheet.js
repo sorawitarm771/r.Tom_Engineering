@@ -65,7 +65,14 @@ function renderProjectSheet(){
  $("psAddTask").onclick=()=>openTaskPS();
  $("psAddGroup").onclick=()=>addGroupPS();
  $("psExport").onclick=exportPS;
- $("psClearFilters").onclick=()=>{Object.keys(psFilters).forEach(k=>psFilters[k]="");renderProjectSheet();};
+ $("psClearFilters").onclick=()=>{
+  Object.keys(psFilters).forEach(k=>{psFilters[k]="";});
+  activeGroup="ทั้งหมด";
+  if(typeof globalQuery!=="undefined")globalQuery="";
+  const globalSearch=document.querySelector('#globalSearch, #globalSearchInput, input[placeholder*="ค้นหาโปรเจ็กต์"]');
+  if(globalSearch)globalSearch.value="";
+  renderProjectSheet();
+ };
  host.querySelectorAll("[data-ps-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.psGroup;renderProjectSheet();});
  host.querySelectorAll("[data-ps-edit]").forEach(b=>b.onclick=()=>openTaskPS(tasks.find(t=>t.id===b.dataset.psEdit)));
  host.querySelectorAll("[data-ps-delete]").forEach(b=>b.onclick=()=>deleteTaskPS(b.dataset.psDelete));
