@@ -64,8 +64,55 @@ function renderProjectSheet(){
  host.querySelectorAll("[data-ps-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.psGroup;renderProjectSheet();});
  host.querySelectorAll("[data-ps-edit]").forEach(b=>b.onclick=()=>openTaskPS(tasks.find(t=>t.id===b.dataset.psEdit)));
  host.querySelectorAll("[data-ps-delete]").forEach(b=>b.onclick=()=>deleteTaskPS(b.dataset.psDelete));
+ setupProjectSheetColumnResize();
  if(!loaded&&!busy){busy=true;loadPS().finally(()=>busy=false);}
 }
+
+function setupProjectSheetColumnResize(){
+ const table=document.querySelector(".ps-table");if(!table)return;
+ const count=7, key="mrtom-project-sheet-column-widths-v1";
+ let widths=[13,24,10,13,20,12,8];
+ try{const saved=JSON.parse(localStorage.getItem(key)||"null");if(Array.isArray(saved)&&saved.length===count&&saved.every(v=>Number.isFinite(v)&&v>=6))widths=saved;}catch(e){}
+ const group=table.querySelector("colgroup")||document.createElement("colgroup");
+ group.innerHTML=widths.map((w,i)=>'<col data-ps-col="'+i+'" style="width:'+w+'%">').join("");
+ if(!group.parentNode)table.insertBefore(group,table.firstChild);
+ table.querySelectorAll("thead th").forEach((th,i)=>{
+  if(i>=count-1)return;
+  th.classList.add("ps-resizable-th");
+  if(!th.querySelector(".ps-col-resizer")){
+   const grip=document.createElement("span");grip.className="ps-col-resizer";grip.setAttribute("role","separator");grip.setAttribute("aria-orientation","vertical");grip.setAttribute("aria-label","ปรับความกว้างคอลัมน์");
+   th.appendChild(grip);
+  }
+ });
+ table.querySelectorAll(".ps-col-resizer").forEach(grip=>{
+  grip.addEventListener("pointerdown",function(e){
+   e.preventDefault();e.stopPropagation();
+   const th=grip.closest("th"),index=Array.from(th.parentElement.children).indexOf(th);
+   const cols=Array.from(table.querySelectorAll("colgroup col"));
+   if(index<0||index>=cols.length-1)return;
+   const left=cols[index],right=cols[index+1],startX=e.clientX;
+   const startLeft=left.getBoundingClientRect().width,startRight=right.getBoundingClientRect().width;
+   const total=startLeft+startRight,min=75;
+   grip.classList.add("dragging");document.body.classList.add("ps-column-resizing");
+   grip.setPointerCapture(e.pointerId);
+   const move=ev=>{
+    const delta=ev.clientX-startX;
+    const nextLeft=Math.max(min,Math.min(total-min,startLeft+delta));
+    const nextRight=total-nextLeft;
+    left.style.width=nextLeft+"px";right.style.width=nextRight+"px";
+   };
+   const finish=()=>{
+    grip.classList.remove("dragging");document.body.classList.remove("ps-column-resizing");
+    const widthsNow=cols.map(col=>col.getBoundingClientRect().width);
+    const sum=widthsNow.reduce((a,b)=>a+b,0);
+    try{localStorage.setItem(key,JSON.stringify(widthsNow.map(w=>+(w/sum*100).toFixed(3))));}catch(err){}
+    grip.removeEventListener("pointermove",move);grip.removeEventListener("pointerup",finish);grip.removeEventListener("pointercancel",finish);
+   };
+   grip.addEventListener("pointermove",move);grip.addEventListener("pointerup",finish);grip.addEventListener("pointercancel",finish);
+  });
+ });
+}
+
 function openTaskPS(task){
  const t=task||{id:"",group_name:activeGroup==="ทั้งหมด"?(groups[0]||""):activeGroup,details:"",contact:"",status:"กำลังดำเนินการ",summary:"",followup_history:[]};
  $("modalRoot").innerHTML='<div class="modal-backdrop" id="psBackdrop"><section class="modal ps-modal"><div class="modal-head"><div><h2>'+(task?"แก้ไขรายการติดตาม":"เพิ่มรายการติดตาม")+'</h2><p>บันทึกข้อมูลการดำเนินงานของโครงการ</p></div><button class="icon-button" id="psClose">×</button></div><form id="psForm" class="modal-body ps-form"><label>กลุ่มโครงการ<select name="group_name" required>'+groups.map(g=>'<option '+(g===t.group_name?"selected":"")+'>'+escPS(g)+'</option>').join("")+'</select></label><label>รายละเอียดการดำเนินการ<textarea name="details" required rows="3">'+escPS(t.details)+'</textarea></label><label>ผู้ติดต่อ<input name="contact" value="'+escPS(t.contact)+'" placeholder="ชื่อผู้ติดต่อ / ผู้รับผิดชอบ"></label><label>สถานะ<select name="status">'+statuses.map(s=>'<option '+(s===t.status?"selected":"")+'>'+s+'</option>').join("")+'</select></label><label>สรุปการติดตาม<textarea name="summary" rows="3">'+escPS(t.summary)+'</textarea></label><p class="ps-form-error" id="psFormError"></p><div class="modal-actions"><button type="button" class="outline-button" id="psCancel">Cancel</button><button type="submit" class="solid-button">Save</button></div></form></section></div>';
