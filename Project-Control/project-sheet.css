@@ -211,3 +211,21 @@ body.ps-column-resizing{cursor:auto!important;user-select:auto!important}
  .ps-header-filter{font-size:11px!important;padding:5px!important}
  .ps-table tbody td{padding:10px 8px!important;font-size:12px!important}
 }
+
+
+/* Improve readability of project name and group label */
+.ps-table .ps-detail{
+  font-size:16px!important;
+  font-weight:750!important;
+  line-height:1.6!important;
+  color:#24364d!important;
+}
+.ps-table .ps-group-tag{
+  font-size:13px!important;
+  font-weight:800!important;
+  padding:7px 11px!important;
+}
+@media(max-width:760px){
+  .ps-table .ps-detail{font-size:14px!important}
+  .ps-table .ps-group-tag{font-size:12px!important}
+}
