@@ -6152,6 +6152,7 @@ body:not(.auth-loading) {
 <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="project-sheet.css?v=1">
 </head>
 <body class="auth-loading">
   <main id="loginScreen" class="login-screen hidden">
@@ -7634,7 +7635,7 @@ body:not(.auth-loading) {
         button.classList.toggle("hidden", !canAccessView(currentUser, button.dataset.view));
         button.classList.toggle("active", button.dataset.view === currentView);
       });
-      document.getElementById("pageContent").innerHTML = currentView === "monitor" && !monitorPinUnlocked ? renderMonitorPin() : currentView === "projectSheet" ? pageHeadingMarkup("Project Sheet", "") : currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
+      document.getElementById("pageContent").innerHTML = currentView === "monitor" && !monitorPinUnlocked ? renderMonitorPin() : currentView === "projectSheet" ? renderProjectSheet() : currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
       if(currentView==="documents") loadDocumentFolder();
     }
     let monitorPinUnlocked = false;
@@ -8455,5 +8456,6 @@ body:not(.auth-loading) {
     });
     initializeLocalAuth();
   </script>
+  <script src="project-sheet.js?v=1"></script>
 </body>
 </html>
