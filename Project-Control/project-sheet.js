@@ -71,7 +71,18 @@ function renderProjectSheet(){
  host.querySelectorAll("[data-ps-delete]").forEach(b=>b.onclick=()=>deleteTaskPS(b.dataset.psDelete));
  host.querySelectorAll("[data-ps-filter]").forEach(el=>{
   const eventName=el.tagName==="SELECT"?"change":"input";
-  el.addEventListener(eventName,()=>{psFilters[el.dataset.psFilter]=el.value;const pos=el.selectionStart;renderProjectSheet();const next=host.querySelector('[data-ps-filter="'+el.dataset.psFilter+'"]');if(next){next.focus();if(next.setSelectionRange&&pos!==null)next.setSelectionRange(pos,pos);}});
+  el.addEventListener(eventName,()=>{
+   const key=el.getAttribute("data-ps-filter");
+   const value=String(el.value||"");
+   const pos=(el.tagName==="INPUT"&&typeof el.selectionStart==="number")?el.selectionStart:null;
+   psFilters[key]=value;
+   renderProjectSheet();
+   const next=host.querySelector('[data-ps-filter="'+key+'"]');
+   if(next){
+    next.focus();
+    if(pos!==null&&typeof next.setSelectionRange==="function")next.setSelectionRange(pos,pos);
+   }
+  });
  });
  if(!loaded&&!busy){busy=true;loadPS().finally(()=>busy=false);}
 }
