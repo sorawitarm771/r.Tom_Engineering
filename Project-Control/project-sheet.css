@@ -118,3 +118,8 @@ body.ps-column-resizing *{cursor:col-resize!important;user-select:none!important
 .ps-col-resizer{
   right:-4px!important;
 }
+
+/* Resize feature removed: keep Project Sheet columns non-resizable */
+.ps-col-resizer{display:none!important;pointer-events:none!important}
+.ps-table th.ps-resizable-th{cursor:default!important}
+body.ps-column-resizing{cursor:auto!important;user-select:auto!important}
