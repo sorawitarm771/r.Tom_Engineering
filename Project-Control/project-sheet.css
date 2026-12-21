@@ -84,3 +84,15 @@
   padding:6px 7px!important;
   flex:1 1 0!important;
 }
+
+
+/* Drag handles for adjustable Project Sheet columns */
+.ps-table{position:relative;table-layout:fixed!important;width:max(100%,1120px)!important;min-width:1120px!important}
+.ps-table th,.ps-table td{width:auto!important}
+.ps-table th.ps-resizable-th{position:relative;padding-right:17px!important}
+.ps-col-resizer{position:absolute;z-index:3;top:0;right:-3px;width:9px;height:100%;cursor:col-resize;touch-action:none;user-select:none}
+.ps-col-resizer:after{content:"";position:absolute;top:20%;bottom:20%;left:4px;width:2px;border-radius:2px;background:rgba(68,91,117,.22);transition:background .15s,width .15s}
+.ps-col-resizer:hover:after,.ps-col-resizer.dragging:after{left:3px;width:4px;background:#c72d49}
+body.ps-column-resizing{cursor:col-resize!important;user-select:none!important}
+body.ps-column-resizing *{cursor:col-resize!important;user-select:none!important}
+@media(max-width:760px){.ps-col-resizer{width:12px;right:-4px}}
