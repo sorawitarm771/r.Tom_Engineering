@@ -133,11 +133,52 @@ async function addGroupPS(){
  try{await supabaseRequest("project_sheet_groups",{method:"POST",headers:{"Prefer":"return=minimal"},body:JSON.stringify({name:clean})});groups.push(clean);groups.sort((a,b)=>a.localeCompare(b,"th"));activeGroup=clean;renderProjectSheet();showToast("เพิ่มกลุ่มโครงการแล้ว");}
  catch(err){showToast("เพิ่มกลุ่มไม่สำเร็จ: "+err.message);}
 }
-function exportPS(){
- const rows=[["โครงการ","รายละเอียดการดำเนินการ","ผู้ติดต่อ","สถานะ","สรุปการติดตาม","วันที่อัปเดต"],...tasks.filter(t=>activeGroup==="ทั้งหมด"||t.group_name===activeGroup).map(t=>[t.group_name,t.details,t.contact,t.status,t.summary,datePS(t.updated_at)])];
- const csv="\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\r\n");
- const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
- a.href=url;a.download="Project-Sheet-"+(activeGroup==="ทั้งหมด"?"All":activeGroup)+".csv";a.click();URL.revokeObjectURL(url);
+let psXlsxLoader=null;
+function loadPSXLSX(){
+ if(window.XLSX)return Promise.resolve(window.XLSX);
+ if(psXlsxLoader)return psXlsxLoader;
+ psXlsxLoader=new Promise((resolve,reject)=>{
+  const script=document.createElement("script");
+  script.src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js";
+  script.async=true;
+  script.onload=()=>window.XLSX?resolve(window.XLSX):reject(new Error("ไม่พบไลบรารี Excel"));
+  script.onerror=()=>reject(new Error("โหลดเครื่องมือ Excel ไม่สำเร็จ"));
+  document.head.appendChild(script);
+ });
+ return psXlsxLoader;
+}
+async function exportPS(){
+ const selected=tasks.filter(t=>activeGroup==="ทั้งหมด"||t.group_name===activeGroup);
+ const headers=["โครงการ","รายละเอียดการดำเนินการ","ผู้ติดต่อ","สถานะ","สรุปการติดตาม","วันที่อัปเดต"];
+ const data=selected.map(t=>({
+  "โครงการ":t.group_name||"",
+  "รายละเอียดการดำเนินการ":t.details||"",
+  "ผู้ติดต่อ":t.contact||"",
+  "สถานะ":t.status||"",
+  "สรุปการติดตาม":t.summary||"",
+  "วันที่อัปเดต":t.updated_at?new Date(t.updated_at):""
+ }));
+ const safeGroup=activeGroup==="ทั้งหมด"?"All":activeGroup.replace(/[\\/:*?"<>|]/g,"-");
+ const fileName="Project-Sheet-"+safeGroup+".xlsx";
+ try{
+  const XLSX=await loadPSXLSX();
+  const ws=XLSX.utils.json_to_sheet(data,{header:headers});
+  ws["!cols"]=[{wch:18},{wch:48},{wch:18},{wch:22},{wch:52},{wch:18}];
+  ws["!freeze"]={xSplit:0,ySplit:1};
+  if(ws["!ref"])ws["!autofilter"]={ref:ws["!ref"]};
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,"Project Sheet");
+  XLSX.writeFile(wb,fileName,{compression:true});
+  if(typeof showToast==="function")showToast("ส่งออก Excel เรียบร้อยแล้ว");
+ }catch(error){
+  console.error("Project Sheet Excel export failed:",error);
+  const rows=[headers,...selected.map(t=>[t.group_name,t.details,t.contact,t.status,t.summary,datePS(t.updated_at)])];
+  const csv="\\uFEFF"+rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\\r\\n");
+  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=fileName.replace(/\\.xlsx$/,".csv");a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  if(typeof showToast==="function")showToast("ส่งออกเป็น CSV สำรอง เนื่องจากโหลดเครื่องมือ Excel ไม่สำเร็จ");
+ }
 }
 
 /* Delegated capture handlers: keep Project Sheet controls interactive after
