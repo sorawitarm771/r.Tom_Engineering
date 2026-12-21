@@ -12,7 +12,6 @@ const SEED_TASKS=[
 {id:"ps-seed-008",group_name:"MR.TOM",details:"ทำเล่ม Company Profile",contact:"พี่ทอม",status:"กำลังดำเนินการ",summary:"รอคำสั่งจากพี่ทอม",updated_at:"2026-12-08T00:00:00.000Z"}
 ];
 let groups=SEED_GROUPS.slice(),tasks=SEED_TASKS.slice(),activeGroup="ทั้งหมด",loaded=false,busy=false;
-const psFilters={group:"",details:"",contact:"",status:"",summary:"",updated:""};
 const statuses=["กำลังดำเนินการ","รอดำเนินการ","รอตรวจสอบ","เสร็จสิ้น","ยกเลิก"];
 const $=id=>document.getElementById(id);
 const escPS=v=>typeof esc==="function"?esc(String(v??"")):String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -49,23 +48,18 @@ function renderProjectSheet(){
  const host=$("pageContent");if(!host)return;
  const visible=tasks.filter(t=>activeGroup==="ทั้งหมด"||t.group_name===activeGroup);
  const q=(globalQuery||"").trim().toLowerCase();
- const rows=visible.filter(t=>{
-  const globalMatch=!q||[t.group_name,t.details,t.contact,t.status,t.summary].join(" ").toLowerCase().includes(q);
-  const match=(field,value)=>!psFilters[field]||String(value||"").toLowerCase().includes(psFilters[field].toLowerCase());
-  return globalMatch&&match("group",t.group_name)&&match("details",t.details)&&match("contact",t.contact)&&match("status",t.status)&&match("summary",t.summary)&&match("updated",datePS(t.updated_at));
- });
+ const rows=visible.filter(t=>!q||[t.group_name,t.details,t.contact,t.status,t.summary].join(" ").toLowerCase().includes(q));
  const unique=key=>Array.from(new Set(tasks.map(t=>String(t[key]||"")).filter(Boolean))).sort((a,b)=>a.localeCompare(b,"th"));
  const selectFilter=(key,items,label)=>'<select class="ps-header-filter" data-ps-filter="'+key+'" aria-label="กรอง'+label+'"><option value="">ทั้งหมด</option>'+items.map(v=>'<option value="'+escPS(v)+'" '+(psFilters[key]===v?"selected":"")+'>'+escPS(v)+'</option>').join("")+'</select>';
  const textFilter=(key,placeholder)=>'<input class="ps-header-filter" data-ps-filter="'+key+'" value="'+escPS(psFilters[key])+'" placeholder="'+placeholder+'" aria-label="กรอง'+placeholder+'">';
  host.innerHTML='<div class="page-heading ps-heading"><div><span class="ps-eyebrow">MR.TOM ENGINEERING · PROJECT FOLLOW-UP</span><h1>Project Sheet</h1><p>ติดตามงานและความคืบหน้าแยกตามกลุ่มโครงการ</p></div><div class="ps-head-actions"><button class="outline-button" id="psExport">Export Excel</button><button class="solid-button" id="psAddTask">+ Add Task</button></div></div>'+
  '<section class="panel ps-panel"><div class="ps-toolbar"><div class="ps-tabs"><button class="ps-tab '+(activeGroup==="ทั้งหมด"?"active":"")+'" data-ps-group="ทั้งหมด">All Projects <b>'+tasks.length+'</b></button>'+groups.map(g=>'<button class="ps-tab '+(activeGroup===g?"active":"")+'" data-ps-group="'+escPS(g)+'">'+escPS(g)+' <b>'+tasks.filter(t=>t.group_name===g).length+'</b></button>').join("")+'</div><button class="ps-add-group" id="psAddGroup">+ เพิ่มกลุ่ม</button></div>'+
- '<div class="ps-table-wrap"><table class="ps-table"><colgroup><col style="width:11%"><col style="width:23%"><col style="width:10%"><col style="width:13%"><col style="width:22%"><col style="width:11%"><col style="width:10%"></colgroup><thead><tr><th>โครงการ</th><th>รายละเอียดการดำเนินการ</th><th>ผู้ติดต่อ</th><th>สถานะ</th><th>สรุปการติดตาม</th><th>อัปเดตล่าสุด</th><th>จัดการ</th></tr><tr class="ps-filter-row"><th>'+selectFilter("group",groups,"โครงการ")+'</th><th>'+textFilter("details","ค้นหารายละเอียด...")+'</th><th>'+selectFilter("contact",unique("contact"),"ผู้ติดต่อ")+'</th><th>'+selectFilter("status",statuses,"สถานะ")+'</th><th>'+textFilter("summary","ค้นหาการติดตาม...")+'</th><th>'+textFilter("updated","ค้นหาวันที่...")+'</th><th><button type="button" class="ps-clear-filters" id="psClearFilters">ล้าง</button></th></tr></thead><tbody>'+
+ '<div class="ps-table-wrap"><table class="ps-table"><colgroup><col style="width:11%"><col style="width:23%"><col style="width:10%"><col style="width:13%"><col style="width:22%"><col style="width:11%"><col style="width:10%"></colgroup><thead><tr><th>โครงการ</th><th>รายละเอียดการดำเนินการ</th><th>ผู้ติดต่อ</th><th>สถานะ</th><th>สรุปการติดตาม</th><th>อัปเดตล่าสุด</th><th>จัดการ</th></tr></thead><tbody>'+
  (rows.length?rows.map(t=>'<tr><td><span class="ps-group-tag">'+escPS(t.group_name)+'</span></td><td class="ps-detail" title="'+escPS(t.details)+'">'+escPS(t.details)+'</td><td>'+escPS(t.contact)+'</td><td><span class="ps-status '+statusTonePS(t.status)+'">'+escPS(t.status)+'</span></td><td class="ps-summary" title="'+escPS(t.summary||"—")+'">'+escPS(t.summary||"—")+'</td><td class="ps-date">'+datePS(t.updated_at)+'</td><td><div class="ps-row-actions"><button data-ps-edit="'+escPS(t.id)+'" title="แก้ไข">แก้ไข</button><button data-ps-delete="'+escPS(t.id)+'" title="ลบ">ลบ</button></div></td></tr>').join(""):'<tr><td colspan="7" class="ps-empty">ไม่พบรายการที่ตรงกับตัวกรอง</td></tr>')+
  '</tbody></table></div><div class="ps-footnote">แสดง '+rows.length+' จาก '+visible.length+' รายการในกลุ่มนี้ · ใช้ตัวกรองใต้หัวตารางเพื่อค้นหาเฉพาะคอลัมน์</div></section>';
  $("psAddTask").onclick=()=>openTaskPS();
  $("psAddGroup").onclick=()=>addGroupPS();
  $("psExport").onclick=exportPS;
- $("psClearFilters").onclick=()=>{
   Object.keys(psFilters).forEach(k=>{psFilters[k]="";});
   activeGroup="ทั้งหมด";
   if(typeof globalQuery!=="undefined")globalQuery="";
@@ -76,21 +70,7 @@ function renderProjectSheet(){
  host.querySelectorAll("[data-ps-group]").forEach(b=>b.onclick=()=>{activeGroup=b.dataset.psGroup;renderProjectSheet();});
  host.querySelectorAll("[data-ps-edit]").forEach(b=>b.onclick=()=>openTaskPS(tasks.find(t=>t.id===b.dataset.psEdit)));
  host.querySelectorAll("[data-ps-delete]").forEach(b=>b.onclick=()=>deleteTaskPS(b.dataset.psDelete));
- host.querySelectorAll("[data-ps-filter]").forEach(el=>{
-  const eventName=el.tagName==="SELECT"?"change":"input";
-  el.addEventListener(eventName,()=>{
-   const key=el.getAttribute("data-ps-filter");
-   const value=String(el.value||"");
-   const pos=(el.tagName==="INPUT"&&typeof el.selectionStart==="number")?el.selectionStart:null;
-   psFilters[key]=value;
-   renderProjectSheet();
-   const next=host.querySelector('[data-ps-filter="'+key+'"]');
-   if(next){
-    next.focus();
-    if(pos!==null&&typeof next.setSelectionRange==="function")next.setSelectionRange(pos,pos);
-   }
-  });
- });
+
  if(!loaded&&!busy){busy=true;loadPS().finally(()=>busy=false);}
 }
 function setupProjectSheetColumnResize(){
