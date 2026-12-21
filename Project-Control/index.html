@@ -7635,7 +7635,7 @@ body:not(.auth-loading) {
         button.classList.toggle("hidden", !canAccessView(currentUser, button.dataset.view));
         button.classList.toggle("active", button.dataset.view === currentView);
       });
-      document.getElementById("pageContent").innerHTML = currentView === "monitor" && !monitorPinUnlocked ? renderMonitorPin() : currentView === "projectSheet" ? renderProjectSheet() : currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
+      document.getElementById("pageContent").innerHTML = currentView === "monitor" && !monitorPinUnlocked ? renderMonitorPin() : currentView === "projectSheet" ? (renderProjectSheet(), document.getElementById("pageContent").innerHTML) : currentView === "activity" ? renderActivity() : currentView === "team" ? renderTeam() : currentView === "purchaseOrder" ? renderPurchaseOrder() : currentView === "documents" ? renderDocuments() : currentView === "monitor" ? renderMonitor() : currentView === "no-access" ? '<div class="page-heading"><h1>No Access</h1><p>กรุณาติดต่อ Admin เพื่อขอสิทธิ์เข้าถึง</p></div>' : renderOverview();
       if(currentView==="documents") loadDocumentFolder();
     }
     let monitorPinUnlocked = false;
