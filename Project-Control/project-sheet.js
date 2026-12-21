@@ -98,5 +98,23 @@ function exportPS(){
  const blob=new Blob([csv],{type:"text/csv;charset=utf-8;"}),url=URL.createObjectURL(blob),a=document.createElement("a");
  a.href=url;a.download="Project-Sheet-"+(activeGroup==="ทั้งหมด"?"All":activeGroup)+".csv";a.click();URL.revokeObjectURL(url);
 }
+
+/* Delegated capture handlers: keep Project Sheet controls interactive after
+   the host app replaces pageContent during navigation/realtime refresh. */
+document.addEventListener("click",function(event){
+ const target=event.target instanceof Element?event.target:null;
+ if(!target)return;
+ const control=target.closest("#psAddTask,#psAddGroup,#psExport,[data-ps-group],[data-ps-edit],[data-ps-delete]");
+ if(!control)return;
+ event.preventDefault();
+ event.stopImmediatePropagation();
+ if(control.id==="psAddTask"){openTaskPS();return;}
+ if(control.id==="psAddGroup"){addGroupPS();return;}
+ if(control.id==="psExport"){exportPS();return;}
+ if(control.hasAttribute("data-ps-group")){activeGroup=control.dataset.psGroup;renderProjectSheet();return;}
+ if(control.hasAttribute("data-ps-edit")){openTaskPS(tasks.find(t=>String(t.id)===String(control.dataset.psEdit)));return;}
+ if(control.hasAttribute("data-ps-delete")){deleteTaskPS(control.dataset.psDelete);return;}
+},true);
+
 window.renderProjectSheet=renderProjectSheet;
 })();
